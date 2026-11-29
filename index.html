@@ -122,7 +122,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes swmove{0%,100%{transform:translateX(0);opacity:1}50%{transform:translateX(-6px);opacity:.65}}
 @keyframes swglow{0%,100%{text-shadow:0 0 4px var(--swipe-glow)}50%{text-shadow:0 0 12px var(--swipe-glow),0 0 2px var(--swipe-glow)}}
 .label{font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:1rem;color:var(--sea)}
-#vwm{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.08;background-repeat:repeat;user-select:none}   /* faint account mark over the question pages (the owner, 30 Nov 2026) */
+#vwm{position:fixed;top:0;bottom:0;left:max(3px,calc(50vw - 317px));right:max(3px,calc(50vw - 317px));z-index:60;pointer-events:none;user-select:none}   /* two thin vertical marks in the margins beside the question column (the owner, 30 Nov 2026) */
+#vwm span{position:absolute;top:8px;bottom:8px;width:12px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:12px;letter-spacing:.06em;color:var(--muted);opacity:.38}
+#vwm .vl{left:0;transform:rotate(180deg)}#vwm .vr{right:0}
 .qtext{font-weight:600;font-size:calc(1.15rem * var(--fz,1));line-height:1.4;margin:6px 0 14px;overflow-wrap:anywhere}
 .btn{display:block;width:100%;background:var(--sea);color:var(--paper);border:0;border-radius:6px;padding:14px;margin-top:14px;
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:.03em;text-align:center;min-height:48px}
@@ -475,7 +477,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "9q/MK5j+jQt09p+rNhTGsQ==", "i": "p6k
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "fe1a15141370";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "a7458c4d9a5e";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1145,13 +1147,14 @@ function vwmUpdate() {
   let el = document.getElementById("vwm");
   const a = store.get("acct") || {}, on = typeof ACC === "function" && ACC() && a.email && !a.admin && /^#\/(run|scan|exam|lib|news)/.test(location.hash);
   if (!on) { if (el) el.style.display = "none"; return; }
-  if (!el) { el = document.createElement("div"); el.id = "vwm"; el.setAttribute("aria-hidden", "true"); document.body.append(el); }
-  const bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [0, 0, 0], dark = (+bg[0] * 299 + +bg[1] * 587 + +bg[2] * 114) / 1000 < 128;
-  const esc = a.email.replace(/&/g, "&amp;").replace(/</g, "&lt;"), key = (dark ? "d" : "l") + esc;
-  if (el.dataset.k !== key) {
-    el.dataset.k = key;
-    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='280' height='170'><text x='140' y='90' transform='rotate(-24 140 90)' text-anchor='middle' font-family='sans-serif' font-size='14' fill='" + (dark ? "#fff" : "#000") + "'>" + esc + "</text></svg>";
-    el.style.backgroundImage = "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
+  if (!el) {
+    el = document.createElement("div"); el.id = "vwm"; el.setAttribute("aria-hidden", "true");
+    el.append(h("span", { class: "vl" }), h("span", { class: "vr" })); document.body.append(el);
+  }
+  if (el.dataset.k !== a.email) {
+    el.dataset.k = a.email;
+    el.querySelector(".vl").textContent = "Personal-use licence \u00B7 Do not copy, share or redistribute these questions";
+    el.querySelector(".vr").textContent = "Licensed to " + a.email;
   }
   el.style.display = "";
 }
