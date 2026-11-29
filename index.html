@@ -187,6 +187,12 @@ button.pickcard:hover{border-color:var(--sea)}
 .solving .label{display:block;margin-bottom:4px}
 .solving p{margin:3px 0;font-size:.95rem;line-height:1.45;overflow-wrap:anywhere}
 .solving .note{margin-top:8px;color:var(--muted);font-size:.9rem}
+.hook{background:color-mix(in srgb,var(--gold,#FFCF40) 38%,transparent);box-shadow:inset 0 -2px 0 var(--gold,#FFCF40);border-radius:3px;padding:0 2px;font-weight:700;color:inherit}   /* memory hooks (the owner, 29 Nov 2026) */
+.hookline{margin:14px 0 4px;padding:10px 12px;border-left:4px solid var(--gold,#FFCF40);background:color-mix(in srgb,var(--gold,#FFCF40) 9%,transparent);border-radius:4px}
+.hookline .label{display:block;margin-bottom:2px;color:var(--gold,#C99A00)}
+.hookline .hk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.hookline .hookchip{background:color-mix(in srgb,var(--gold,#FFCF40) 38%,transparent);box-shadow:inset 0 -2px 0 var(--gold,#FFCF40);border-radius:6px;padding:2px 8px;font-weight:700}
+.hookline .pl{opacity:.7;font-weight:700}.hookline .story{font-style:italic}
 .expl{margin:14px 0 4px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--stbd);border-radius:6px;background:color-mix(in srgb,var(--stbd) 6%,var(--paper))}   /* explanation after the answer */
 .expl .label{display:block;margin-bottom:4px;color:var(--stbd)}
 .expl p{margin:3px 0;font-size:.95rem;line-height:1.45;overflow-wrap:anywhere}
@@ -459,12 +465,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main id="app" aria-live="off"></main>
 <script>
 "use strict";
-const VAULT = {"v": 2, "it": 600000, "s": "dJV9KmgEbEQFANM/JHR2vg==", "i": "AgsXurjjLKQwoW82", "f": "bank-94bd81cbdbae.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const TVAULT = {"v": 2, "it": 600000, "s": "amvat62u+rcdMoC48aVLEg==", "i": "hF0pBDbSQ7XonKYJ", "f": "trial-6bdeb93de3a1.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const VAULT = {"v": 2, "it": 600000, "s": "KXhJ+FVzRVp1Aa9/I+ZQbg==", "i": "T/fjmarYsRurKoqw", "f": "bank-9c8c13d837df.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
+const HVAULT = {"v": 2, "i": "erQtky8YmezWWRd2", "f": "hooks-c4c79a014512.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "gDATXSr9ccMxD5YB/OgmWA==", "i": "w4UIgPI7dTqT+UE9", "f": "trial-f5b426a040bd.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6706, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "008c8122e9d5";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "e86b032193ef";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 24, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -547,7 +554,7 @@ function loadU() {
   // Auto-swipe (the owner, 24 Nov 2026): accounts made from 24 Nov 2026 (00:00 Philippine time) start with it OFF; every older account keeps what it has (on unless it switched it off).
   // A saved choice (on or off) is never changed here; the default only fills in a setting that was never saved.
   const hadAsw = !!U.set && U.set.autoswipe !== undefined, aswDef = !(ACC() && cloud.prof && +cloud.prof.t >= ASW_NEW_FROM);
-  U.set = Object.assign({ sound: true, theme: "auto", num: true, autoswipe: aswDef }, U.set || {});
+  U.set = Object.assign({ sound: true, theme: "auto", num: true, autoswipe: aswDef, hooks: false }, U.set || {});
   if (!hadAsw && !aswDef) saveU();                           // keep the new account's "off" on this phone, so a later start without the profile (offline) cannot turn it on
   oneNoteAll();
 }
@@ -663,9 +670,13 @@ async function openVault(keyBytes, v = VAULT) {
   const ct = await bankBytes(v);
   const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(v.i) }, key, ct);
-  const stream = new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return JSON.parse(await new Response(stream).text());
+  const out = JSON.parse(await gunzipText(pt));
+  if (v === VAULT && HVAULT) {                             // the memory hooks: a small separate file, same key; if it cannot be loaded (offline the first time) the app simply has no hooks
+    try { out.hooks = JSON.parse(await gunzipText(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(HVAULT.i) }, key, await bankBytes(HVAULT)))); } catch (e) { out.hooks = {}; }
+  }
+  return out;
 }
+const gunzipText = async buf => new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 
 /* ------------------------------------------------------------- bank */
 let B, EX = {}, bank = {}, byId = {}, ORDER = [], LOOK = {};     // LOOK[qid] = number of look-alike partners in its group(s)
@@ -698,7 +709,7 @@ function planBank(data) {                                  // the bank this acco
   keep.forEach(e => { d.q[e] = data.q[e]; d.clusters[e] = data.clusters[e] || []; data.q[e].forEach(r => ids.add(e + ":" + r[0])); });
   d.xgroups = (data.xgroups || []).map(g => [g[0].filter(i => ids.has(i))].concat(g.slice(1))).filter(g => g[0].length >= 2);
   const only = o => { const r = {}; for (const k in o || {}) if (ids.has(k)) r[k] = o[k]; return r; };
-  d.solv = only(data.solv); d.expl = only(data.expl);
+  d.solv = only(data.solv); d.expl = only(data.expl); d.hooks = only(data.hooks);
   LOCKED = data.exams.filter(e => !keep.has(e.id)).map(e => ({ id: e.id, code: e.code, name: e.name, g: e.g, n: e.n }));
   return d;
 }
@@ -791,15 +802,15 @@ function qShow(q) {                                       // display text: bank 
 /* ------------------------------------------------------------- highlighted text, built from text segments only */
 function segs(el, text, hls, base) {
   el.replaceChildren();
-  const L = text.length, hs = (hls || []).map(x => ({ id: x.id, kw: x.kw, s: Math.max(0, x.s - (base || 0)), e: Math.min(L, x.e - (base || 0)) })).filter(x => x.e > x.s);
+  const L = text.length, hs = (hls || []).map(x => ({ id: x.id, kw: x.kw, hook: x.hook, s: Math.max(0, x.s - (base || 0)), e: Math.min(L, x.e - (base || 0)) })).filter(x => x.e > x.s);
   const pts = new Set([0, L]); hs.forEach(x => { pts.add(x.s); pts.add(x.e); });
   const P = [...pts].sort((a, b) => a - b);
   for (let i = 0; i < P.length - 1; i++) {
     const a = P[i], b = P[i + 1], cov = hs.filter(x => x.s <= a && x.e >= b), t = text.slice(a, b);
-    const user = cov.filter(x => !x.kw), kw = cov.some(x => x.kw);
+    const user = cov.filter(x => !x.kw && !x.hook), kw = cov.some(x => x.kw), hk = cov.some(x => x.hook);
     if (!cov.length) el.append(document.createTextNode(t));
-    else if (!user.length) el.append(h("span", { class: "kw" }, t));                    // search match only
-    else { const m = h("mark", { class: "hl" + (kw ? " kw" : "") }, t); m.dataset.ids = user.map(x => x.id).join(","); el.append(m); }
+    else if (!user.length) el.append(h("span", { class: hk ? "hook" : "kw" }, t));      // search match or memory-hook word only
+    else { const m = h("mark", { class: "hl" + (kw ? " kw" : "") + (hk ? " hook" : "") }, t); m.dataset.ids = user.map(x => x.id).join(","); el.append(m); }
   }
   return el;
 }
@@ -822,9 +833,46 @@ function kwRanges(text, terms, off) {                       // transient search 
   for (const t of terms) for (let i = low.indexOf(t); i >= 0; i = low.indexOf(t, i + t.length)) out.push({ id: "kw", kw: true, s: i + off, e: i + t.length + off });
   return out;
 }
-function qTextEl(q, terms, hideHL) {                      // hideHL: while answering (Practice, Intense, Exam) your highlights stay hidden; they show with the answer (the owner, 31 Oct 2026)
+/* ------------------------------------------------------------- memory hooks (the owner, 29 Nov 2026)
+   A hook = a word in the question + a word that only the correct answer has, with a tiny picture that joins them ("Demon" + "half" = half-demon).
+   B.hooks[question id] = [[word in the question, word in the correct answer, picture], ...] (own encrypted file; the free trial carries its own).
+   Shown in gold only once the answer is revealed, and only while Settings > Memory hooks is on. Never touches the question or its choices. */
+const hooksOf = q => (U && U.set && U.set.hooks === false) ? null : (B && B.hooks && B.hooks[q.id]) || null;
+function hookRanges(q, p) {                               // p: "q" (the question) or a choice number (only the correct one carries a word)
+  const hk = hooksOf(q); if (!hk || (p !== "q" && p !== q.a)) return [];
+  const text = (p === "q" ? q.q : q.c[p]).toLowerCase(), out = [];
+  hk.forEach((x, i) => { const w = x[p === "q" ? 0 : 1].toLowerCase(), at = text.indexOf(w); if (at >= 0) out.push({ id: "hook" + i, hook: true, s: at, e: at + w.length }); });
+  return out;
+}
+function hookEl(q) {                                      // the "Memory hook" box; callers show it only once the correct answer is shown
+  const hk = hooksOf(q);
+  if (!hk || !hk.length) { if (U.set.hooks === false) hookReminder(false); return null; }
+  hookReminder(true);
+  return h("div", { class: "hookline" }, h("span", { class: "label" }, "Memory hook"),
+    hk.map(x => h("div", { class: "hk" }, h("span", { class: "hookchip" }, x[0]), h("span", { class: "pl" }, "+"), h("span", { class: "hookchip" }, x[1]), h("span", { class: "pl" }, "→"), h("span", { class: "story" }, x[2]))));
+}
+let hookSeen = false, hkToastT = null;                     // one reminder per session at most
+function hookReminder(hasHook) {                           // a small pop-up from time to time: ON = say what the gold words are (first time, then once a week, 6 times at most); OFF = offer to turn them on again (every 2 weeks, 3 times at most)
+  if (hookSeen || !B || !B.hooks || !Object.keys(B.hooks).length || !U || !U.set) return;
+  const on = U.set.hooks !== false, t = store.get("hooktip") || { n: 0, t: 0 }, age = Date.now() - t.t;
+  let show;
+  if (on) show = hasHook && (!t.t || (age > 7 * 864e5 && t.n < 6));
+  else { if (!t.t) store.set("hooktip", { n: 0, t: Date.now() }); show = !!t.t && age > 14 * 864e5 && t.n < 3; }
+  if (!show) return;
+  hookSeen = true; store.set("hooktip", { n: (t.n || 0) + 1, t: Date.now() });
+  const close = () => { clearTimeout(hkToastT); const e = document.getElementById("hktoast"); if (e) e.remove(); };
+  setTimeout(() => {
+    close(); const o = document.getElementById("swtoast"); if (o) o.remove();
+    document.body.append(h("div", { class: "swtoast", id: "hktoast", role: "status" },
+      h("span", null, h("b", null, "Memory hooks"), on ? " — the gold words link the question to its answer so it sticks. Switch them off anytime in Settings." : " are off. Turn them on to see gold word links after you answer."),
+      h("button", { class: "lnk", type: "button", onclick: () => { close(); if (on) settings(); else { U.set.hooks = true; saveU(); render(); } } }, on ? "Settings" : "Turn on"),
+      h("button", { class: "x", type: "button", "aria-label": "Dismiss", onclick: close }, "✕")));
+    hkToastT = setTimeout(close, 9000);
+  }, 700);
+}
+function qTextEl(q, terms, hideHL, hooks) {               // hideHL: while answering (Practice, Intense, Exam) your highlights stay hidden; they show with the answer (the owner, 31 Oct 2026). hooks: true once the answer is shown (memory hooks)
   const { text, base } = qShow(q), el = h("div", { class: "qtext" });
-  segs(el, text, (hideHL ? [] : hlsFor(q.id, "q")).concat(terms && terms.length ? kwRanges(text, terms, base) : []), base);
+  segs(el, text, (hideHL ? [] : hlsFor(q.id, "q")).concat(terms && terms.length ? kwRanges(text, terms, base) : [], hooks ? hookRanges(q, "q") : []), base);
   el.addEventListener("click", ev => tapHL(q, ev));
   return el;
 }
@@ -871,7 +919,7 @@ const hasNotes = id => (U.notes[id] || []).length > 0;
 function solvingEl(q) {                                    // worked solution; callers show it only when the correct answer is shown
   const s = B.solv && B.solv[q.id];
   if (!s) return null;
-  const box = h("div", { class: "solving" }, h("span", { class: "label" }, "Solving"), s[0].split("\n").map(l => h("p", null, l)));
+  const box = h("div", { class: "solving" }, h("span", { class: "label" }, "Solution"), s[0].split("\n").map(l => h("p", null, l)));
   if (s[1]) box.append(h("p", { class: "note" }, h("b", null, "Note: "), s[1]));
   return box;
 }
@@ -1193,7 +1241,7 @@ const FAQS = () => [
   ["Can I study without internet?", "Yes. After the first opening, the installed app works offline. Your progress saves to your account when you are back online."],
   ["How do I install the app?", [["iPhone:", " in Safari, tap Share, then Add to Home Screen."], ["Android:", " in Chrome, tap ⋮, then Install app."], ["Computer:", " in Chrome or Edge, click the install icon in the address bar."]]],
   ["Will my progress carry over to a new phone?", "Yes. Log in with the same account and your progress comes with it. You can also export it as a file from Settings."],
-  ["What do “Confusing”, “NEW” and “Solving” mean?", [["Confusing:", " marks look-alike questions with different answers. Tap it to compare them."], ["NEW:", " marks questions added in a competence’s latest update."], ["Solving:", " shows the step-by-step working of calculation questions."]]],
+  ["What do “Confusing”, “NEW” and “Solution” mean?", [["Confusing:", " marks look-alike questions with different answers. Tap it to compare them."], ["NEW:", " marks questions added in a competence’s latest update."], ["Solution:", " shows the step-by-step working of calculation questions."]]],
   ["I think an answer is wrong. What should I do?", "Answers are kept exactly as in the question bank. Where a reference says something different, the explanation adds a “Note”. Send us the question on our Facebook page and we will look into it."],
   ["How do I delete my account?", "Email " + CONTACT_EMAIL + " from the email you signed up with. We delete your account and data."]];
 const PRIVACY = () => [
@@ -1262,6 +1310,9 @@ function settings() {
   const asw = h("button", { class: "chip" + (U.set.autoswipe ? " on" : ""), type: "button", "aria-pressed": String(U.set.autoswipe),
     onclick: ev => { U.set.autoswipe = !U.set.autoswipe; saveU(); ev.currentTarget.classList.toggle("on", U.set.autoswipe); ev.currentTarget.setAttribute("aria-pressed", String(U.set.autoswipe)); ev.currentTarget.textContent = U.set.autoswipe ? "Auto-swipe on" : "Auto-swipe off"; } },
     U.set.autoswipe ? "Auto-swipe on" : "Auto-swipe off");
+  const hkb = h("button", { class: "chip" + (U.set.hooks !== false ? " on" : ""), type: "button", "aria-pressed": String(U.set.hooks !== false),
+    onclick: ev => { U.set.hooks = U.set.hooks === false; saveU(); const on = U.set.hooks !== false; ev.currentTarget.classList.toggle("on", on); ev.currentTarget.setAttribute("aria-pressed", String(on)); ev.currentTarget.textContent = on ? "Memory hooks on" : "Memory hooks off"; } },
+    U.set.hooks !== false ? "Memory hooks on" : "Memory hooks off");
   const s = sheet("Settings", [
     h("div", { class: "label" }, "Theme"), themeRow,
     h("div", { class: "label", style: "margin-top:10px" }, "Sound (Practice and Intense answers)"),
@@ -1270,6 +1321,9 @@ function settings() {
     h("div", { class: "label", style: "margin-top:10px" }, "Auto-swipe (Practice and Intense)"),
     h("div", { class: "chips" }, asw),
     h("p", { class: "small muted", style: "margin:0 0 4px" }, "After you answer, the app moves to the next question by itself: 0.5s when you are right, 1.5s when wrong. Switch it off to go at your own pace."),
+    h("div", { class: "label", style: "margin-top:10px" }, "Memory hooks"),
+    h("div", { class: "chips" }, hkb),
+    h("p", { class: "small muted", style: "margin:0 0 4px" }, "After you answer, some questions show a gold word in the question and a gold word in the right answer, with a tiny picture that joins them, to help you remember. Switch it off if you prefer plain questions."),
     h("div", { class: "label", style: "margin-top:10px" }, "Display"), h("div", { class: "chips" }, num),
     h("p", { class: "small muted" }, "This only changes what is shown. Questions and answers are never edited."),
     h("button", { class: "btn alt", type: "button", onclick: () => { s.close(); allNews(); } }, "What's new (latest updates)"),
@@ -1826,7 +1880,7 @@ function welcomeTour(onDone) {
     { sel: mode("Scan"), title: "Scan", text: "Read a whole competence with the answers shown. Good for a quick review." },
     { sel: mode("Exam"), title: "Exam", text: "A 200-item timed mock exam in Easy or Hard mode. Every competence needs 70% to pass. In Hard mode the timer keeps running even if you close the app. Your last exam result is kept on the Exam page." },
     { sel: () => document.querySelector(".modecard.news"), title: "What's new", text: "The questions added or changed in the latest updates." },
-    { sel: mode("My Library"), title: "My Library", text: "Your starred, noted, mastered and incorrect questions, plus Solvings (worked calculations) and Confusing groups (look-alike questions side by side)." },
+    { sel: mode("My Library"), title: "My Library", text: "Your starred, noted, mastered and incorrect questions, plus Solutions (worked calculations) and Confusing groups (look-alike questions side by side)." },
     { sel: () => document.querySelector(".appbar .themepill"), title: "Themes", text: "Day, Night or Dusk: watch the app change, then tap one to keep it. You can switch any time with this button, on every page.", themes: true },
     { sel: () => [...document.querySelectorAll(".topbar button")].find(b => b.textContent === "Settings"), title: "Settings", text: "Theme and sound, export or import a progress file, your account and log out. " + (DEVICE_SLOTS === 1 ? "One device per account." : "Up to " + DEVICE_SLOTS + " devices per account, one at a time.") + " This tour is here too." },
     { demo: true, pos: 0, live: true, sel: () => document.querySelector(".card .choices"), title: "Answering", text: "Try it: tap the answer you think is right. You see at once if it is right (this sample saves nothing)." },
@@ -1918,7 +1972,7 @@ function maybeWelcome(p) {                                 // once per account (
 function announcements() {                                 // everything this version can announce, newest first
   const out = [];
   const notes = Array.isArray(B.ann) ? B.ann : (B.ann && B.ann.id ? [B.ann] : []);
-  notes.forEach((n, i) => { if (n && n.id && Array.isArray(n.items) && n.items.length) out.push({ id: "feat-" + n.id, kind: "feat", order: i, date: n.date || "", title: n.title || "New in the app", items: n.items }); });
+  notes.forEach((n, i) => { if (n && n.id && Array.isArray(n.items) && n.items.length) out.push({ id: "feat-" + n.id, kind: "feat", order: i, date: n.date || "", title: n.title || "New in the app", items: n.items, act: n.act }); });
   (B.news || []).forEach(u => {
     const rows = ORDER.filter(e => u.ex[e] && (u.ex[e].a.length || u.ex[e].m.length)).map(e => ({ e, a: u.ex[e].a.length, m: u.ex[e].m.length }));
     if (rows.length) out.push({ id: "bank-" + u.v, kind: "bank", date: u.d, v: u.v, rows });
@@ -1948,7 +2002,15 @@ function annBody(list, intro) {
   const body = [];
   if (intro) body.push(h("p", { class: "small muted", style: "margin:0 0 6px" }, intro));
   for (const x of list) {
-    if (x.kind === "feat") body.push(h("h3", { style: "margin:8px 0 6px" }, x.title + (x.date ? " · " + x.date : "")), h("ul", { class: "cmplist" }, x.items.map(t => h("li", null, t))));
+    if (x.kind === "feat") { body.push(h("h3", { style: "margin:8px 0 6px" }, x.title + (x.date ? " · " + x.date : "")), h("ul", { class: "cmplist" }, x.items.map(t => h("li", null, t))));
+      if (x.act === "hooks") {                                // the Memory hooks note: switch it here, go to Settings, or do it later (the owner, 29 Nov 2026: it starts OFF)
+        const on = () => U.set.hooks === true, tg = h("button", { class: "chip" + (on() ? " on" : ""), type: "button", "aria-pressed": String(on()),
+          onclick: ev => { U.set.hooks = !on(); saveU(); ev.currentTarget.classList.toggle("on", on()); ev.currentTarget.setAttribute("aria-pressed", String(on())); ev.currentTarget.textContent = on() ? "Memory hooks on" : "Memory hooks off"; } }, on() ? "Memory hooks on" : "Memory hooks off");
+        body.push(h("div", { class: "chips", style: "margin-top:8px" }, tg),
+          h("div", { class: "btns2" },
+            h("button", { class: "btn alt", type: "button", onclick: () => { if (annCur) annCur.close(); } }, "I'll do it later"),
+            h("button", { class: "btn", type: "button", onclick: () => { if (annCur) annCur.close(); settings(); } }, "Go to Settings")));
+      } }
     else {
       const na = x.rows.reduce((t, r) => t + r.a, 0), nm = x.rows.reduce((t, r) => t + r.m, 0);
       body.push(h("h3", { style: "margin:8px 0 6px" }, "Question bank updated · " + x.date),
@@ -1959,6 +2021,7 @@ function annBody(list, intro) {
   if (list.some(x => x.kind === "bank")) body.push(h("p", { class: "small", style: "margin:8px 0 0" }, "See them all in ", h("b", null, "What's new"), " on the home page; new questions carry a NEW tag. Star or note any of them to keep them in ", h("b", null, "My Library"), ". Your progress, notes and stars are kept."));
   return body;
 }
+let annCur = null;                                         // the What's new sheet that is open (its buttons can close it)
 function annSheet(list, intro, onclose) {
   const bank = list.find(x => x.kind === "bank");
   const s = sheet("What's new", [annBody(list, intro),
@@ -1966,6 +2029,7 @@ function annSheet(list, intro, onclose) {
       // the message after an update (onclose is given) has "Open What's new" as the main button and "View later" to carry on exactly where the user is (the owner, 24 Nov 2026: someone may be studying when the update arrives)
       bank ? h("button", { class: onclose ? "btn" : "btn alt", type: "button", onclick: () => { s.close(); go("#/news/" + bank.v); } }, "Open What's new") : null,
       h("button", { class: onclose && bank ? "btn alt" : "btn", type: "button", onclick: () => s.close() }, onclose && bank ? "View later" : "Close"))], { onclose });
+  annCur = s;
   return s;
 }
 function maybeAnnounce() {
@@ -2113,7 +2177,7 @@ function choiceList(q, order, st, onPick) {
       else if (orig === st.picked) { cls.push("wrong"); tag = "Your answer"; }
     } else if (orig === st.picked) cls.push("picked");
     const txt = h("span", { class: "txt" });
-    segs(txt, q.c[orig], st.reveal ? hlsFor(q.id, orig) : [], 0);          // highlights only once the correct answer is shown
+    segs(txt, q.c[orig], st.reveal ? hlsFor(q.id, orig).concat(hookRanges(q, orig)) : [], 0);          // highlights (and the memory-hook word) only once the correct answer is shown
     const b = h("button", { class: cls.join(" "), type: "button", "aria-disabled": st.locked ? "true" : null, "aria-pressed": st.exam ? String(orig === st.picked) : null,
       onclick: ev => { if (tapHL(q, ev)) return; if (st.locked) return; onPick(k, orig); } },
       h("span", { class: "ltr" }, LET[k]), h("span", { class: "txt-wrap" }, txt, tag ? h("span", { class: "tagtxt" }, tag) : null));
@@ -2398,7 +2462,7 @@ function viewRun(mode, ex) {
     const lab = (s.mode === "intense" ? "Round " + s.round + " of 4 · " : "") + "Question " + (s.pos + 1) + " of " + N;
     let fb = null, doneThis = answered || (q.card && flipped);
     const head = h("div", { class: "qhead" }, h("div", { class: "label" }, lab));
-    const card = h("div", { class: "card" }, head, qTextEl(q, null, !doneThis));
+    const card = h("div", { class: "card" }, head, qTextEl(q, null, !doneThis, doneThis));
     if (q.card) {
       const orig = q.a;
       card.append(flipped
@@ -2425,7 +2489,7 @@ function viewRun(mode, ex) {
       } else fb = h("p", { class: "feedback", "aria-live": "polite" });
       card.append(fb);
     }
-    if (answered || (q.card && flipped)) { const sv = solvingEl(q), xe = explEl(q); if (sv) card.append(sv); if (xe) card.append(xe); }
+    if (answered || (q.card && flipped)) { const sv = solvingEl(q), hx = hookEl(q), xe = explEl(q); if (sv) card.append(sv); if (hx) card.append(hx); if (xe) card.append(xe); }
     card.append(tools(q));
     const back = () => { if (s.pos > 0) { s.pos--; store.set(key, s); render(); } };
     const adv = () => { s.pos++; if (s.pos >= N) { s.pos = N - 1; finishRound(s); } store.set(key, s); render(); };
@@ -2463,7 +2527,7 @@ function pagedList(box, items, mk, size) {
 }
 function reviewItem(q, yourOrig) {
   const yours = yourOrig == null ? "Unanswered" : q.c[yourOrig];
-  return h("div", { class: "miss" }, qTextEl(q),
+  return h("div", { class: "miss" }, qTextEl(q, null, false, true),
     q.card ? null : h("div", { class: "ym" }, "Your answer: " + yours),
     h("div", { class: "cm" }, "Correct: " + (q.a != null ? q.c[q.a] : "")), tools(q));
 }
@@ -2471,8 +2535,8 @@ const pctOf = (a, b) => b ? Math.round(a / b * 1000) / 10 + "%" : "0%";
 function fullReview(q, ch, picked) {                      // whole question, ALL choices, correct and wrong marked
   const st = picked == null ? "Unanswered" : picked === q.a ? "Correct" : "Wrong";
   const k = LET[ch.indexOf(q.a)];
-  return h("div", { class: "miss" }, h("div", { class: "label" }, exLabel(q.ex) + " · #" + (q.no + 1)), qTextEl(q),
-    choiceList(q, ch, { picked, reveal: true, locked: true }, () => {}), solvingEl(q), explEl(q),
+  return h("div", { class: "miss" }, h("div", { class: "label" }, exLabel(q.ex) + " · #" + (q.no + 1)), qTextEl(q, null, false, true),
+    choiceList(q, ch, { picked, reveal: true, locked: true }, () => {}), solvingEl(q), hookEl(q), explEl(q),
     h("p", { class: "feedback " + (st === "Correct" ? "ok" : "bad"), style: "margin:10px 0 0" }, st === "Correct" ? "Correct." : st + ". The correct answer is " + k + "."),
     tools(q));
 }
@@ -2533,16 +2597,16 @@ function scanItem(q, terms) {
     q.c.forEach((c, i) => { if (has(c)) where.push((q.card ? "answer" : "choice " + LET[i])); });
   }
   const card = h("div", { class: "card", id: "q" + q.no }, h("div", { class: "label" }, exLabel(q.ex) + " · #" + (q.no + 1)),
-    where.length ? h("div", { class: "small muted" }, "Found in: " + where.join(", ")) : null, qTextEl(q, terms));
+    where.length ? h("div", { class: "small muted" }, "Found in: " + where.join(", ")) : null, qTextEl(q, terms, false, true));
   const box = h("div", { class: "choices" });
   q.c.forEach((c, i) => {
-    const txt = h("span", { class: "txt" }); segs(txt, c, hlsFor(q.id, i).concat(terms && terms.length ? kwRanges(c, terms, 0) : []), 0);
+    const txt = h("span", { class: "txt" }); segs(txt, c, hlsFor(q.id, i).concat(terms && terms.length ? kwRanges(c, terms, 0) : [], hookRanges(q, i)), 0);
     const ok = i === q.a;
     const d = h("div", { class: "choice" + (ok ? " correct" : ""), onclick: ev => tapHL(q, ev) }, h("span", { class: "ltr" }, q.card ? "✓" : LET[i]), h("span", { class: "txt-wrap" }, txt, ok ? h("span", { class: "tagtxt" }, q.card ? "Answer" : "Correct answer") : null));
     box.append(d);
   });
-  const sv = solvingEl(q), xe = explEl(q);
-  card.append(box); if (sv) card.append(sv); if (xe) card.append(xe); card.append(tools(q));
+  const sv = solvingEl(q), hx = hookEl(q), xe = explEl(q);
+  card.append(box); if (sv) card.append(sv); if (hx) card.append(hx); if (xe) card.append(xe); card.append(tools(q));
   return card;
 }
 function viewScan(ex) {
@@ -2587,7 +2651,7 @@ function viewScan(ex) {
 }
 
 /* ------------------------------------------------------------- Library */
-const KINDS = { star: ["Starred", id => U.star[id]], note: ["Noted", id => hasNotes(id)], mast: ["Mastered", id => U.mast[id]], wrong: ["Incorrect", id => (U.wrong[id] || {}).on], solv: ["Solvings", id => !!(B.solv && B.solv[id])], conf: ["Confusing", id => isConf(id)] };
+const KINDS = { star: ["Starred", id => U.star[id]], note: ["Noted", id => hasNotes(id)], mast: ["Mastered", id => U.mast[id]], wrong: ["Incorrect", id => (U.wrong[id] || {}).on], solv: ["Solutions", id => !!(B.solv && B.solv[id])], conf: ["Confusing", id => isConf(id)] };
 function idsOfKind(k) {
   if (k === "solv") return Object.keys(B.solv || {}).filter(id => byId[id]);
   const src = k === "star" ? U.star : k === "note" ? U.notes : k === "mast" ? U.mast : U.wrong;
@@ -2980,7 +3044,7 @@ function viewNews(v, ex) {
     const q = byId[ex + ":" + it.x.no], o = it.x.o, old = { id: q.id + "~old", ex: q.ex, no: q.no, q: o.q, c: o.c, a: o.a, card: false };
     const card = groupBlock(q, [old], true);
     card.insertBefore(h("div", null, h("span", { class: "newsbadge chg" }, "CHANGED"), h("span", { class: "small muted" }, it.x.w.join(", "))), card.children[1]);
-    const sv = solvingEl(q), xe = explEl(q); if (sv) card.insertBefore(sv, card.lastChild); if (xe) card.insertBefore(xe, card.lastChild);
+    const sv = solvingEl(q), hx = hookEl(q), xe = explEl(q); if (sv) card.insertBefore(sv, card.lastChild); if (hx) card.insertBefore(hx, card.lastChild); if (xe) card.insertBefore(xe, card.lastChild);
     card.append(h("details", null, h("summary", null, "Before the update"),
       h("p", { class: "small" }, qShow(old).text), o.c.map((c, i) => h("p", { class: "small", style: "margin:2px 0" }, LET[i] + ") " + c + (i === o.a ? "  ✓ (old correct answer)" : "")))));
     return card;

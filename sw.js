@@ -50,7 +50,7 @@ self.addEventListener("fetch", ev => {
   if (url.origin === location.origin) {
     if (url.pathname.endsWith("/version.json")) return;                       // always the network: this is how updates are found
     if (url.pathname.endsWith("/admin.html")) return;                         // the admin page: always the network, never stored (and never mixed up with the app)
-    if (/\/(bank|trial)-[0-9a-f]{12}\.bin$/.test(url.pathname)) return;      // the encrypted question bank files: the page keeps them itself (Cache Storage "deck-bank-v1"); each name never changes its content
+    if (/\/(bank|trial|hooks)-[0-9a-f]{12}\.bin$/.test(url.pathname)) return;      // the encrypted question bank files: the page keeps them itself (Cache Storage "deck-bank-v1"); each name never changes its content
     if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) { ev.respondWith(appPage(ev, req)); return; }
     ev.respondWith(cacheFirst(req)); return;                                   // icons, manifest
   }
