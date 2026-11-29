@@ -122,7 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes swmove{0%,100%{transform:translateX(0);opacity:1}50%{transform:translateX(-6px);opacity:.65}}
 @keyframes swglow{0%,100%{text-shadow:0 0 4px var(--swipe-glow)}50%{text-shadow:0 0 12px var(--swipe-glow),0 0 2px var(--swipe-glow)}}
 .label{font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:1rem;color:var(--sea)}
-.qtext{font-weight:600;font-size:1.15rem;line-height:1.4;margin:6px 0 14px;overflow-wrap:anywhere}
+.qtext{font-weight:600;font-size:calc(1.15rem * var(--fz,1));line-height:1.4;margin:6px 0 14px;overflow-wrap:anywhere}
 .btn{display:block;width:100%;background:var(--sea);color:var(--paper);border:0;border-radius:6px;padding:14px;margin-top:14px;
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:.03em;text-align:center;min-height:48px}
 .btn.alt{background:transparent;color:var(--sea);border:1.5px solid var(--sea)}
@@ -136,7 +136,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .choice:hover:not([aria-disabled="true"]){border-color:var(--sea)}
 .txt-wrap{min-width:0;flex:1}
 .choice .ltr{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.05rem;color:var(--sea);flex:none;width:1.1em}
-.choice .txt{overflow-wrap:anywhere;min-width:0}
+.choice .txt{overflow-wrap:anywhere;min-width:0;font-size:calc(1rem * var(--fz,1))}   /* text size setting (the owner, 29 Nov 2026): --fz 0.85 .. 1.3 */
 .choice.correct{border-color:var(--stbd);background:var(--stbd-bg)}
 .choice.correct .ltr{color:var(--stbd)}
 .choice.wrong{border-color:var(--port);background:var(--port-bg)}
@@ -151,6 +151,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .tool{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;justify-content:center;background:transparent;border:1.5px solid var(--line);border-radius:6px;color:var(--muted);padding:0 10px}
 .tool .tl{font-size:.88rem;font-weight:600}
+@media (max-width:480px){.tools{gap:4px}.tool{min-width:0;min-height:38px;padding:0 8px;gap:4px}.tool svg{width:17px;height:17px;flex:none}.tool .tl{font-size:.72rem;white-space:nowrap}.tools .chip{font-size:.78rem;padding:0 10px;min-height:38px}}   /* narrow or big-text phones: smaller tool buttons so they take as little room as possible (the owner, 29 Nov 2026) */
+@media (max-width:560px){.topbar .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.topbar .btns .sm{padding:4px 8px;font-size:.85rem;min-height:34px}.topbar{flex-wrap:wrap;align-items:center}.topbar>div:first-child{display:contents}.topbar>div:first-child>h1{order:1;flex:1 1 auto;min-width:0}.topbar .btns{order:2}.topbar>div:first-child>.sub{order:3;flex:0 0 100%;margin:0}h1{font-size:1.7rem}}   /* every page: the long competence title goes under the title and buttons, full width, instead of a narrow column (the owner, 29 Nov 2026) */
 .tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tool:hover{border-color:var(--sea)}
 .tool.on{color:var(--sea);border-color:var(--sea)}
@@ -185,7 +187,7 @@ button.pickcard:hover{border-color:var(--sea)}
 .lockbig svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .solving{margin:14px 0 4px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--sea);border-radius:6px}
 .solving .label{display:block;margin-bottom:4px}
-.solving p{margin:3px 0;font-size:.95rem;line-height:1.45;overflow-wrap:anywhere}
+.solving p{margin:3px 0;font-size:calc(.95rem * var(--fz,1));line-height:1.45;overflow-wrap:anywhere}
 .solving .note{margin-top:8px;color:var(--muted);font-size:.9rem}
 .hook{background:color-mix(in srgb,var(--gold,#FFCF40) 38%,transparent);box-shadow:inset 0 -2px 0 var(--gold,#FFCF40);border-radius:3px;padding:0 2px;font-weight:700;color:inherit}   /* memory hooks (the owner, 29 Nov 2026) */
 .hookline{margin:14px 0 4px;padding:10px 12px;border-left:4px solid var(--gold,#FFCF40);background:color-mix(in srgb,var(--gold,#FFCF40) 9%,transparent);border-radius:4px}
@@ -195,7 +197,7 @@ button.pickcard:hover{border-color:var(--sea)}
 .hookline .pl{opacity:.7;font-weight:700}.hookline .story{font-style:italic}
 .expl{margin:14px 0 4px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--stbd);border-radius:6px;background:color-mix(in srgb,var(--stbd) 6%,var(--paper))}   /* explanation after the answer */
 .expl .label{display:block;margin-bottom:4px;color:var(--stbd)}
-.expl p{margin:3px 0;font-size:.95rem;line-height:1.45;overflow-wrap:anywhere}
+.expl p{margin:3px 0;font-size:calc(.95rem * var(--fz,1));line-height:1.45;overflow-wrap:anywhere}
 .expl .note{margin-top:6px;color:var(--muted);font-size:.78rem}
 .modecard.conf{border-color:var(--gold);box-shadow:0 0 8px 1px color-mix(in srgb,var(--gold) 50%,transparent)}
 .modecard.conf b{color:var(--gold)}
@@ -345,7 +347,8 @@ a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
 .err{color:var(--port);font-weight:600;min-height:1.5em}
 .hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .pair{display:grid;gap:12px}
-.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin:-8px 0 8px}
+.sticky{background:var(--bg);padding:8px 0;margin:-8px 0 8px}   /* Scan header scrolls away (the owner, 29 Nov 2026: on a big-text phone it filled a third of the screen) */
+.sticky .topbar{align-items:center}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 @media (prefers-reduced-motion:no-preference){
   .card,.modecard{animation:rise .25s ease-out}
@@ -471,7 +474,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "F8OX797bwSiqMjGTcy61PQ==", "i": "3jd
 const FULL_TOTAL = 6706, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "50567c11836f";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "b2a05ca25963";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 24, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -554,7 +557,7 @@ function loadU() {
   // Auto-swipe (the owner, 24 Nov 2026): accounts made from 24 Nov 2026 (00:00 Philippine time) start with it OFF; every older account keeps what it has (on unless it switched it off).
   // A saved choice (on or off) is never changed here; the default only fills in a setting that was never saved.
   const hadAsw = !!U.set && U.set.autoswipe !== undefined, aswDef = !(ACC() && cloud.prof && +cloud.prof.t >= ASW_NEW_FROM);
-  U.set = Object.assign({ sound: true, theme: "auto", num: true, autoswipe: aswDef, hooks: false }, U.set || {});
+  U.set = Object.assign({ sound: true, theme: "auto", num: true, autoswipe: aswDef, hooks: false, fs: "m" }, U.set || {});
   if (!hadAsw && !aswDef) saveU();                           // keep the new account's "off" on this phone, so a later start without the profile (offline) cannot turn it on
   oneNoteAll();
 }
@@ -573,8 +576,10 @@ const noteOf = id => ((U.notes[id] || []).find(n => !n.hl) || {}).text || "";
 const saveU = () => store.set("user", U);
 
 /* ------------------------------------------------------------- theme */
+const TEXT_SIZES = [["xs", "Smallest", 0.85], ["s", "Small", 0.93], ["m", "Normal", 1], ["l", "Large", 1.15], ["xl", "Largest", 1.3]];
 function applyTheme() {
   const t = U.set.theme, r = document.documentElement;
+  r.style.setProperty("--fz", String((TEXT_SIZES.find(x => x[0] === U.set.fs) || TEXT_SIZES[2])[2]));
   if (t === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute("content", getComputedStyle(document.body).backgroundColor);
@@ -1312,6 +1317,10 @@ function settings() {
   const asw = h("button", { class: "chip" + (U.set.autoswipe ? " on" : ""), type: "button", "aria-pressed": String(U.set.autoswipe),
     onclick: ev => { U.set.autoswipe = !U.set.autoswipe; saveU(); ev.currentTarget.classList.toggle("on", U.set.autoswipe); ev.currentTarget.setAttribute("aria-pressed", String(U.set.autoswipe)); ev.currentTarget.textContent = U.set.autoswipe ? "Auto-swipe on" : "Auto-swipe off"; } },
     U.set.autoswipe ? "Auto-swipe on" : "Auto-swipe off");
+  const fsRow = h("div", { class: "chips", role: "radiogroup", "aria-label": "Text size" }), fsPrev = h("p", { class: "qtext", style: "margin:6px 0 4px" }, "When entering a VTS area, what is the first action a vessel must take?");
+  const drawF = () => { fsRow.replaceChildren(...TEXT_SIZES.map(([k, l]) => h("button", { class: "chip" + (U.set.fs === k ? " on" : ""), type: "button", role: "radio", "aria-checked": String(U.set.fs === k),
+    onclick: () => { U.set.fs = k; saveU(); applyTheme(); drawF(); } }, l))); };
+  drawF();
   const hkb = h("button", { class: "chip" + (U.set.hooks !== false ? " on" : ""), type: "button", "aria-pressed": String(U.set.hooks !== false),
     onclick: ev => { U.set.hooks = U.set.hooks === false; saveU(); const on = U.set.hooks !== false; ev.currentTarget.classList.toggle("on", on); ev.currentTarget.setAttribute("aria-pressed", String(on)); ev.currentTarget.textContent = on ? "Memory hooks on" : "Memory hooks off"; } },
     U.set.hooks !== false ? "Memory hooks on" : "Memory hooks off");
@@ -1323,6 +1332,8 @@ function settings() {
     h("div", { class: "label", style: "margin-top:10px" }, "Auto-swipe (Practice and Intense)"),
     h("div", { class: "chips" }, asw),
     h("p", { class: "small muted", style: "margin:0 0 4px" }, "After you answer, the app moves to the next question by itself: 0.5s when you are right, 1.5s when wrong. Switch it off to go at your own pace."),
+    h("div", { class: "label", style: "margin-top:10px" }, "Text size (questions, choices, explanations)"), fsRow, fsPrev,
+    h("p", { class: "small muted", style: "margin:0 0 4px" }, "If the text is too big or too small on your phone, change it here. This only changes the size of the reading text."),
     h("div", { class: "label", style: "margin-top:10px" }, "Memory hooks"),
     h("div", { class: "chips" }, hkb),
     h("p", { class: "small muted", style: "margin:0 0 4px" }, "After you answer, some questions show a gold word in the question and a gold word in the right answer, with a tiny picture that joins them, to help you remember. Switch it off if you prefer plain questions."),
@@ -2677,8 +2688,8 @@ function viewScan(ex) {
   jump.addEventListener("keydown", ev => { if (ev.key === "Enter") doJump(); });
   const chips = h("div", { class: "chips" }, FILTERS.map(([k, l]) => h("button", { class: "chip" + (scanSt.filters.has(k) ? " on" : ""), type: "button", "aria-pressed": String(scanSt.filters.has(k)),
     onclick: ev => { scanSt.filters.has(k) ? scanSt.filters.delete(k) : scanSt.filters.add(k); ev.currentTarget.classList.toggle("on"); ev.currentTarget.setAttribute("aria-pressed", String(scanSt.filters.has(k))); scanSt.page = 0; draw(); } }, l)));
-  mount(h("div", { class: "sticky" }, h("div", { class: "topbar", style: "margin:0" }, h("div", null, h("h1", null, exLabel(ex) + " · Scan"), h("p", { class: "sub" }, EX[ex].name)),
-    h("div", { class: "btns" }, h("button", { class: "sm", onclick: () => go("#/") }, "Main menu"), h("button", { class: "sm", onclick: settings }, "Settings")))),
+  mount(h("div", { class: "sticky" }, h("div", { class: "topbar", style: "margin:0" }, h("div", null, h("h1", null, exLabel(ex) + " · Scan")),
+    h("div", { class: "btns" }, h("button", { class: "sm", onclick: () => go("#/") }, "Main menu"), h("button", { class: "sm", onclick: settings }, "Settings"))), h("p", { class: "sub", style: "margin:2px 0 0" }, EX[ex].name)),
     h("p", { class: "sub", style: "margin:0 0 10px" }, "Read every question with its answer shown. Use the search box below to find a keyword in any question or choice."),
     h("div", { style: "display:flex;gap:8px;align-items:center" }, search, h("button", { class: "chip", type: "button", "aria-label": "Clear search", onclick: () => { search.value = ""; scanSt.search = ""; scanSt.page = 0; draw(); } }, "Clear")),
     h("p", { class: "small muted", style: "margin:4px 0 0" }, "Type one or more words. Every word must appear in the question or a choice."), chips,
