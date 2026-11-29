@@ -388,6 +388,7 @@ function card(x, now) {
   const who = x.email || x.id;
   const acts = x.id === me ? [] : !x.approved
     ? [h("button", { class: "btn", type: "button", onclick: () => planSheet(x, true) }, "Approve"),
+       x.trialStart ? h("button", { class: "btn alt", type: "button", onclick: () => trialSheet(x) }, "Trial activity") : null,          // what the free trial tried (the owner, 29 Nov 2026)
        act("Delete request", "alt", () => cloud.api.del("users/" + x.id), "Delete the request from " + who + "? They can sign up again later.")]
     : [act("Reset devices", "alt", () => cloud.api.set("devices/" + x.id, { ids: [], names: {}, reset: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now() }), "Reset the devices of " + who + "? Every device using this account is logged out now and must log in again; each new login takes a slot (up to " + ST.slots + ")."),
        (x.alerts || []).length ? act("Dismiss warning", "alt", () => cloud.api.set("users/" + x.id, { alerts: [] }, true)) : null,
