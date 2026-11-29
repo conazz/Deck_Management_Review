@@ -122,6 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes swmove{0%,100%{transform:translateX(0);opacity:1}50%{transform:translateX(-6px);opacity:.65}}
 @keyframes swglow{0%,100%{text-shadow:0 0 4px var(--swipe-glow)}50%{text-shadow:0 0 12px var(--swipe-glow),0 0 2px var(--swipe-glow)}}
 .label{font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:1rem;color:var(--sea)}
+#vwm{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.08;background-repeat:repeat;user-select:none}   /* faint account mark over the question pages (the owner, 30 Nov 2026) */
 .qtext{font-weight:600;font-size:calc(1.15rem * var(--fz,1));line-height:1.4;margin:6px 0 14px;overflow-wrap:anywhere}
 .btn{display:block;width:100%;background:var(--sea);color:var(--paper);border:0;border-radius:6px;padding:14px;margin-top:14px;
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:.03em;text-align:center;min-height:48px}
@@ -474,7 +475,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "9q/MK5j+jQt09p+rNhTGsQ==", "i": "p6k
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "cd1f0688c3bc";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "fe1a15141370";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -583,6 +584,7 @@ function applyTheme() {
   if (t === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute("content", getComputedStyle(document.body).backgroundColor);
+  vwmUpdate();
 }
 
 /* ------------------------------------------------------------- sound (Practice / Intense only) */
@@ -1134,6 +1136,42 @@ function zwEncode(s) {                                      // a short trace -> 
   let bits = ""; for (const b of new TextEncoder().encode(s)) bits += b.toString(2).padStart(8, "0");
   return ZWS + [...bits].map(c => c === "1" ? ZW1 : ZW0).join("") + ZWE;
 }
+/* ------------------------------------------------------------- copy protection, visible part (the owner, 30 Nov 2026)
+   1) A faint, tiled mark with the account's email sits over the question pages (Practice, Intense, Scan, Exam, Library, What's new), so a screenshot carries the
+      name of the account. It never takes taps (pointer-events none). Not shown to the admin or before login.
+   2) Fast-reading alert: a person cannot read hundreds of Scan questions in a couple of minutes. When 12 or more pages of 20 are flipped in under 4 s each
+      (240 different questions within 2 minutes), the app notes it on the account (users/<uid>.alerts, kind "scan"), at most once an hour; the admin page shows it. */
+function vwmUpdate() {
+  let el = document.getElementById("vwm");
+  const a = store.get("acct") || {}, on = typeof ACC === "function" && ACC() && a.email && !a.admin && /^#\/(run|scan|exam|lib|news)/.test(location.hash);
+  if (!on) { if (el) el.style.display = "none"; return; }
+  if (!el) { el = document.createElement("div"); el.id = "vwm"; el.setAttribute("aria-hidden", "true"); document.body.append(el); }
+  const bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [0, 0, 0], dark = (+bg[0] * 299 + +bg[1] * 587 + +bg[2] * 114) / 1000 < 128;
+  const esc = a.email.replace(/&/g, "&amp;").replace(/</g, "&lt;"), key = (dark ? "d" : "l") + esc;
+  if (el.dataset.k !== key) {
+    el.dataset.k = key;
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='280' height='170'><text x='140' y='90' transform='rotate(-24 140 90)' text-anchor='middle' font-family='sans-serif' font-size='14' fill='" + (dark ? "#fff" : "#000") + "'>" + esc + "</text></svg>";
+    el.style.backgroundImage = "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
+  }
+  el.style.display = "";
+}
+window.addEventListener("hashchange", () => setTimeout(vwmUpdate, 0));
+const SCW = { l: [] };
+function scanWatch(ids) {
+  if (!ACC() || !cloud.user || !cloud.api || (store.get("acct") || {}).admin) return;
+  const now = Date.now(), prev = SCW.l.length ? SCW.l[SCW.l.length - 1].t : 0;
+  SCW.l.push({ t: now, ids, quick: now - prev < 4000 });
+  SCW.l = SCW.l.filter(x => now - x.t < 120000);
+  const q = new Set(); SCW.l.filter(x => x.quick).forEach(x => x.ids.forEach(i => q.add(i)));
+  if (q.size < 240 || now - (store.get("scw") || 0) < 3600e3) return;
+  store.set("scw", now); logFast(q.size);
+}
+async function logFast(n) {
+  try {
+    const uid = cloud.user.uid, p = await cloud.api.get("users/" + uid) || {};
+    await cloud.api.set("users/" + uid, { alerts: (p.alerts || []).concat([{ k: "scan", t: Date.now(), n, m: 2, dev: devName() }]).slice(-20) }, true);
+  } catch (e) {}
+}
 function wmTag() { return (store.get("acct") || {}).wm || ""; }               // per-account code; empty before login
 async function ensureWm() {                                // compute it once after login (sha256 of the account id)
   const a = store.get("acct"); if (!a || a.wm) return;
@@ -1162,7 +1200,7 @@ function mount(...n) { hideLoader(); const home = mount.home; mount.home = false
     themePill(),
     h("p", { class: "updated" }, h("span", { class: "gdot", "aria-hidden": "true" }), "Last updated: " + LAST_UPDATED)), ...(onOld() ? [movedBar()] : []), ...(TRIAL.on && typeof B !== "undefined" ? [trialBar()] : []), ...n.flat(Infinity).filter(Boolean),
   h("footer", { class: "mtfoot duskonly" }, h("hr"),
-    h("p", { class: "ver" }, "Build " + BUILD_ID.slice(0, 7) + " · Deck Management Review for deck officers")), disclaimerEl()); }
+    h("p", { class: "ver" }, "Build " + BUILD_ID.slice(0, 7) + " · Deck Management Review for deck officers")), disclaimerEl()); vwmUpdate(); }
 /* ------------------------------------------------------------- disclaimer (every page) and Terms and Conditions (the owner, 3 Nov 2026) */
 const DISCLAIMER = "Disclaimer: Deck Management Review is an independent, community-contributed study aid. It is not affiliated with, endorsed by, or connected to the Maritime Industry Authority (MARINA) or any government agency, training center or examination body. Questions, answers and explanations are provided for review purposes only and may contain errors or be out of date. Always refer to official MARINA materials and current regulations. Use of this reviewer is entirely at your own risk.";
 const disclaimerEl = () => { const b = zwEncode(wmTag()); return h("p", { class: "disclaimer" }, DISCLAIMER, " ", h("button", { class: "linkbtn", type: "button", onclick: termsSheet }, "Terms and Conditions"), b ? h("span", { class: "wmk", "aria-hidden": "true" }, b) : null); };
@@ -2667,7 +2705,7 @@ function viewScan(ex) {
   function draw() {
     const all = filtered(), pages = Math.max(1, Math.ceil(all.length / PS)); scanSt.page = Math.min(scanSt.page, pages - 1);
     const terms = kwTerms(scanSt.search);
-    const pageQs = all.slice(scanSt.page * PS, scanSt.page * PS + PS); tAct("scan", ex, pageQs.map(q => q.no));
+    const pageQs = all.slice(scanSt.page * PS, scanSt.page * PS + PS); tAct("scan", ex, pageQs.map(q => q.no)); scanWatch(pageQs.map(q => q.id));
     list.replaceChildren(...pageQs.map(q => scanItem(q, terms)));
     info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + plural(all.length, "question") + " · page " + (scanSt.page + 1) + " of " + pages;
     swipe = { left: scanSt.page < pages - 1 ? () => { scanSt.page++; draw(); window.scrollTo(0, 0); } : null, right: scanSt.page > 0 ? () => { scanSt.page--; draw(); window.scrollTo(0, 0); } : null };
