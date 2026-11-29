@@ -84,7 +84,7 @@ ol{padding-left:20px;margin:6px 0}
 <script>
 "use strict";
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                                  // the same Firebase config as the app (stamped by build.py)
-const BUILD_ID = "afe89d56f509";
+const BUILD_ID = "50567c11836f";
 const EXAM_TABLE = [[25, "C1", "Plan a voyage and conduct navigation", "F1", 327], [48, "C2", "Determine position and the accuracy of resultant position fix by any means", "F1", 450], [27, "C3", "Determine and allow for compass errors", "F1", 231], [28, "C4", "Coordinate search and rescue operations", "F1", 233], [29, "C5", "Establish watchkeeping arrangements and procedures", "F1", 287], [50, "C6", "Maintain safety of navigation through the use of information from navigation equipment and systems to assist command decision making", "F1", 374], [49, "C8", "Forecast weather and oceanographic conditions", "F1", 443], [20, "C9", "Respond to navigational emergencies", "F1", 235], [31, "C10", "Manoeuvre and handle a ship in all conditions", "F1", 444], [22, "C11", "Operate remote controls of propulsion plant and engineering systems and services", "F1", 479], [41, "C12", "Plan and ensure safe loading, stowage, securing, care during the voyage and the unloading of cargoes", "F2", 704], [40, "C13", "Assess reported defects and damage to cargo spaces, hatch covers and ballast tanks and take appropriate action", "F2", 379], [42, "C14", "Carriage of dangerous goods", "F2", 406], [43, "C15", "Control trim, stability and stress", "F3", 352], [44, "C16", "Monitor and control compliance with legislative requirements and measures to ensure safety of life at sea, security and protection of the marine environment", "F3", 534], [45, "C17", "Maintain safety and security of the ship's crew and passengers and the operational condition of life-saving, firefighting and other safety systems", "F3", 288], [46, "C18", "Develop emergency and damaged control plans and handle emergency situations", "F3", 204], [47, "C20", "Organize and manage the provision of medical care on board", "F3", 278], [23, "Assorted", "Surprise Questions Assorted", "A", 58]];                            // [id, code, name, group, questions] for every competence (put in by build.py): the progress view
 
 const FBV = "10.12.2";
@@ -324,7 +324,27 @@ function mockBlock(L, pct) {                                // which competences
     failed.slice().sort((p, q) => p.score / p.n - q.score / q.n).map(c => h("div", { class: "small mockfail", style: "margin:0 0 4px" }, h("b", null, c.code + " "), c.score + " of " + c.n + " right (" + pct(c.score, c.n) + "), needed " + MOCK_NEED(c.n) + " (70%) \u00b7 " + pct(c.n - c.score, c.n) + " wrong", c.name ? h("div", { class: "muted", style: "font-size:.8rem" }, nameOf(c).slice(c.code.length + 1)) : null)),
     h("p", { class: "small muted", style: "margin:4px 0 0" }, "From the most recent finished mock exam only (the reviewer keeps just that one). Lowest score first.")];
 }
-async function progressSheet(x) {                          // what this account has studied (read from their saved progress; the admin must be allowed to read it, see RULE_FIX)
+const TRIAL_RULE = "match /trialact/{uid} {\n  allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();\n  allow write: if signedIn() && request.auth.uid == uid && trialRunning()\n               && request.resource.data.keys().hasOnly(['at', 'since', 'm', 'c']);\n}";
+async function trialSheet(x) {                             // what a free-trial account tried (the app saves a small summary to trialact/<uid> while the trial runs)
+  const who = x.email || x.id, done = body => sheet("Free-trial activity of " + who, body, c => [h("button", { class: "btn", type: "button", onclick: c }, "Close")]);
+  let doc = null;
+  try { doc = await cloud.api.get("trialact/" + x.id); }
+  catch (e) { return done([/permission/i.test((e && (e.code || e.message)) || "") ? [h("p", { class: "err" }, "The database rules do not have the free-trial activity part yet."), h("p", { class: "small" }, "In Firebase, open Firestore Database, then Rules, and add this block just before the last closing brace of the database part (next to the other match blocks), then Publish:"), h("pre", { class: "codebox" }, TRIAL_RULE)] : h("p", { class: "err" }, errText(e))]); }
+  if (!doc || !doc.c) return done(h("p", null, "Nothing saved yet. Their app saves a summary at most every 2 minutes while the trial runs and when they leave the app. Trials started before this update was installed on their phone show nothing."));
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%", code = {}; EXAM_TABLE.forEach(r => code[r[1]] = r);
+  const NAMES = { practice: "Practice", intense: "Intense", scan: "Scan", exam: "Mock exam", lib: "My Library" };
+  const modes = Object.keys(NAMES).map(k => doc.m && doc.m[k] ? h("div", { class: "small" }, h("b", null, NAMES[k] + " "), "opened " + fmtDT(doc.m[k].f) + (doc.m[k].l - doc.m[k].f > 60000 ? ", last " + fmtDT(doc.m[k].l) : "")) : h("div", { class: "small muted" }, NAMES[k] + ": not opened"));
+  const rows = Object.entries(doc.c).sort((p, q) => (code[p[0]] ? code[p[0]][0] : 0) - (code[q[0]] ? code[q[0]][0] : 0));
+  const sum = rows.reduce((t, [, v]) => ({ a: t.a + v.a, r: t.r + v.r, w: t.w + v.w, s: t.s + v.s }), { a: 0, r: 0, w: 0, s: 0 });
+  const line = (k, v) => [h("dt", null, k), h("dd", null, v)];
+  done([h("dl", null, line("Last saved", fmtDT(doc.at)), line("Trial activity since", fmtDT(doc.since)), line("Answered in Practice / Intense", sum.r + sum.w ? sum.r + " right, " + sum.w + " wrong (" + pct(sum.r, sum.r + sum.w) + " right)" : "none yet"), line("Shown in Scan", sum.s + " questions")),
+    h("h3", { style: "margin:12px 0 4px;font-size:1rem" }, "Modes opened"), modes,
+    h("h3", { style: "margin:12px 0 4px;font-size:1rem" }, "By competence"),
+    rows.length ? rows.map(([c, v]) => h("div", { class: "small", style: "margin:0 0 6px" }, h("b", null, c + " "), (code[c] ? code[c][2] + " · " : ""), h("br"), "Answered " + v.a + " of " + v.n + " (" + pct(v.a, v.n) + "), " + v.r + " right / " + v.w + " wrong · Scan: " + v.s + " of " + v.n + " (" + pct(v.s, v.n) + ") shown")) : h("p", { class: "muted" }, "No competence opened yet."),
+    h("p", { class: "small muted", style: "margin:10px 0 0" }, "Out of the questions the free trial includes. \"Scan shown\" counts every question on a page they opened (20 per page), not each one read.")]);
+}
+async function progressSheet(x) {
+  if (!x.approved && !x.admin) return trialSheet(x);                          // what this account has studied (read from their saved progress; the admin must be allowed to read it, see RULE_FIX)
   const who = x.email || x.id, done = body => sheet("Progress of " + who, body, c => [h("button", { class: "btn", type: "button", onclick: c }, "Close")]);
   let doc = null;
   try { doc = await cloud.api.get("progress/" + x.id); }
@@ -371,7 +391,7 @@ function card(x, now) {
        act("Delete request", "alt", () => cloud.api.del("users/" + x.id), "Delete the request from " + who + "? They can sign up again later.")]
     : [act("Reset devices", "alt", () => cloud.api.set("devices/" + x.id, { ids: [], names: {}, reset: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now() }), "Reset the devices of " + who + "? Every device using this account is logged out now and must log in again; each new login takes a slot (up to " + ST.slots + ")."),
        (x.alerts || []).length ? act("Dismiss warning", "alt", () => cloud.api.set("users/" + x.id, { alerts: [] }, true)) : null,
-       x.admin ? null : h("button", { class: "btn alt", type: "button", onclick: () => progressSheet(x) }, "Progress"),
+       x.admin ? null : h("button", { class: "btn alt", type: "button", onclick: () => progressSheet(x) }, !x.approved ? "Trial activity" : "Progress"),
        x.admin ? null : h("button", { class: "btn alt", type: "button", onclick: () => planSheet(x, false) }, "Change plan"),
        (x.lockLog || []).length ? act("Dismiss lock notes", "alt", () => cloud.api.set("users/" + x.id, { lockLog: [] }, true)) : null,
        x.admin ? null : h("button", { class: "btn alt", type: "button", onclick: () => limitSheet(x) }, "Device limit"),

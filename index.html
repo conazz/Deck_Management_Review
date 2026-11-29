@@ -466,12 +466,12 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <script>
 "use strict";
 const VAULT = {"v": 2, "it": 600000, "s": "KXhJ+FVzRVp1Aa9/I+ZQbg==", "i": "T/fjmarYsRurKoqw", "f": "bank-9c8c13d837df.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const HVAULT = {"v": 2, "i": "Enpv2BPN0G/9n1nY", "f": "hooks-2f7d59f58819.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
-const TVAULT = {"v": 2, "it": 600000, "s": "8WTm8SAaAVwz8pXDewnZVQ==", "i": "8zHVCfyU3DVUeZe+", "f": "trial-781349116d7d.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const HVAULT = {"v": 2, "i": "vO21G3u2VxECm5xX", "f": "hooks-b12d8d2cf1fb.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "F8OX797bwSiqMjGTcy61PQ==", "i": "3jdcJgIx82/NoKQ+", "f": "trial-80b6da915b1a.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6706, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "afe89d56f509";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "50567c11836f";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 24, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -926,7 +926,9 @@ function solvingEl(q) {                                    // worked solution; c
 function explEl(q) {                                      // a short explanation (explanations.json); callers show it only once the correct answer is shown (the owner, 3 Nov 2026)
   const x = B.expl && B.expl[q.id];
   if (!x) return null;
-  return h("div", { class: "expl" }, h("span", { class: "label" }, "Explanation"), h("p", null, x[0]),          // the same plain box for every flag (the owner, 5 Nov 2026): no "note on the stored answer"
+  const hk = x[1] === "w" && B.hooks && B.hooks[q.id];                      // a question whose stored answer does not match the references has a memory hook: point to it (the owner, 29 Nov 2026)
+  const pointer = hk ? (U.set.hooks === false ? " A memory hook is available for this question: switch on Memory hooks in Settings." : " Refer to the memory hook above.") : "";
+  return h("div", { class: "expl" }, h("span", { class: "label" }, "Explanation"), h("p", null, x[0] + pointer),          // the same plain box for every flag (the owner, 5 Nov 2026): no "note on the stored answer"
     h("p", { class: "note" }, x[1] ? "For study only; check this with official references." : "For study only; always check official references."));
 }
 let NEWQ = null;                                           // question id -> date of the update (its competence's latest one) that added it
@@ -1821,7 +1823,7 @@ function watchSignups() {
   const poll = async () => { if (!SIGNUPS.on) return; try { check(await cloud.api.list("users")); } catch (e) {} SIGNUPS.t = setTimeout(poll, 60000); };
   if (cloud.api.watchList) SIGNUPS.stop = cloud.api.watchList("users", check); else poll();
 }
-function trialOver() { TRIAL.on = false; clearInterval(TRIAL.timer); flash("Your free trial has ended. The full reviewer opens when the admin approves your account."); location.hash = ""; reloadSoon(); }
+function trialOver() { taFlush(); TRIAL.on = false; clearInterval(TRIAL.timer); flash("Your free trial has ended. The full reviewer opens when the admin approves your account."); location.hash = ""; reloadSoon(); }
 function trialBar() {
   const full = B.full ? Object.values(B.full).reduce((a, n) => a + n, 0) : 0, have = B.exams.reduce((a, e) => a + e.n, 0);
   return h("div", { class: "trialbar", role: "status" }, h("span", { class: "tdot", "aria-hidden": "true" }), "Free trial · ", h("b", { id: "trialleft" }, trialLeft(TRIAL.end - srvNow())), " left · " + have.toLocaleString() + (full ? " of " + full.toLocaleString() : "") + " questions (limited: " + TRIAL_PER + " per competence)");
@@ -2416,7 +2418,40 @@ function runStart(mode, ex, limit, tags) {
 function bumpTally(id, ok) {                                // lifetime count of right and wrong answers per question
   const t = U.tally[id] || (U.tally[id] = { c: 0, w: (U.wrong[id] && U.wrong[id].n) || 0 });
   ok ? t.c++ : t.w++;
+  taSoon();
 }
+/* ------------------------------------------------------------- free-trial activity for the admin page (the owner, 29 Nov 2026)
+   While a free trial runs, the app keeps a small summary of what the person tried (which modes were opened, per competence how many questions were answered,
+   how many right/wrong, and how many were shown in Scan) and saves it to trialact/<uid> at most once every 2 minutes. Only the admin reads it. Nothing is
+   sent outside a trial. "Viewed in Scan" = the question was on a page that was shown (20 per page). */
+const TA = { last: 0, timer: null };
+const taGet = () => store.get("tact") || { since: Date.now(), m: {}, scan: {} };
+function tAct(kind, ex, nos) {
+  if (typeof TRIAL === "undefined" || !TRIAL.on) return;
+  const a = taGet(), now = Date.now(); a.m[kind] = { f: (a.m[kind] && a.m[kind].f) || now, l: now };
+  if (kind === "scan" && ex != null && nos) { const have = new Set(a.scan[ex] || []); nos.forEach(n => have.add(n)); a.scan[ex] = [...have].sort((x, y) => x - y); }
+  store.set("tact", a); taSoon();
+}
+function taDoc() {
+  const a = taGet(), c = {};
+  for (const e of B.exams) {
+    const ids = bank[e.id].map(q => q.id), seen = ids.filter(id => U.seen[e.id] && id in U.seen[e.id]).length;
+    let r = 0, w = 0; ids.forEach(id => { const t = U.tally[id]; if (t) { r += t.c || 0; w += t.w || 0; } });
+    const sc = (a.scan[e.id] || []).length;
+    if (seen || r || w || sc) c[e.code] = { n: ids.length, a: seen, r, w, s: sc };
+  }
+  return { at: Date.now(), since: a.since, m: a.m, c };
+}
+function taSoon() {
+  if (typeof TRIAL === "undefined" || !TRIAL.on || TA.timer) return;
+  TA.timer = setTimeout(() => { TA.timer = null; taFlush(); }, Math.max(4000, 120000 - (Date.now() - TA.last)));
+}
+async function taFlush() {
+  if (typeof TRIAL === "undefined" || !TRIAL.on || !cloud.api || !cloud.user || !B) return;
+  TA.last = Date.now();
+  try { await cloud.api.set("trialact/" + cloud.user.uid, taDoc()); } catch (e) {}        // quietly ignored until the database rule for trialact is added
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) { clearTimeout(TA.timer); TA.timer = null; taFlush(); } });
 function tallyEl(q) {
   const t = U.tally[q.id] || { c: 0, w: (U.wrong[q.id] && U.wrong[q.id].n) || 0 };
   if (!t.c && !t.w) return null;
@@ -2450,6 +2485,7 @@ function swipeHintToast() {                                 // shown once per se
   swToastT = setTimeout(close, 6000);
 }
 function viewRun(mode, ex) {
+  tAct(mode);
   const key = sk(mode, ex), s = store.get(key);
   if (!s) return go("#/");
   const menu = h("button", { class: "sm", type: "button", onclick: () => runMenu(s, key) }, "Menu");
@@ -2620,7 +2656,8 @@ function viewScan(ex) {
   function draw() {
     const all = filtered(), pages = Math.max(1, Math.ceil(all.length / PS)); scanSt.page = Math.min(scanSt.page, pages - 1);
     const terms = kwTerms(scanSt.search);
-    list.replaceChildren(...all.slice(scanSt.page * PS, scanSt.page * PS + PS).map(q => scanItem(q, terms)));
+    const pageQs = all.slice(scanSt.page * PS, scanSt.page * PS + PS); tAct("scan", ex, pageQs.map(q => q.no));
+    list.replaceChildren(...pageQs.map(q => scanItem(q, terms)));
     info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + plural(all.length, "question") + " · page " + (scanSt.page + 1) + " of " + pages;
     swipe = { left: scanSt.page < pages - 1 ? () => { scanSt.page++; draw(); window.scrollTo(0, 0); } : null, right: scanSt.page > 0 ? () => { scanSt.page--; draw(); window.scrollTo(0, 0); } : null };
     pager.replaceChildren(
@@ -2665,6 +2702,7 @@ function confCounts() {                                    // per competence: lo
   return by;
 }
 function viewLib(kind, ex) {
+  tAct("lib");
   const back = h("button", { class: "sm", onclick: () => go(kind ? (ex ? "#/lib/" + kind : "#/lib") : "#/") }, "← Back");
   if (!kind || !KINDS[kind]) {
     const cc = Object.values(confCounts()).reduce((a, b) => a + b, 0);
@@ -3152,6 +3190,7 @@ function examMenu() {
     h("button", { class: "btn", type: "button", onclick: () => sh.close() }, "Close")]);
 }
 function viewExam(sub, ex) {
+  tAct("exam");
   if (sub === "last") return viewLastExam();
   if (!ES) { ES = store.get("exam") || null; }
   if (!ES) return viewExamChoose();
