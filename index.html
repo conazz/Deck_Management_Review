@@ -448,7 +448,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 :root[data-theme="dusk"] .updated{color:var(--muted)}
 .mbadge{display:inline-flex;flex:none;width:52px;height:52px;border-radius:50%;align-items:center;justify-content:center}
 .mbadge svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mbadge.amber{background:var(--badge-amber);color:var(--bfg-amber)}.mbadge.orange{background:var(--badge-orange);color:var(--bfg-orange)}
+.mbadge.sea{background:color-mix(in srgb,var(--sea) 15%,transparent);color:var(--sea)}.mbadge.amber{background:var(--badge-amber);color:var(--bfg-amber)}.mbadge.orange{background:var(--badge-orange);color:var(--bfg-orange)}
 .mbadge.green{background:var(--badge-green);color:var(--bfg-green)}.mbadge.red{background:var(--badge-red);color:var(--bfg-red)}
 .modecard.mb{display:flex;align-items:center;gap:14px}.modecard.mb .mtext{display:block;min-width:0}   /* home cards with their round icon (every theme) */
 :root[data-theme="dusk"] .tool svg{color:var(--sea)}
@@ -471,13 +471,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main id="app" aria-live="off"></main>
 <script>
 "use strict";
-const VAULT = {"v": 2, "it": 600000, "s": "TLu4rtdEuzFL9P3o88/PtA==", "i": "eXjwPEBZOVffFu+R", "f": "bank-c19359b34e92.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const HVAULT = {"v": 2, "i": "p/DhD33czS6x1lnO", "f": "hooks-ce2728e08458.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
-const TVAULT = {"v": 2, "it": 600000, "s": "9q/MK5j+jQt09p+rNhTGsQ==", "i": "p6kk8tKQFlRBRtuP", "f": "trial-e52295e0dde8.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const VAULT = {"v": 2, "it": 600000, "s": "1XOieFnfoGZS+Br6o/TaNA==", "i": "YD1QGl4ZESFfS3+s", "f": "bank-ff666268e1c9.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
+const HVAULT = {"v": 2, "i": "p/DhD33czS6x1lnO", "f": "hooks-dc93ab59c786.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "phGAB1q5sB04EvfqtxLhoQ==", "i": "JsKaVs4r4a4/zSSw", "f": "trial-bf3ec03e99a6.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "a7458c4d9a5e";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "07ebed9e4bf3";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -554,6 +554,7 @@ let U;
 function loadU() {
   U = store.get("user") || {};
   for (const k of ["star", "mast", "notes", "wrong", "conf", "seen", "tally"]) U[k] = U[k] || {};
+  U.seqMark = U.seqMark || {};                     // Sequential bookmark: the last question number answered in order, per competence (the owner, 30 Nov 2026)
   U.mygroups = U.mygroups || [];                    // groups of confusing questions made by the user: [id, id, id...] (2 or more)
   if (U.mypairs && U.mypairs.length) U.mypairs.forEach(g => U.mygroups.push(g.slice()));   // older saves stored pairs
   delete U.mypairs;
@@ -1454,6 +1455,7 @@ function mergeUser(a, b) {                                  // a = this device, 
   a.tally = tally;
   const seen = {}; for (const src of [b.seen || {}, a.seen || {}]) for (const e in src) seen[e] = Object.assign(seen[e] || {}, src[e]);
   a.seen = seen;
+  const sm = Object.assign({}, b.seqMark); for (const e in a.seqMark || {}) sm[e] = Math.max(sm[e] || 0, a.seqMark[e]); a.seqMark = sm;
   const key = g => g.slice().sort().join("|"), have = new Set((a.mygroups || []).map(key));
   a.mygroups = (a.mygroups || []).concat((b.mygroups || []).filter(g => !have.has(key(g))));
   return a;
@@ -1929,7 +1931,8 @@ function welcomeTour(onDone) {
   const demoOut = () => { if (!demoOn) return; if (store.mem[PFX + dkey] === demo) { if (saved === undefined) delete store.mem[PFX + dkey]; else store.mem[PFX + dkey] = saved; } demoOn = false; };
   const STEPS = [
     { title: "Welcome aboard!", text: "Your reviewer for the management-level deck exam: " + n + " questions in " + EX_COUNT() + " competences. " + (TRIAL.on ? "This is your 3-hour free trial, and the questions are limited: only " + TRIAL_PER + " per competence (the full reviewer has " + FULL_TOTAL.toLocaleString() + "). Your progress stays on this device." : "Your progress saves to your account automatically.") + " Let's take a quick look around." },
-    { sel: mode("Practice"), title: "Practice", text: "One try per question, instant feedback. Questions you have not seen come first, then your mistakes. The everyday way to study." },
+    { sel: mode("Sequential"), title: "Sequential", text: "Go through a competence in the question bank's own order. You choose the question numbers, for example 1 to 10 or 20 to 100, and the app remembers where you stopped. You can also shuffle the range or study only the questions you have not seen." },
+    { sel: mode("Practice"), title: "Practice", text: "One try per question, instant feedback. Questions you have not seen come first, then your mistakes. Tap \"Not seen\" when you start to study only the questions you have never answered. The everyday way to study." },
     { sel: mode("Intense"), title: "Intense", text: "Practice first, then only the questions you missed come back, up to 3 more rounds." },
     { sel: mode("Scan"), title: "Scan", text: "Read a whole competence with the answers shown. Good for a quick review." },
     { sel: mode("Exam"), title: "Exam", text: "A 200-item timed mock exam in Easy or Hard mode. Every competence needs 70% to pass. In Hard mode the timer keeps running even if you close the app. Your last exam result is kept on the Exam page." },
@@ -2264,13 +2267,13 @@ function viewGate(msg) {
 }
 
 /* ------------------------------------------------------------- home */
-const MODES = { practice: "Practice", intense: "Intense", scan: "Scan", exam: "Exam" };
+const MODES = { sequential: "Sequential", practice: "Practice", intense: "Intense", scan: "Scan", exam: "Exam" };
 function sessionCards() {
   const out = [];
   for (const k of store.keys("sess:")) {
     const s = store.get(k); if (!s || !EX[s.ex]) continue;   // a run on a competence outside the plan stays saved but is not offered
     const ex = s.ex, N = s.order.length;
-    const prog = s.done ? "Finished · results ready" : (s.mode === "intense" ? "Round " + s.round + " of 4 · " : "") + "Question " + (s.pos + 1) + " of " + N;
+    const prog = s.done ? "Finished · results ready" : (s.mode === "intense" ? "Round " + s.round + " of 4 · " : "") + "Question " + (s.pos + 1) + " of " + N + (s.mode === "sequential" && s.range ? " (#" + s.range[0] + " to #" + s.range[1] + ")" : "");
     out.push({ key: k, title: MODES[s.mode] + " · " + exLabel(ex), prog, go: "#/run/" + s.mode + "/" + ex });
   }
   const e = store.get("exam");
@@ -2293,6 +2296,7 @@ function viewHome() {
     trialNotice(),
     cards.length ? [h("h2", null, "Continue where you left off"), cards] : null,
     h("h2", null, "Study"),
+    h("button", { class: "modecard mb", onclick: () => go("#/pick/sequential") }, badge("sea", "seq"), h("span", { class: "mtext" }, h("b", null, "Sequential"), "Go through a competence in the question bank's own order. Pick the range of question numbers; shuffle or filter it if you like.")),
     h("button", { class: "modecard mb", onclick: () => go("#/pick/practice") }, badge("amber", "practice"), h("span", { class: "mtext" }, h("b", null, "Practice"), "One try per question, instant feedback, unseen questions first.")),
     h("button", { class: "modecard mb", onclick: () => go("#/pick/intense") }, badge("orange", "intense"), h("span", { class: "mtext" }, h("b", null, "Intense"), "Practice, then repeat only your mistakes up to 3 more rounds.")),
     h("button", { class: "modecard mb", onclick: () => go("#/pick/scan") }, badge("green", "scan"), h("span", { class: "mtext" }, h("b", null, "Scan"), "Read the whole competence with answers shown.")),
@@ -2318,7 +2322,8 @@ function newsCard() {
   return h("button", { class: "modecard news mb", onclick: () => go("#/news") }, badge("green", "news"), h("span", { class: "mtext" }, h("b", null, "What's new"),
     "Last updated " + B.news[0].d + ": " + plural(a, "new question") + ", " + plural(m, "changed question") + " in " + plural(c, "competence") + ". Each competence shows its latest update."));
 }
-const BADGE_ICONS = {                                      // home-card icons (shown in round tinted badges in the Dusk theme)
+const BADGE_ICONS = {
+  seq: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',                                      // home-card icons (shown in round tinted badges in the Dusk theme)
   practice: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
   intense: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.3-3.8 2.3-5 .3 1.6 1.2 2.6 2.2 2.8C11 8 11.5 5.5 12 3Z"/></svg>',
   scan: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -2340,6 +2345,7 @@ function viewPick(mode) {
       h("span", { class: "code" }, e.code === "Assorted" ? "★" : e.code),
       h("span", { class: "rname" }, e.g === "A" ? "Assorted · " + e.name : e.name,
         h("div", { class: "rmeta" }, (TRIAL.on && B.full && B.full[e.id] ? qs.length + " of " + B.full[e.id] + " questions" : plural(qs.length, "question")) + (mode === "intense" && qs.length < e.n ? " (no flashcards)" : "") + " · " + seen + "/" + qs.length + " done" + (sess ? " · in progress" : ""))));
+    if (mode === "sequential" && U.seqMark[e.id]) main.querySelector(".rname").append(h("div", { class: "rmeta" }, "Bookmark: stopped at #" + U.seqMark[e.id]));
     const x = h("div", { class: "rowx" });
     if (wc) x.append(h("button", { class: "chip inc", type: "button", onclick: () => go("#/lib/wrong/" + e.id) }, "Incorrect " + wc));
     return h("div", { class: "row" }, main, x.children.length ? x : null);
@@ -2353,7 +2359,7 @@ function viewPick(mode) {
   out.push(h("h2", null, "Assorted"));
   B.exams.filter(e => e.g === "A").forEach(e => out.push(rows(e)));
   LOCKED.filter(e => e.g === "A").forEach(e => out.push(lockedRow(e)));
-  mount(topbar(MODES[mode], mode === "scan" ? "Pick a competence to read. Inside, you can search any keyword in the questions and choices." : "Pick a competence."), h("button", { class: "sm", onclick: () => go("#/") }, "← Main menu"), out);
+  mount(topbar(MODES[mode], mode === "scan" ? "Pick a competence to read. Inside, you can search any keyword in the questions and choices." : mode === "sequential" ? "Pick a competence. You choose which question numbers to take, in the question bank's own order." : "Pick a competence."), h("button", { class: "sm", onclick: () => go("#/") }, "← Main menu"), out);
 }
 function askCount(mode, ex) {
   return new Promise(res => {
@@ -2394,9 +2400,64 @@ function askCount(mode, ex) {
   });
 }
 async function startFresh(mode, ex) {
+  if (mode === "sequential") { const r = await askRange(ex); if (!r) return; runStartSeq(ex, r); go("#/run/sequential/" + ex); return; }
   const r = await askCount(mode, ex);
   if (!r) return;
   runStart(mode, ex, r.n, r.tags); go("#/run/" + mode + "/" + ex);
+}
+/* ------------------------------------------------------------- Sequential mode (the owner, 30 Nov 2026)
+   A competence in the question bank's own order, for a range of question numbers the user sets (default: the next 10 after the bookmark, the last question answered in order).
+   Optional: shuffle the range, and the same filters as Practice, counted inside the range. Plays like Practice (one try, feedback, explanations, hooks). */
+const seqNo = q => q.no + 1;                                 // the number shown in the app
+function poolSeq(ex, from, to, tags) {
+  const f = TAGS.filter(t => tags && tags.includes(t[0]));
+  return bank[ex].filter(q => seqNo(q) >= from && seqNo(q) <= to && (!f.length || f.some(t => t[2](q.id))));
+}
+function askRange(ex) {
+  return new Promise(res => {
+    const nums = bank[ex].map(seqNo), top = Math.max(...nums), mark = U.seqMark[ex] || 0, trial = TRIAL.on && B.full && B.full[ex];
+    let from = mark && mark < top ? mark + 1 : 1, to = Math.min(top, from + 9), shuffle = !!U.set.seqShuffle, tags = [], done = false;
+    const fin = v => { if (!done) { done = true; res(v); } };
+    const inF = h("input", { type: "number", min: "1", max: String(top), inputmode: "numeric", "aria-label": "From question number" }), inT = h("input", { type: "number", min: "1", max: String(top), inputmode: "numeric", "aria-label": "To question number" });
+    const quick = h("div", { class: "chips" }), ord = h("div", { class: "chips", role: "radiogroup", "aria-label": "Order" }), tagRow = h("div", { class: "chips" }), sum = h("p", { style: "margin:6px 0 4px" }), warn = h("p", { class: "small", style: "margin:0 0 6px;color:var(--port)" });
+    const go1 = h("button", { class: "btn", type: "button", onclick: () => { U.set.seqShuffle = shuffle; saveU(); fin({ from, to, shuffle, tags: tags.slice() }); sh.close(); } }, "Start");
+    function draw(typing) {                                // typing = the box the user is typing in (left alone)
+      const ok = from <= to, pool = ok ? poolSeq(ex, from, to, tags) : [], inRange = ok ? poolSeq(ex, from, to, []).length : 0;
+      if (typing !== inF) inF.value = String(from);
+      if (typing !== inT) inT.value = String(to);
+      quick.replaceChildren(...(mark && mark < top ? [h("button", { class: "chip", type: "button", onclick: () => { from = mark + 1; to = Math.min(top, from + 9); draw(); } }, "Continue from #" + (mark + 1))] : []),
+        ...[10, 25, 50, 100].filter(n => from + n - 1 < top).map(n => h("button", { class: "chip" + (to === from + n - 1 ? " on" : ""), type: "button", onclick: () => { to = Math.min(top, from + n - 1); draw(); } }, "Next " + n)),
+        h("button", { class: "chip" + (from === 1 && to === top ? " on" : ""), type: "button", onclick: () => { from = 1; to = top; draw(); } }, "Whole competence (#1 to #" + top + ")"));
+      ord.replaceChildren(...[[false, "In order"], [true, "Shuffle this range"]].map(([v, l]) => h("button", { class: "chip" + (shuffle === v ? " on" : ""), type: "button", role: "radio", "aria-checked": String(shuffle === v), onclick: () => { shuffle = v; draw(); } }, l)));
+      tagRow.replaceChildren(h("button", { class: "chip" + (!tags.length ? " on" : ""), type: "button", "aria-pressed": String(!tags.length), onclick: () => { tags = []; draw(); } }, "All questions"),
+        ...TAGS.map(([k, l]) => { const c = ok ? poolSeq(ex, from, to, [k]).length : 0, on = tags.includes(k);
+          return h("button", { class: "chip" + (on ? " on" : ""), type: "button", "aria-pressed": String(on), "aria-disabled": c ? null : "true", style: c ? null : "opacity:.45",
+            onclick: () => { if (!c) return; tags = on ? tags.filter(x => x !== k) : tags.concat(k); draw(); } }, l + " (" + c + ")"); }));
+      warn.textContent = ok ? "" : "The first number must not be bigger than the last.";
+      sum.replaceChildren(h("b", null, plural(pool.length, "question")), ok ? " from #" + from + " to #" + to + (tags.length ? " (of " + inRange + " in this range)" : "") + (shuffle ? ", shuffled" : ", in order") : "",
+        trial ? " · the free trial has only some of the numbers" : "");
+      go1.disabled = !pool.length;
+    }
+    inF.addEventListener("input", () => { const a = Math.floor(+inF.value); if (a) { from = Math.max(1, Math.min(top, a)); draw(inF); } });
+    inT.addEventListener("input", () => { const b = Math.floor(+inT.value); if (b) { to = Math.max(1, Math.min(top, b)); draw(inT); } });
+    const sh = sheet("Sequential · " + exLabel(ex), [
+      h("div", { class: "label" }, "Which question numbers?"), h("div", { style: "display:flex;gap:8px;align-items:center" }, h("span", { class: "small" }, "From #"), h("div", { class: "field", style: "flex:1" }, inF), h("span", { class: "small" }, "to #"), h("div", { class: "field", style: "flex:1" }, inT)),
+      mark ? h("p", { class: "small muted", style: "margin:4px 0 0" }, "Bookmark: you last stopped at #" + mark + ".") : null, quick,
+      h("div", { class: "label", style: "margin-top:8px" }, "Order"), ord,
+      h("div", { class: "label", style: "margin-top:8px" }, "Only these, inside the range (optional)"), tagRow, warn, sum,
+      h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: () => { fin(null); sh.close(); } }, "Cancel"), go1)],
+      { onclose: () => fin(null) });
+    draw();
+  });
+}
+function runStartSeq(ex, r) {
+  const pool = poolSeq(ex, r.from, r.to, r.tags).slice().sort((a, b) => a.no - b.no);
+  let order = pool.map(q => q.id);
+  if (r.shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const ch = {}; order.forEach(id => ch[id] = perm(byId[id].c.length));
+  const s = { mode: "sequential", ex, order, ch, pos: 0, ans: {}, rev: {}, done: false, t: Date.now(), limit: null, tags: r.tags || [], all: order.slice(), range: [r.from, r.to], shuffle: !!r.shuffle };
+  store.set(sk("sequential", ex), s);
+  return s;
 }
 async function pickStart(mode, ex) {
   if (mode === "scan") return go("#/scan/" + ex);
@@ -2404,7 +2465,7 @@ async function pickStart(mode, ex) {
     const s = sheet(MODES[mode] + " · " + exLabel(ex), [h("p", null, "You have saved progress here."),
       h("div", { class: "btns2" },
         h("button", { class: "btn", onclick: () => { s.close(); go("#/run/" + mode + "/" + ex); } }, "Continue"),
-        h("button", { class: "btn alt", onclick: async () => { s.close(); if (await confirmSheet("Start over with a new shuffle? Saved progress for this competence is replaced.", "Start over")) startFresh(mode, ex); } }, "Start new"))]);
+        h("button", { class: "btn alt", onclick: async () => { s.close(); if (await confirmSheet((mode === "sequential" ? "Start a new range? Saved progress for this competence is replaced." : "Start over with a new shuffle? Saved progress for this competence is replaced."), "Start over")) startFresh(mode, ex); } }, "Start new"))]);
     return;
   }
   startFresh(mode, ex);
@@ -2416,10 +2477,10 @@ const myGroupsOf = id => (U.mygroups || []).filter(g => g.includes(id));
 const myPartners = id => [...new Set(myGroupsOf(id).flat().filter(x => x !== id))];
 const isConf = id => !!(LOOK[id] || U.conf[id] || myPartners(id).length);   // look-alike from the build, flagged, or paired by the user
 const isNewQ = id => !!newDate(id);                       // added in its competence's latest update (What's new)
-const TAGS = [["new", "New", isNewQ], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on], ["star", "Favorite", id => U.star[id]], ["mast", "Mastered", id => U.mast[id]], ["note", "Notes", id => hasNotes(id)], ["conf", "Confusing", isConf]];
+const TAGS = [["unseen", "Not seen", id => !(id in (U.seen[id.split(":")[0]] || {}))], ["new", "New", isNewQ], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on], ["star", "Favorite", id => U.star[id]], ["mast", "Mastered", id => U.mast[id]], ["note", "Notes", id => hasNotes(id)], ["conf", "Confusing", isConf]];
 function poolOf(mode, ex, tags) {                           // questions a run may draw from (flashcards: Practice only), optionally only tagged ones
   const f = TAGS.filter(t => tags && tags.includes(t[0]));
-  return bank[ex].filter(q => (mode === "practice" || !q.card) && (!f.length || f.some(t => t[2](q.id))));
+  return bank[ex].filter(q => (mode === "practice" || mode === "sequential" || !q.card) && (!f.length || f.some(t => t[2](q.id))));
 }
 function ensureConf(order, poolIds) {                       // guarantee at least one confusing question in a random pick
   if (order.length < 1 || order.some(isConf)) return;
@@ -2520,7 +2581,7 @@ function markResult(q, ok) {
   saveU();
 }
 function finishRound(s) {
-  if (s.mode === "practice") { s.done = true; return; }
+  if (s.mode === "practice" || s.mode === "sequential") { s.done = true; return; }
   const wrong = s.order.filter(id => s.ans[id] !== byId[id].a);
   s.rounds.push({ r: s.round, asked: s.order.length, wrong: wrong.length });
   if (!wrong.length || s.round >= 4) { s.done = true; s.still = wrong; return; }
@@ -2547,7 +2608,7 @@ function viewRun(mode, ex) {
     clearTimeout(autoSwipeT);                              // a manual move or re-render cancels any pending auto-swipe
     const picked = s.ans[q.id], answered = picked != null, flipped = !!s.rev[q.id];
     const status = i => { const id = s.order[i], a = s.ans[id]; return a == null ? (s.rev[id] ? 1 : 0) : (a === byId[id].a ? 1 : 2); };
-    const lab = (s.mode === "intense" ? "Round " + s.round + " of 4 · " : "") + "Question " + (s.pos + 1) + " of " + N;
+    const lab = (s.mode === "intense" ? "Round " + s.round + " of 4 · " : "") + "Question " + (s.pos + 1) + " of " + N + (s.mode === "sequential" ? " · #" + seqNo(q) : "");
     let fb = null, doneThis = answered || (q.card && flipped);
     const head = h("div", { class: "qhead" }, h("div", { class: "label" }, lab));
     const card = h("div", { class: "card" }, head, qTextEl(q, null, !doneThis, doneThis));
@@ -2559,7 +2620,7 @@ function viewRun(mode, ex) {
     } else {
       const order = s.ch[q.id];
       card.append(choiceList(q, order, { picked, reveal: answered, locked: answered }, (k, orig) => {
-        s.ans[q.id] = orig; (s.final = s.final || {})[q.id] = { p: orig, ch: s.ch[q.id].slice() }; const ok = orig === q.a; if (!s.demo) { markResult(q, ok); store.set(key, s); } sound(ok); draw();   // the tour's sample questions save nothing
+        s.ans[q.id] = orig; (s.final = s.final || {})[q.id] = { p: orig, ch: s.ch[q.id].slice() }; const ok = orig === q.a; if (!s.demo) { if (s.mode === "sequential" && !s.shuffle) U.seqMark[s.ex] = seqNo(q); markResult(q, ok); store.set(key, s); } sound(ok); draw();   // the tour's sample questions save nothing
         if (U.set.autoswipe && !s.demo) {                  // auto-advance: 0.5s when right, 1.5s when wrong (the owner, 19 Nov 2026)
           const atPos = s.pos;
           clearTimeout(autoSwipeT);
@@ -2595,14 +2656,14 @@ function viewRun(mode, ex) {
       nav.append(nx); setTimeout(() => nx.focus({ preventScroll: true }), 0);
     }
     if (nav.children.length) card.append(nav);
-    mount(topbar(exLabel(ex) + " · " + MODES[mode], EX[ex].name + (s.tags && s.tags.length ? " · Only: " + TAGS.filter(t => s.tags.includes(t[0])).map(t => t[1]).join(", ") : ""), menu), trackBar(N, status, s.pos, t => { s.pos = t; store.set(key, s); render(); }), card);
+    mount(topbar(exLabel(ex) + " · " + MODES[mode], EX[ex].name + (s.mode === "sequential" && s.range ? " · #" + s.range[0] + " to #" + s.range[1] + (s.shuffle ? " · shuffled" : "") : "") + (s.tags && s.tags.length ? " · Only: " + TAGS.filter(t => s.tags.includes(t[0])).map(t => t[1]).join(", ") : ""), menu), trackBar(N, status, s.pos, t => { s.pos = t; store.set(key, s); render(); }), card);
     swipe = { left: doneThis ? adv : null, right: s.pos > 0 ? back : null };      // can't swipe past an unanswered question
   };
   draw();
 }
 function runMenu(s, key) {
   const sh = sheet("Menu", [
-    h("button", { class: "btn alt", type: "button", onclick: async () => { sh.close(); if (await confirmSheet("Restart with a new shuffle? Your answers in this run are discarded. Stars, notes and tags stay.", "Restart")) { runStart(s.mode, s.ex, s.limit, s.tags); render(); } } }, "Restart (new shuffle)"),
+    h("button", { class: "btn alt", type: "button", onclick: async () => { sh.close(); if (await confirmSheet("Restart with a new shuffle? Your answers in this run are discarded. Stars, notes and tags stay.", "Restart")) { if (s.mode === "sequential") runStartSeq(s.ex, { from: s.range[0], to: s.range[1], shuffle: s.shuffle, tags: s.tags }); else runStart(s.mode, s.ex, s.limit, s.tags); render(); } } }, s.mode === "sequential" ? "Restart this range" : "Restart (new shuffle)"),
     h("button", { class: "btn alt", type: "button", onclick: () => { sh.close(); go("#/pick/" + s.mode); } }, "Back to competence list (progress stays saved)"),
     h("button", { class: "btn alt", type: "button", onclick: () => { sh.close(); go("#/"); } }, "Back to main menu (progress stays saved)"),
     h("button", { class: "btn", type: "button", onclick: () => sh.close() }, "Close")]);
@@ -2652,7 +2713,7 @@ function runResults(s, key, menu) {
   const allIds = s.all || s.order, real = allIds.filter(id => !byId[id].card), cards = allIds.length - real.length;
   const fin = id => (s.final && s.final[id]) || { p: s.ans[id], ch: s.ch[id] };      // last attempt at that question
   let head;
-  if (s.mode === "practice") {
+  if (s.mode !== "intense") {
     const score = real.filter(id => fin(id).p === byId[id].a).length, pct = real.length ? score / real.length : 0;
     const msg = pct >= .8 ? "Ready to sail. Keep it up." : pct >= .6 ? "Close. Review the ones you missed below." : "Worth another round. Read through the misses, then retry.";
     head = [h("div", { class: "score" }, score + "/" + real.length), h("div", { class: "timer", style: "margin:2px 0 6px" }, pctOf(score, real.length)),
@@ -2667,7 +2728,7 @@ function runResults(s, key, menu) {
   const entries = real.map(id => ({ q: byId[id], ch: fin(id).ch || s.ch[id], p: fin(id).p }));
   mount(topbar(exLabel(s.ex) + " · " + MODES[s.mode] + " results", EX[s.ex].name, menu), h("div", { class: "card" }, head,
     h("div", { class: "btns2" },
-      h("button", { class: "btn", type: "button", onclick: () => { runStart(s.mode, s.ex, s.limit, s.tags); render(); } }, "Try again (new order)"),
+      h("button", { class: "btn", type: "button", onclick: () => { if (s.mode === "sequential") runStartSeq(s.ex, { from: s.range[0], to: s.range[1], shuffle: s.shuffle, tags: s.tags }); else runStart(s.mode, s.ex, s.limit, s.tags); render(); } }, s.mode === "sequential" ? "Try this range again" : "Try again (new order)"),
       h("button", { class: "btn alt", type: "button", onclick: () => { store.del(key); go("#/pick/" + s.mode); } }, "Back to competences")),
       h("button", { class: "btn alt", type: "button", style: "margin-top:10px", onclick: () => { store.del(key); go("#/"); } }, "Main menu")),
     h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, s.mode === "intense" ? "All questions (latest attempt)" : "All questions"), reviewSection([{ entries }])));
