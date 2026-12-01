@@ -477,7 +477,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "phGAB1q5sB04EvfqtxLhoQ==", "i": "JsK
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "07ebed9e4bf3";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "88f8c09872ac";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1288,7 +1288,7 @@ const FAQS = () => [
   ["How many devices can I use?", "New accounts can be used on 2 devices. If you need more, message our page: up to 3 devices at no extra cost. Using a different browser, or the installed app versus the browser, counts as another device."],
   ["Why was I logged out on my other phone?", "Your account can be open on one device at a time. When you log in on another device, the first one logs out to keep your account safe."],
   ["Can I study without internet?", "Yes. After the first opening, the installed app works offline. Your progress saves to your account when you are back online."],
-  ["How do I install the app?", [["iPhone:", " in Safari, tap Share, then Add to Home Screen."], ["Android:", " in Chrome, tap ⋮, then Install app."], ["Computer:", " in Chrome or Edge, click the install icon in the address bar."]]],
+  ["How do I install the app?", [["First:", " open the link in Safari (iPhone) or Chrome (Android), not inside Messenger or Facebook. If it opened there, tap the ••• or ⋮ and choose Open in Safari or Chrome, or copy the link and paste it in the browser."], ["iPhone:", " in Safari, tap Share, then Add to Home Screen."], ["Android:", " in Chrome, tap ⋮, then Install app."], ["Computer:", " in Chrome or Edge, click the install icon in the address bar."]]],
   ["Will my progress carry over to a new phone?", "Yes. Log in with the same account and your progress comes with it. You can also export it as a file from Settings."],
   ["What do “Confusing”, “NEW” and “Solution” mean?", [["Confusing:", " marks look-alike questions with different answers. Tap it to compare them."], ["NEW:", " marks questions added in a competence’s latest update."], ["Solution:", " shows the step-by-step working of calculation questions."]]],
   ["I think an answer is wrong. What should I do?", "Answers are kept exactly as in the question bank. Where a reference says something different, the explanation adds a “Note”. Send us the question on our Facebook page and we will look into it."],
@@ -3548,11 +3548,14 @@ function wantLanding() {                                    // only in a browser
   try { return !sessionStorage.getItem("deckland"); } catch (e) { return true; }
 }
 function installSteps() {
-  const ua = navigator.userAgent, ios = IOS, notSafari = /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-  const steps = ios ? (notSafari ? ["Open this page in Safari (Apple only lets Safari install web apps).", "Tap the Share button (the square with the arrow up).", "Scroll down and tap Add to Home Screen, then Add."]
-      : ["Tap the Share button (the square with the arrow up) at the bottom of Safari.", "Scroll down and tap Add to Home Screen.", "Tap Add. Deck Review appears on your home screen."])
-    : /Android/.test(ua) ? ["Tap the Chrome menu (⋮) at the top right.", "Tap Install app (or Add to Home screen).", "Tap Install. Deck Review appears with your other apps."]
-    : ["In Chrome or Edge, click the install icon at the right end of the address bar (a screen with a small arrow).", "Or open the browser menu and choose Install Deck Management Review.", "Then open Deck Review like any other program."];
+  // step 1 (the owner, 1 Dec 2026): the link is often sent in Messenger, which opens it in its own built-in browser that cannot install the app: open it in the real browser first
+  const ua = navigator.userAgent, ios = IOS;
+  const first = ios ? "Open this link in Safari first. If it opened inside Messenger or Facebook, tap the \u2022\u2022\u2022 (or the compass icon) and choose Open in Safari, or copy the link and paste it in Safari. Apple only lets Safari install apps."
+    : /Android/.test(ua) ? "Open this link in Chrome first. If it opened inside Messenger or Facebook, tap the \u22EE or \u2022\u2022\u2022 at the top right and choose Open in Chrome (or Open in browser), or copy the link and paste it in Chrome."
+    : "Open this link in Chrome or Edge first (not inside Messenger or Facebook). If it opened in another program, copy the link and paste it in Chrome or Edge.";
+  const steps = ios ? [first, "Tap the Share button (the square with the arrow up) at the bottom of Safari.", "Scroll down and tap Add to Home Screen, then Add. Deck Review appears on your home screen."]
+    : /Android/.test(ua) ? [first, "In Chrome, tap the menu (\u22EE) at the top right.", "Tap Install app (or Add to Home screen), then Install. Deck Review appears with your other apps."]
+    : [first, "Click the install icon at the right end of the address bar (a screen with a small arrow), or open the browser menu and choose Install Deck Management Review.", "Then open Deck Review like any other program."];
   const s = sheet("Install Deck Review", [h("ol", { class: "cmplist" }, steps.map(t => h("li", null, t))),
     h("p", { class: "small muted" }, "It opens full screen with its own icon and works without internet after the first time."),
     h("button", { class: "btn", type: "button", onclick: () => s.close() }, "OK")]);
