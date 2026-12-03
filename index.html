@@ -477,7 +477,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "phGAB1q5sB04EvfqtxLhoQ==", "i": "JsK
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "88f8c09872ac";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "e097f98b765d";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1776,6 +1776,7 @@ function viewWaiting(u, notReady, tmsg) {
       : "Your account (" + (u.email || "") + ") was created. The admin needs to approve it. When that is done, tap Check again and the reviewer opens."),
     contactBox,
     trialBox,
+    t && !notReady ? h("div", { class: "contactbox" }, h("b", null, "Prices will soon rise"), h("p", { class: "small", style: "margin:4px 0 0" }, "Get the full reviewer at today\u2019s prices. Your account will be activated after the payment."), promoPrices()) : null,
     h("button", { class: "btn" + (trialBox && !t ? " alt" : ""), type: "button", onclick: () => afterLogin(u, true) }, "Check again"),
     h("button", { class: "btn alt", type: "button", onclick: () => logOutHere(false) }, "Log out")));
 }
@@ -1846,11 +1847,49 @@ async function trialTick() {
   const left = TRIAL.end - srvNow(), el = document.getElementById("trialleft");
   if (el) el.textContent = trialLeft(left);
   if (left <= 0) return trialOver();
+  promoCheck(left);
   if (performance.now() - TRIAL.chk > 120000) {            // every 2 minutes the server decides again (it refuses the trial key after 3 hours)
     TRIAL.chk = performance.now();
     try { await serverNow(); await cloud.api.get("secret/trial"); } catch (e) { if (/permission/i.test((e && (e.code || e.message)) || "")) return trialOver(); }
     if (TRIAL.end - srvNow() <= 0) return trialOver();
   }
+}
+/* ------------------------------------------------------------- free-trial pop-up "Prices will soon rise" (the owner, 2 Dec 2026)
+   Only during a free trial, never while a question or the exam is on screen: it waits for a calm page (home, or the results of a run).
+   1st: 30 seconds into the trial; 2nd: when 30 minutes are left; 3rd: when 10 minutes are left; at least 25 minutes apart; shown at most 3 times per trial.
+   The counts are kept on the phone only (nothing is sent to the admin). The button opens the page's Facebook link (FB_PAGE). */
+const PROMO_STAGES = [s => TRIAL_MS - s >= 30000, s => s <= 30 * 60000, s => s <= 10 * 60000];   // s = time left in ms
+function promoCalm() {
+  if (TOUR.on || document.querySelector(".overlay") || document.hidden) return false;
+  const h0 = location.hash || "#/";
+  if (h0 === "#/") return true;
+  const m = /^#\/run\/(\w+)\/(\d+)$/.exec(h0), r = m && store.get(sk(m[1], m[2]));
+  return !!(r && r.done);                                   // the results page of a run
+}
+function promoCheck(left) {
+  if (!TRIAL.on || !promoCalm()) return;
+  const st = store.get("promo") || {};
+  const mine = st.end === TRIAL.end ? st : { end: TRIAL.end, done: [], last: 0 };
+  if (mine.done.length >= 3 || Date.now() - mine.last < 25 * 60000) return;
+  const stage = PROMO_STAGES.findIndex((ok, i) => !mine.done.includes(i) && ok(left));
+  if (stage < 0) return;
+  mine.done.push(stage); mine.last = Date.now(); store.set("promo", mine);
+  promoSheet(mine.done.length);
+}
+function promoPrices() {
+  return h("img", { src: "prices.png", alt: "Prices: 1 function 500 pesos, 2 functions 700 pesos, full plan 1,000 pesos or 18 USDT", style: "width:100%;border-radius:12px;display:block;margin:8px 0", loading: "lazy" });
+}
+function promoSheet(n) {
+  const email = (store.get("acct") || {}).email || (cloud.user && cloud.user.email) || "";
+  const copy = h("button", { class: "btn alt", type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(email); copy.textContent = "Copied"; } catch (e) { const t = h("textarea", { style: "position:fixed;opacity:0" }, email); document.body.append(t); t.select(); try { document.execCommand("copy"); copy.textContent = "Copied"; } catch (x) {} t.remove(); } } }, "Copy my email");
+  const sh = sheet(null, [h("div", { class: "label", style: "margin:0 0 2px" }, "Free trial"),
+    h("h3", { style: "margin:0 0 4px;font-size:1.5rem" }, "Prices will soon rise"),
+    h("p", { style: "margin:0 0 4px" }, "Get the full reviewer now, at today\u2019s prices. Your account will be activated after the payment."),
+    promoPrices(),
+    h("a", { class: "btn", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer", style: "display:block;text-align:center;text-decoration:none;margin-top:6px" }, "Message us on Facebook"),
+    email ? h("p", { class: "small muted", style: "margin:8px 0 6px" }, "Send us the email you signed up with: ", h("b", null, email)) : null,
+    h("div", { class: "btns2" }, email ? copy : null, h("button", { class: "btn alt", type: "button", onclick: () => sh.close() }, "Maybe later"))]);
 }
 /* ------------------------------------------------------------- admins: a notice whenever someone signs up (the owner, 2 Nov 2026) */
 const SIGNUPS = { on: false, stop: null, known: null };
