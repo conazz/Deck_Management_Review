@@ -269,7 +269,7 @@ mark.hl{background:var(--hl-bg);color:var(--hl-ink);border-radius:3px;padding:0 
 .nb.ans{background:color-mix(in srgb,var(--sea) 22%,transparent);border-color:var(--sea);color:var(--sea)}
 .nb.cur{outline:3px solid var(--sea);outline-offset:1px}
 .nb .st{position:absolute;top:1px;right:3px;font-size:.7rem;color:var(--sea)}
-input[type=text],input[type=email],input[type=password],input[type=number],textarea,input[type=search]{
+input[type=text],input[type=email],input[type=password],input[type=number],textarea,input[type=search],input[type=date],input[type=time]{
   width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
 textarea{min-height:70px;resize:vertical}
 .field{margin:8px 0}
@@ -451,6 +451,82 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .mbadge.sea{background:color-mix(in srgb,var(--sea) 15%,transparent);color:var(--sea)}.mbadge.amber{background:var(--badge-amber);color:var(--bfg-amber)}.mbadge.orange{background:var(--badge-orange);color:var(--bfg-orange)}
 .mbadge.green{background:var(--badge-green);color:var(--bfg-green)}.mbadge.red{background:var(--badge-red);color:var(--bfg-red)}
 .modecard.mb{display:flex;align-items:center;gap:14px}.modecard.mb .mtext{display:block;min-width:0}   /* home cards with their round icon (every theme) */
+/* ===== READINESS board and daily target (the owner, 6 Dec 2026): a gauge and ruled scales, green at or above the user's own mark, red below ===== */
+.modecard.ready{border-color:var(--sea)}
+.modecard.ready .mtext{flex:1}
+.rdline{display:block;margin-top:2px}
+.rdbar{position:relative;display:flex;height:10px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--line) 55%,transparent);margin:8px 0 2px}
+.rdbar i{display:block;height:100%}
+.rdbar .k{background:var(--stbd)}.rdbar .d{background:var(--sea)}
+.rdgauge{position:relative;display:block;width:100%;max-width:300px;margin:0 auto}
+.rdgauge svg{display:block;width:100%;height:auto;overflow:visible}
+.rdgauge .gzone{fill:none;stroke-width:6;opacity:.85}.rdgauge .gzone.bad{stroke:var(--port)}.rdgauge .gzone.ok{stroke:var(--stbd)}
+.rdgauge .gtrk{fill:none;stroke:color-mix(in srgb,var(--line) 60%,transparent);stroke-width:16}
+.rdgauge .gval{fill:none;stroke-width:16}.rdgauge .gval.ok{stroke:var(--stbd)}.rdgauge .gval.bad{stroke:var(--port)}
+.rdgauge .gtk{stroke:var(--muted);stroke-width:1.5}
+.rdgauge .glab{fill:var(--muted);font:600 11px "Source Sans 3",system-ui,sans-serif;text-anchor:middle}
+.rdgauge .gmin{stroke:var(--ink);stroke-width:2;opacity:.55}
+.rdgauge .gtg{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.rdgauge .gneedle line{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.rdgauge .gneedle circle{fill:var(--ink)}
+.rdgauge .gnum{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
+.rdgauge .gnum{bottom:auto;top:calc(100% + 6px)}
+.gnum.ok,.rdsum b.ok,.rdpct.ok{color:var(--stbd)}.gnum.bad,.rdsum b.bad,.rdpct.bad{color:var(--port)}
+.rdgauge.mini{width:76px;flex:none;margin:0}
+.rdgauge.mini .gnum{font-size:1.15rem;top:calc(100% + 1px)}
+.rdgauge.mini .gzone{stroke-width:9}.rdgauge.mini .gtrk,.rdgauge.mini .gval{stroke-width:22}.rdgauge.mini .gtg{stroke-width:6}.rdgauge.mini .gneedle line{stroke-width:7}
+.modecard.ready .rdgauge.mini{margin-bottom:22px}
+.rdtop{text-align:center;padding-top:22px}
+.gcap{margin-top:50px;font-size:.85rem;color:var(--muted)}
+.rdsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0 4px}
+.rdsum b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:1.6rem;line-height:1.1}
+.rdsum span{font-size:.8rem;color:var(--muted);line-height:1.25;display:block}
+.rdmark{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem}
+.rdmark .tk{display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--ink);margin:0 6px 0 2px;vertical-align:-2px}.rdmark .tk.min{width:2px;opacity:.55}
+.rdtip{margin:10px 0 0;text-align:left;color:var(--gold)}
+.rdline2{display:flex;align-items:center;gap:10px;margin-top:6px}
+.rdpct{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums;min-width:2.4em}
+.rdscale{position:relative;flex:1;min-width:0;height:22px;display:flex;align-items:center}
+.rdscale .trk{position:relative;display:block;width:100%;height:12px;border-radius:6px;overflow:hidden;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),color-mix(in srgb,var(--muted) 45%,transparent) calc(10% - 1px) 10%),color-mix(in srgb,var(--line) 55%,transparent)}
+.rdscale .fill{display:block;height:100%;border-radius:6px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rdscale .fill.ok{background:var(--stbd)}.rdscale .fill.bad{background:var(--port)}
+@media (prefers-reduced-motion:reduce){.rdscale .fill{transition:none}}
+.rdscale .mk{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--paper)}
+.rdscale .mk.min{width:2px;margin-left:-1px;top:3px;bottom:3px;opacity:.55;box-shadow:none}
+.rdst{flex:none;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:.85rem;letter-spacing:.02em;border-radius:999px;padding:2px 9px;border:1.5px solid currentColor;white-space:nowrap}
+.rdst.ok{color:var(--stbd)}.rdst.low{color:var(--port)}
+.rdrow .rowmain{align-items:flex-start}
+.rdrow .rname{min-width:0}
+.rdtgts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.rdtgts .chip{flex-direction:column;justify-content:center;min-height:58px;line-height:1.15}
+.rdtgts .chip b{font-family:"Barlow Condensed",sans-serif;font-size:1.3rem}.rdtgts .chip small{font-size:.72rem;color:var(--muted)}
+/* study plan, streak, mock exam history (the owner, 6 Dec 2026) */
+.plancard{display:block;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;color:var(--ink);font:inherit}
+.plancard.on{border-color:var(--sea);box-shadow:0 0 0 2px color-mix(in srgb,var(--sea) 35%,transparent)}
+.plancard .ptop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}.plancard .ptop b{font-family:"Barlow Condensed",sans-serif;font-size:1.2rem}
+.plancard .pline{display:block;font-size:.85rem;color:var(--muted);line-height:1.35}.plancard .pline:nth-child(4){color:var(--ink);font-weight:600}
+.pstep{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.9rem}.pstep span{flex:1}.pstep b{min-width:1.6em;text-align:center;font-size:1.1rem}
+.orders{display:flex;flex-direction:column;gap:8px;margin-top:6px}.orders.compact{gap:4px;margin-top:2px}
+.oitem{display:block}.otop{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}.orders.compact .otop{font-size:.85rem}
+.oitem .rdbar{margin:4px 0 0;height:8px}.orders.compact .rdbar{height:6px;margin-top:2px}.oitem.done .otop{color:var(--stbd);font-weight:600}
+.sttoast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;width:min(92vw,460px);display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:var(--paper);color:var(--ink);border:1.5px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:.92rem}
+.sttoast.big{border-width:2px;font-size:1rem}
+@media (prefers-reduced-motion:no-preference){.sttoast{animation:stin .35s ease-out}.sttoast.big .flame{animation:flick 1s ease-in-out infinite}@keyframes stin{from{opacity:0;transform:translate(-50%,-14px)}}@keyframes flick{50%{transform:scale(1.18)}}}
+.flame,.stflame{display:inline-flex;color:#E8742A}.flame svg,.stflame svg{fill:currentColor;stroke:none}.flame svg{width:26px;height:26px}.flame.inl svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.stflame{flex:none;width:52px;height:52px;border-radius:50%;align-items:center;justify-content:center;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.stflame.on{background:rgba(232,116,42,.16);color:#E8742A}.stflame svg{width:28px;height:28px}
+.card.streakc{display:block}.card.streakc>.stflame{float:left;margin:0 12px 6px 0}
+.wdots{display:flex;gap:6px;margin:6px 0 2px}.wd{display:flex;flex-direction:column;align-items:center;gap:2px}.wd i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:block}
+.wd small{font-size:.68rem;color:var(--muted)}.wd.on i{background:#E8742A;border-color:#E8742A}.wd.today i{box-shadow:0 0 0 2px color-mix(in srgb,#E8742A 45%,transparent)}.wd.fut i{opacity:.45}
+.actg{clear:both}.agrid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-flow:row;gap:3px;max-width:200px}.agrid i,.alegend i{display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--line) 55%,transparent)}
+.agrid i.l1,.alegend i.l1{background:rgba(232,116,42,.3)}.agrid i.l2,.alegend i.l2{background:rgba(232,116,42,.65)}.agrid i.l3,.alegend i.l3{background:#E8742A}.agrid i.fut{opacity:.35}
+.alegend{display:flex;align-items:center;gap:4px;margin-top:6px}.alegend i{width:12px;height:12px;aspect-ratio:auto}
+.hwrap{display:block}.hchart{display:block;width:100%;height:auto}.hchart .hgrid{stroke:color-mix(in srgb,var(--line) 70%,transparent);stroke-width:1}
+.hchart .hlab{fill:var(--muted);font:600 10px "Source Sans 3",system-ui,sans-serif}.hchart .h70{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;opacity:.6}.hchart .h70t{fill:var(--ink)}
+.hchart .hline{fill:none;stroke:var(--sea);stroke-width:2.5;stroke-linejoin:round}.hchart .hdot{stroke:var(--paper);stroke-width:2}.hchart .hdot.ok{fill:var(--stbd)}.hchart .hdot.bad{fill:var(--port)}
+.card.hmini{display:block;width:100%;text-align:left;font:inherit;color:var(--ink)}
+.hcomp{display:flex;flex-direction:column;gap:6px}.hcrow{display:grid;grid-template-columns:3.2em 1fr 3em 3.4em;align-items:center;gap:8px}.hcrow b{font-family:"Barlow Condensed",sans-serif}.hcrow .rdpct{font-size:1.05rem;min-width:0}
+.rdtip{color:var(--gold)}
 :root[data-theme="dusk"] .tool svg{color:var(--sea)}
 .duskpill{align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:6px 14px;font-size:.9rem;min-height:36px;cursor:pointer}
 .duskpill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
@@ -471,13 +547,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main id="app" aria-live="off"></main>
 <script>
 "use strict";
-const VAULT = {"v": 2, "it": 600000, "s": "1XOieFnfoGZS+Br6o/TaNA==", "i": "YD1QGl4ZESFfS3+s", "f": "bank-ff666268e1c9.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const HVAULT = {"v": 2, "i": "p/DhD33czS6x1lnO", "f": "hooks-dc93ab59c786.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
-const TVAULT = {"v": 2, "it": 600000, "s": "phGAB1q5sB04EvfqtxLhoQ==", "i": "JsKaVs4r4a4/zSSw", "f": "trial-bf3ec03e99a6.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const VAULT = {"v": 2, "it": 600000, "s": "sJiUDEYuTld30BnHLJAfYA==", "i": "hXc7JNe6C7JhMSHn", "f": "bank-1dc714606fe1.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
+const HVAULT = {"v": 2, "i": "p/DhD33czS6x1lnO", "f": "hooks-9458c982c91d.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "YaulRDIPtDaWZZvvdMep7g==", "i": "Lcjuw62rk6eSjImj", "f": "trial-97127ac933a0.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "e097f98b765d";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "6501c14ab23e";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1099,6 +1175,7 @@ function render(keepScroll) {
     else if (v === "lib") viewLib(parts[1], +parts[2]);
     else if (v === "conf") { location.hash = "#/lib/conf/" + (parts[1] || ""); return; }
     else if (v === "news") viewNews(+parts[1], +parts[2]);
+    else if (v === "ready") viewReady();
     else if (v === "exam") viewExam(parts[1], +parts[2]);
     else viewHome();
   } catch (e) { app.replaceChildren(h("div", { class: "card" }, h("h2", null, "Something went wrong"), h("p", null, String(e && e.message || e)), h("button", { class: "btn", onclick: () => go("#/") }, "Main menu"))); console.error(e); }
@@ -1403,7 +1480,7 @@ const SYNC_KIND = "deckreviewer-progress";
 function progressSnapshot() {                               // everything that is progress; never the device unlock key, never device settings
   const sess = {}; for (const k of store.keys("sess:")) { const v = store.get(k); if (v && !v.demo) sess[k] = v; }   // never the welcome tour's sample question
   const u = JSON.parse(JSON.stringify(U)); delete u.set;
-  return { kind: SYNC_KIND, v: 1, ver: U.ver || B.ver || 1, build: BUILD_ID, at: new Date().toISOString(), user: u, sess, exam: store.get("exam") || null, lastExam: store.get("lastexam") || null };
+  return { kind: SYNC_KIND, v: 1, ver: U.ver || B.ver || 1, build: BUILD_ID, at: new Date().toISOString(), user: u, sess, exam: store.get("exam") || null, lastExam: store.get("lastexam") || null, sum: readySummary() };
 }
 function progressCounts(d) {
   const u = d.user || {}, n = o => Object.keys(o || {}).length;
@@ -1456,6 +1533,12 @@ function mergeUser(a, b) {                                  // a = this device, 
   const seen = {}; for (const src of [b.seen || {}, a.seen || {}]) for (const e in src) seen[e] = Object.assign(seen[e] || {}, src[e]);
   a.seen = seen;
   const sm = Object.assign({}, b.seqMark); for (const e in a.seqMark || {}) sm[e] = Math.max(sm[e] || 0, a.seqMark[e]); a.seqMark = sm;
+  if (b.plan && (!a.plan || (b.plan.t || 0) > (a.plan.t || 0))) a.plan = b.plan;      // exam date: the one set last wins
+  if (b.ready && (!a.ready || (b.ready.t || 0) > (a.ready.t || 0))) a.ready = b.ready;  // ready mark: the one set last wins
+  if (b.goal && (!a.goal || b.goal.d > a.goal.d)) a.goal = b.goal;                     // today's orders: the later day wins
+  const days = Object.assign({}, b.days); for (const d in a.days || {}) { const x = a.days[d], y = days[d]; days[d] = y ? { n: Math.max(x.n || 0, y.n || 0), a: Math.max(x.a || 0, y.a || 0), s: Math.max(x.s || 0, y.s || 0), x: Math.max(x.x || 0, y.x || 0) } : x; }
+  a.days = days; a.best = Math.max(a.best || 0, b.best || 0);                            // study streak: per day the higher counts
+  if (a.exh || b.exh) { const m = {}; (b.exh || []).concat(a.exh || []).forEach(x => m[x.at] = x); a.exh = Object.values(m).sort((x, y) => x.at - y.at).slice(-20); }   // mock exam history: both, last 20
   const key = g => g.slice().sort().join("|"), have = new Set((a.mygroups || []).map(key));
   a.mygroups = (a.mygroups || []).concat((b.mygroups || []).filter(g => !have.has(key(g))));
   return a;
@@ -1970,6 +2053,7 @@ function welcomeTour(onDone) {
   const demoOut = () => { if (!demoOn) return; if (store.mem[PFX + dkey] === demo) { if (saved === undefined) delete store.mem[PFX + dkey]; else store.mem[PFX + dkey] = saved; } demoOn = false; };
   const STEPS = [
     { title: "Welcome aboard!", text: "Your reviewer for the management-level deck exam: " + n + " questions in " + EX_COUNT() + " competences. " + (TRIAL.on ? "This is your 3-hour free trial, and the questions are limited: only " + TRIAL_PER + " per competence (the full reviewer has " + FULL_TOTAL.toLocaleString() + "). Your progress stays on this device." : "Your progress saves to your account automatically.") + " Let's take a quick look around." },
+    { sel: () => document.querySelector(".modecard.ready"), title: "Readiness", text: "How much of each competence you already know: green when you reach your mark (80% to start with; the exam needs at least 70%), red until then. Tap it to start a study plan: enter your exam date and get your orders for each day. Below it, keep your study streak going." },
     { sel: mode("Sequential"), title: "Sequential", text: "Go through a competence in the question bank's own order. You choose the question numbers, for example 1 to 10 or 20 to 100, and the app remembers where you stopped. You can also shuffle the range or study only the questions you have not seen." },
     { sel: mode("Practice"), title: "Practice", text: "One try per question, instant feedback. Questions you have not seen come first, then your mistakes. Tap \"Not seen\" when you start to study only the questions you have never answered. The everyday way to study." },
     { sel: mode("Intense"), title: "Intense", text: "Practice first, then only the questions you missed come back, up to 3 more rounds." },
@@ -2334,6 +2418,9 @@ function viewHome() {
     planCard(),
     trialNotice(),
     cards.length ? [h("h2", null, "Continue where you left off"), cards] : null,
+    h("h2", null, "Your progress"),
+    readyCard(),
+    streakCard(),
     h("h2", null, "Study"),
     h("button", { class: "modecard mb", onclick: () => go("#/pick/sequential") }, badge("sea", "seq"), h("span", { class: "mtext" }, h("b", null, "Sequential"), "Go through a competence in the question bank's own order. Pick the range of question numbers; shuffle or filter it if you like.")),
     h("button", { class: "modecard mb", onclick: () => go("#/pick/practice") }, badge("amber", "practice"), h("span", { class: "mtext" }, h("b", null, "Practice"), "One try per question, instant feedback, unseen questions first.")),
@@ -2362,7 +2449,8 @@ function newsCard() {
     "Last updated " + B.news[0].d + ": " + plural(a, "new question") + ", " + plural(m, "changed question") + " in " + plural(c, "competence") + ". Each competence shows its latest update."));
 }
 const BADGE_ICONS = {
-  seq: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',                                      // home-card icons (shown in round tinted badges in the Dusk theme)
+  seq: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  ready: '<svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.2-5.2"/><circle cx="12" cy="17" r="1.2"/><path d="M6.2 11.2l1 .8M12 8.5v1.3M17.8 11.2l-1 .8"/></svg>',                                      // home-card icons (shown in round tinted badges in the Dusk theme)
   practice: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
   intense: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.3-3.8 2.3-5 .3 1.6 1.2 2.6 2.2 2.8C11 8 11.5 5.5 12 3Z"/></svg>',
   scan: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -2372,6 +2460,370 @@ const BADGE_ICONS = {
 const badge = (tint, icon) => h("span", { class: "mbadge " + tint, svg: BADGE_ICONS[icon], "aria-hidden": "true" });
 const examN = () => ORDER.reduce((a, e) => a + (EXAM_ITEMS[e] || 0), 0);   // items in the mock exam for this plan (200 with the full plan)
 const EX_COUNT = () => B.exams.filter(e => e.g !== "A").length;
+
+/* ------------------------------------------------------------- readiness board (the owner, 6 Dec 2026)
+   A question is KNOWN when its last answer was right (or it is marked Mastered) and it was not answered wrong since (the Incorrect tag is off).
+   Known % of a competence = known questions / all its questions: a question never answered counts as not known, so the % is a fair, careful guess of
+   the mock-exam score. Each user sets their own "ready" mark (U.ready = { p, t }, 70 to 95, 80 by default; 70% is the exam's minimum): a competence at
+   or above it is green (Ready), below it red (Not yet). Assorted is not in the mock exam, so it gets no mark. */
+const READY_MIN = 70;                                       // the exam's pass mark in every competence
+const READY_TARGETS = [[70, "exam minimum"], [75, ""], [80, "recommended"], [85, ""], [90, ""], [95, ""]];
+const readyTarget = () => (U.ready && U.ready.p) || 80;     // the user's own "ready" mark (the owner, 6 Dec 2026): 70% is only the minimum, 80% is the default
+const dayKey = t => { const d = t == null ? new Date() : new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const examDateOf = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const longDate = s => examDateOf(s).toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric" });
+const isKnown = id => !(U.wrong[id] || {}).on && !!(U.mast[id] || (id in (U.seen[id.split(":")[0]] || {})) || U.tally[id]);
+const scoredExams = () => B.exams.filter(e => EXAM_ITEMS[e.id]);
+function readyOf(ex) {                                      // known / wrong / not yet answered in one competence
+  const qs = bank[ex]; let k = 0, w = 0;
+  for (const q of qs) { if ((U.wrong[q.id] || {}).on) w++; else if (isKnown(q.id)) k++; }
+  return { n: qs.length, k, w, u: qs.length - k - w, p: qs.length ? k / qs.length * 100 : 0 };
+}
+const isReady = p => Math.floor(p) >= readyTarget();
+const readySt = p => isReady(p) ? ["ok", "Ready"] : ["low", "Not yet"];
+const pct0 = p => Math.floor(p) + "%";                       // never rounded up: 79.6% shows 79%, so a green 80% really is 80%
+function setReadyTarget(p) { U.ready = { p, t: Date.now() }; saveU(); }
+function readyTargetSheet() {
+  const cur = readyTarget();
+  const s = sheet("When are you ready?", [
+    h("p", { style: "margin:0 0 8px" }, "The exam needs ", h("b", null, "70%"), " in every competence, but that is only the minimum. On exam day some questions are worded differently and nerves cost a few points, so aim higher: ", h("b", null, "80% or more"), " gives you a safety margin."),
+    h("p", { class: "small muted", style: "margin:0 0 8px" }, "A competence turns green when you know at least this much of it."),
+    h("div", { class: "chips rdtgts", role: "radiogroup", "aria-label": "Ready mark" }, READY_TARGETS.map(([v, note]) =>
+      h("button", { class: "chip" + (cur === v ? " on" : ""), type: "button", role: "radio", "aria-checked": String(cur === v), onclick: () => { setReadyTarget(v); s.close(); render(true); } },
+        h("b", null, v + "%"), note ? h("small", null, note) : null))),
+    h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => s.close() }, "Close")]);
+  const on = s.el.querySelector(".rdtgts .chip.on"); if (on) on.focus();
+}
+const gPt = (p, r) => { const a = Math.PI * Math.max(0, Math.min(100, p)) / 100; return [(110 - r * Math.cos(a)).toFixed(2), (112 - r * Math.sin(a)).toFixed(2)]; };
+const gArc = (p1, p2, r) => { const a = gPt(p1, r), b = gPt(p2, r); return "M" + a[0] + " " + a[1] + "A" + r + " " + r + " 0 0 1 " + b[0] + " " + b[1]; };
+function gaugeEl(p, mini) {                                  // a half-round gauge like a pressure gauge: red below the user's mark, green from it; the needle sweeps up when shown
+  const tg = readyTarget(), ok = isReady(p), ticks = [];
+  for (let v = 0; v <= 100; v += 10) { const a = gPt(v, 80), b = gPt(v, v % 50 ? 72 : 68); ticks.push('<line class="gtk" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'); }
+  const lab = v => { const q = gPt(v, 117); return '<text class="glab" x="' + q[0] + '" y="' + (+q[1] + (v === 50 ? 0 : 4)) + '">' + v + '</text>'; };
+  const mk = (v, cls) => { const a = gPt(v, 104), b = gPt(v, 86); return '<line class="' + cls + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'; };
+  const svg = '<svg viewBox="' + (mini ? "0 0 220 124" : "-16 -14 252 138") + '" role="img" aria-label="' + pct0(p) + ' known, your mark is ' + tg + '%">' +
+    '<path class="gzone bad" d="' + gArc(0, tg, 100) + '"/><path class="gzone ok" d="' + gArc(tg, 100, 100) + '"/>' +
+    '<path class="gtrk" d="' + gArc(0, 100, 88) + '"/><path class="gval ' + (ok ? "ok" : "bad") + '" d="' + gArc(0, 0.01, 88) + '"/>' +
+    (mini ? "" : ticks.join("") + lab(0) + lab(50) + lab(100)) + (tg !== READY_MIN ? mk(READY_MIN, "gmin") : "") + mk(tg, "gtg") +
+    '<g class="gneedle"><line x1="110" y1="112" x2="110" y2="' + (mini ? 46 : 40) + '"/><circle cx="110" cy="112" r="' + (mini ? 9 : 7) + '"/></g></svg>';
+  const num = h("span", { class: "gnum " + (ok ? "ok" : "bad") }, "0%");
+  const box = h("span", { class: "rdgauge" + (mini ? " mini" : "") }, h("span", { svg }), num);
+  const val = box.querySelector(".gval"), ndl = box.querySelector(".gneedle");
+  const set = v => { val.setAttribute("d", gArc(0, Math.max(0.01, v), 88)); ndl.setAttribute("transform", "rotate(" + ((v - 50) * 1.8).toFixed(2) + " 110 112)"); num.textContent = Math.floor(v) + "%"; };
+  set(0);
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) set(p); else { const t0 = performance.now() + 150, D = 1100; const step = now => { const k = Math.min(1, Math.max(0, (now - t0) / D)), e = 1 - Math.pow(1 - k, 3); set(p * e); if (k < 1 && box.isConnected !== false) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  return box;
+}
+function scaleEl(p, scored) {                                // one competence: a ruled scale that fills up, green at or above the user's mark, red below
+  const tg = readyTarget(), fill = h("i", { class: "fill " + (isReady(p) ? "ok" : "bad"), style: "width:0" });
+  const el = h("span", { class: "rdscale", "aria-hidden": "true" }, h("span", { class: "trk" }, fill),
+    scored && tg !== READY_MIN ? h("span", { class: "mk min", style: "left:" + READY_MIN + "%" }) : null, scored ? h("span", { class: "mk tg", style: "left:" + tg + "%" }) : null);
+  requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.max(0, Math.min(100, p)) + "%"; }));
+  return el;
+}
+/* ------------------------------------------------------------- study plan, study streak, mock exam history (the owner, 6 Dec 2026)
+   Everything below is kept in the progress (synced between devices, read by the admin page):
+   U.plan = { d: exam date "YYYY-MM-DD", k: "chill" | "steady" | "ultra" | "custom" ("" = no plan), f/m/hard: the Custom choices (finish f days before,
+            m mock exams a day, Hard mode), t: when set, a0: the first daily "learn" target (to tell ahead / behind) }
+   U.goal = today's orders, worked out once a day ("set each morning") and again when the plan changes: { d, sig, ph: "learn" | "final" | "exam" | "over",
+            a: learn new, s: study again (wrong ones), x: mock exams, msg: { m: days missed, was: yesterday's target } }
+   U.days = { "YYYY-MM-DD": { n: answers, a: new questions answered, s: wrong ones answered again, x: mock exams finished } } (last 120 days)
+   U.best = the longest streak ever; U.exh = the last 20 mock exams [{ at, hard, total, score, pass, c: [[code, score, items], ...] }]
+   Learning phase: learn = questions never answered ÷ learning days left (today up to the plan's finish day), study again = wrong ones ÷ the same days
+   (at least 10 a day while any are left). Final stretch: the plan's mock exams every day, and the wrong ones (and anything never answered) ÷ days left.
+   A skipped day leaves more questions for fewer days, so the next target goes up by itself; the orders then say so.
+   Streak: a day counts with at least 20 answers in any mode or a finished mock exam. */
+const PLANS = {
+  chill: { name: "Chill", fin: 14, mocks: 1, hard: false, cap: 80, who: "Plenty of time (about 3 months or more)" },
+  steady: { name: "Steady", fin: 7, mocks: 1, hard: false, cap: 120, who: "About 2 months" },
+  ultra: { name: "Ultra focus", fin: 3, mocks: 1, hard: true, cap: 250, who: "Little time left" } };
+const planCfg = p => p.k === "custom" ? { name: "Custom", fin: Math.min(30, Math.max(1, p.f || 7)), mocks: Math.min(2, Math.max(1, p.m || 1)), hard: !!p.hard } : PLANS[p.k];
+const planOn = () => !!(U.plan && U.plan.d && (U.plan.k in PLANS || U.plan.k === "custom"));
+const addDays = (key, k) => { const d = examDateOf(key); d.setDate(d.getDate() + k); return dayKey(d.getTime()); };
+const daysBetween = (a, b) => Math.round((examDateOf(b) - examDateOf(a)) / 86400000);
+const shortDate = s => examDateOf(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+function daysToExam() { return planOn() ? daysBetween(dayKey(), U.plan.d) : null; }   // 0 = exam day, below 0 = passed, null = no plan
+const qState = id => (U.wrong[id] || {}).on ? "w" : isKnown(id) ? "k" : "n";              // n = never answered, w = wrong last time, k = known
+function studyStats() { let n = 0, w = 0; for (const e of B.exams) for (const q of bank[e.id]) { const s = qState(q.id); if (s === "n") n++; else if (s === "w") w++; } return { unseen: n, wrong: w }; }
+const leftToLearn = () => { const s = studyStats(); return s.unseen + s.wrong; };
+const DAYS_KEEP = 120, STREAK_MIN = 20, STREAK_MILES = [3, 7, 14, 30, 60, 100];
+const dayGet = d => (U.days || {})[d || dayKey()] || { n: 0, a: 0, s: 0, x: 0 };
+function dayRec() { const d = dayKey(); U.days = U.days || {}; if (!U.days[d]) { U.days[d] = { n: 0, a: 0, s: 0, x: 0 }; const ks = Object.keys(U.days).sort(); while (ks.length > DAYS_KEEP) delete U.days[ks.shift()]; } return U.days[d]; }
+const studied = d => { const r = (U.days || {})[d]; return !!r && ((r.n || 0) >= STREAK_MIN || (r.x || 0) >= 1); };
+function streakNow() { let d = dayKey(), n = 0; if (!studied(d)) d = addDays(d, -1); while (studied(d)) { n++; d = addDays(d, -1); } return n; }
+function streakBest() {
+  let best = 0, run = 0, prev = null;
+  for (const d of Object.keys(U.days || {}).sort()) { if (!studied(d)) { run = 0; prev = d; continue; } run = prev && studied(prev) && addDays(prev, 1) === d ? run + 1 : 1; prev = d; best = Math.max(best, run); }
+  return Math.max(best, U.best || 0, streakNow());
+}
+function streakInfo() {
+  const today = dayKey(), y = addDays(today, -1); let ended = 0;
+  if (!studied(today) && !studied(y)) { let d = addDays(y, -1); while (studied(d)) { ended++; d = addDays(d, -1); } }   // the streak broke yesterday: say how long it was
+  return { n: streakNow(), done: studied(today), left: Math.max(0, STREAK_MIN - dayGet(today).n), best: streakBest(), ended };
+}
+function countAnswer(prev) { const was = streakNow(), r = dayRec(); r.n++; if (prev === "n") r.a++; else if (prev === "w") r.s++; streakCheer(was); }
+function countMock() { const was = streakNow(); dayRec().x++; streakCheer(was); }
+function streakCheer(was) {                                 // a small note when today joins the streak, a bigger one at 3, 7, 14, 30, 60 and 100 days
+  const now = streakNow(); if (now <= was) return;
+  U.best = Math.max(U.best || 0, now);
+  if (STREAK_MILES.includes(now)) streakToast(h("span", null, h("b", null, now + "-day streak!"), " " + (now >= 30 ? "Outstanding discipline. Keep the watch going." : "Great work, keep it going.")), true);
+  else streakToast(h("span", null, "Today counts for your streak: ", h("b", null, plural(now, "day")), " in a row."));
+}
+function streakToast(msg, big) {
+  const old = document.getElementById("sttoast"); if (old) old.remove();
+  const t = h("div", { id: "sttoast", class: "sttoast" + (big ? " big" : ""), role: "status" }, h("span", { class: "flame", svg: FLAME_SVG, "aria-hidden": "true" }), msg);
+  document.body.append(t); setTimeout(() => t.remove(), big ? 5200 : 3200);
+}
+const FLAME_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5c1.2 4 6 6.3 6 11.3a6 6 0 0 1-12 0c0-2.9 1.5-4.4 2.7-5.8.3 1.9 1.4 3 2.6 3.3C10.5 8.6 11.3 5.4 12 2.5Z"/></svg>';
+function orders() {                                          // today's orders (null = no plan)
+  if (!planOn()) return null;
+  const today = dayKey(), left = daysToExam(), cfg = planCfg(U.plan), sig = U.plan.t || 0;
+  let g = U.goal;
+  if (!g || g.d !== today || g.sig !== sig) {
+    const st = studyStats(), L = left - cfg.fin, prev = g && g.sig === sig && g.d < today ? g : null;
+    if (left <= 0) g = { d: today, sig, ph: left === 0 ? "exam" : "over" };
+    else if (L >= 1) g = { d: today, sig, ph: "learn", a: Math.ceil(st.unseen / L), s: st.wrong ? Math.min(st.wrong, Math.max(10, Math.ceil(st.wrong / L))) : 0, x: 0, fin: addDays(U.plan.d, -cfg.fin) };
+    else g = { d: today, sig, ph: "final", a: st.unseen ? Math.ceil(st.unseen / left) : 0, s: st.wrong ? Math.min(st.wrong, Math.max(10, Math.ceil(st.wrong / left))) : 0, x: cfg.mocks, hard: cfg.hard };
+    if (prev && prev.ph === "learn" && g.ph === "learn" && g.a > prev.a) {
+      let missed = 0; for (let d = prev.d; d < today; d = addDays(d, 1)) if (!dayGet(d).n) missed++;
+      if (missed) g.msg = { m: missed, was: prev.a };
+    }
+    if (g.ph === "learn" && !U.plan.a0) U.plan.a0 = g.a;
+    U.goal = g;
+  }
+  const r = dayGet(today), items = [];
+  if (g.ph === "learn" || g.ph === "final") {
+    if (g.x) items.push({ k: "x", label: "Take a mock exam" + (g.hard ? " (Hard mode)" : ""), n: r.x, of: g.x, go: "#/exam" });
+    if (g.a) items.push({ k: "a", label: g.ph === "final" ? "Catch up: learn new questions" : "Learn new questions", n: r.a, of: g.a, go: "#/pick/practice" });
+    if (g.s) items.push({ k: "s", label: "Study again wrong ones", n: r.s, of: g.s, go: "#/pick/intense" });
+  }
+  const pace = g.ph === "learn" && U.plan.a0 ? (g.a > U.plan.a0 * 1.1 + 2 ? "behind" : g.a < U.plan.a0 * 0.9 - 2 ? "ahead" : "on") : null;
+  return Object.assign({}, g, { items, done: items.length > 0 && items.every(i => i.n >= i.of), left, cfg, pace });
+}
+function planLoads(examD) {                                  // what each plan would ask per day for this exam date
+  const left = daysBetween(dayKey(), examD), st = studyStats(), learn = st.unseen + st.wrong;
+  const one = (k, fin) => { const L = left - fin; return { k, fin, L, load: L >= 1 ? Math.ceil(learn / L) : null }; };
+  const out = Object.keys(PLANS).map(k => one(k, PLANS[k].fin));
+  const sug = (out.find(x => x.k !== "ultra" && x.load != null && x.load <= PLANS[x.k].cap) || { k: "ultra" }).k;
+  return { left, learn, list: out, sug, tight: (out.find(x => x.k === "ultra") || {}).load > PLANS.ultra.cap, one };
+}
+function planSheet() {
+  const cur = planOn() ? U.plan : null, tmr = addDays(dayKey(), 1);
+  const st = { d: cur && daysToExam() > 0 ? cur.d : "", k: cur ? cur.k : "", f: (cur && cur.f) || 7, m: (cur && cur.m) || 1, hard: !!(cur && cur.hard), picked: !!cur };
+  const inp = h("input", { type: "date", min: tmr, value: st.d, "aria-label": "Exam date", oninput: () => { st.d = inp.value; draw(); } });
+  const box = h("div"), err = h("p", { class: "small", style: "color:var(--port);margin:4px 0 0", role: "alert" });
+  const draw = () => {
+    box.replaceChildren();
+    if (!/^\d{4}-\d\d-\d\d$/.test(st.d) || st.d < tmr) { box.append(h("p", { class: "small muted", style: "margin:6px 0 0" }, "Pick your exam date to see the plans.")); return; }
+    const P = planLoads(st.d); if (!st.picked) st.k = P.sug;
+    box.append(h("p", { class: "small", style: "margin:6px 0 8px" }, plural(P.left, "day") + " to go · " + P.learn.toLocaleString() + " questions to learn (never answered, or wrong last time)."));
+    const card = (k, name, lines, x) => h("button", { class: "plancard" + (st.k === k ? " on" : ""), type: "button", role: "radio", "aria-checked": String(st.k === k), onclick: () => { st.k = k; st.picked = true; draw(); } },
+      h("span", { class: "ptop" }, h("b", null, name), P.sug === k ? h("span", { class: "rdst ok" }, "Suggested") : null), lines.map(l => h("span", { class: "pline" }, l)));
+    const loadTxt = x => x.load == null ? "Too close: starts with the final stretch now" : "About " + x.load + " questions a day until " + shortDate(addDays(st.d, -x.fin));
+    P.list.forEach(x => box.append(card(x.k, PLANS[x.k].name, [PLANS[x.k].who, "Finish learning " + plural(x.fin, "day") + " before the exam", loadTxt(x), "Then: a mock exam every day" + (PLANS[x.k].hard ? " in Hard mode" : "") + " and study again your wrong ones"])));
+    const cx = P.one("custom", Math.min(30, Math.max(1, st.f)));
+    box.append(card("custom", "Custom", ["You choose", "Finish learning " + plural(cx.fin, "day") + " before the exam", loadTxt(cx), "Then: " + plural(st.m, "mock exam") + " a day (" + (st.hard ? "Hard" : "Easy") + " mode) and study again your wrong ones"]));
+    if (st.k === "custom") {
+      const step = (lab, v, set) => h("div", { class: "pstep" }, h("span", null, lab), h("button", { class: "sm", type: "button", "aria-label": "Less", onclick: () => { set(-1); draw(); } }, "−"), h("b", null, String(v)), h("button", { class: "sm", type: "button", "aria-label": "More", onclick: () => { set(1); draw(); } }, "+"));
+      box.append(h("div", { class: "card tight", style: "margin:4px 0 8px" },
+        step("Finish learning, days before the exam", st.f, k => { st.f = Math.min(30, Math.max(1, st.f + k)); }),
+        step("Mock exams a day in the final stretch", st.m, k => { st.m = Math.min(2, Math.max(1, st.m + k)); }),
+        h("div", { class: "chips", style: "margin-top:6px" }, [[false, "Easy mode"], [true, "Hard mode"]].map(([v, l]) => h("button", { class: "chip" + (st.hard === v ? " on" : ""), type: "button", onclick: () => { st.hard = v; draw(); } }, l)))));
+    }
+    if (P.sug === "ultra" && P.tight) box.append(h("p", { class: "small rdtip" }, "Very tight: even Ultra focus needs about " + (P.list.find(x => x.k === "ultra").load || P.learn) + " questions a day. Study every day, or consider a later exam date."));
+  };
+  draw();
+  const s = sheet("Study plan", [
+    h("p", { class: "small muted", style: "margin:0 0 6px" }, "Choose your exam date and a plan. Every day the app gives you today's orders, and it adjusts by itself if you skip a day."),
+    h("label", { class: "small", style: "font-weight:600" }, "Exam date"), h("div", { class: "field" }, inp), box, err,
+    h("div", { class: "btns2" },
+      h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Cancel"),
+      h("button", { class: "btn", type: "button", onclick: () => {
+        if (!/^\d{4}-\d\d-\d\d$/.test(st.d) || st.d < tmr) { err.textContent = "Pick an exam date after today."; return; }
+        U.plan = { d: st.d, k: st.k || "steady", t: Date.now() }; if (st.k === "custom") Object.assign(U.plan, { f: st.f, m: st.m, hard: st.hard });
+        U.goal = null; orders(); saveU(); s.close(); store.set("ordersDay", dayKey()); render(true); } }, cur ? "Save plan" : "Start plan")),
+    cur ? h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: async () => { s.close(); if (await confirmSheet("Stop your study plan? Your progress stays; only the daily orders stop.", "Stop plan")) { U.plan = { d: "", k: "", t: Date.now() }; U.goal = null; saveU(); render(true); } } }, "Stop the plan") : null]);
+}
+function icsText(time) {                                    // a daily calendar reminder until the day before the exam (the phone's own calendar rings, no server needed)
+  const [hh, mm] = time.split(":").map(Number), now = new Date(), first = new Date(); first.setHours(hh, mm, 0, 0); if (first <= now) first.setDate(first.getDate() + 1);
+  const p2 = n => String(n).padStart(2, "0"), loc = d => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "T" + p2(d.getHours()) + p2(d.getMinutes()) + "00";
+  const until = addDays(U.plan.d, -1).replace(/-/g, "") + "T235959", url = /^https:/.test(location.href) ? location.origin + "/" : NEW_URL;
+  return { first, until, url, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Deck Management Reviewer//Study plan//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    "UID:deck-plan-" + Date.now().toString(36) + "@deck-reviewer", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART:" + loc(first), "DURATION:PT30M",
+    "RRULE:FREQ=DAILY;UNTIL=" + until, "SUMMARY:Deck Reviewer: today's orders", "DESCRIPTION:Open the Deck Management Reviewer and do today's orders. " + url, "URL:" + url,
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Study time: today's orders", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n", loc };
+}
+function reminderSheet() {
+  if (!planOn() || daysToExam() < 2) return infoSheet("A daily reminder needs a study plan with the exam at least 2 days away.");
+  const tm = h("input", { type: "time", value: (U.plan && U.plan.rt) || "20:00", "aria-label": "Reminder time" });
+  const keep = () => { if (/^\d\d:\d\d$/.test(tm.value)) { U.plan.rt = tm.value; saveU(); } return /^\d\d:\d\d$/.test(tm.value); };
+  const s = sheet("Daily reminder", [
+    h("p", { class: "small muted", style: "margin:0 0 6px" }, "Adds a daily alarm to your phone's calendar until the day before your exam. When it rings, open the app to see today's orders. You can delete it in your calendar any time."),
+    h("label", { class: "small", style: "font-weight:600" }, "Time"), h("div", { class: "field" }, tm),
+    h("button", { class: "btn", type: "button", style: "width:100%", onclick: () => { if (!keep()) return; const r = icsText(tm.value), a = h("a", { href: URL.createObjectURL(new Blob([r.text], { type: "text/calendar" })), download: "deck-reviewer-reminder.ics" }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); s.close(); } }, "Add to my calendar (iPhone and others)"),
+    h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => { if (!keep()) return; const r = icsText(tm.value), end = new Date(r.first.getTime() + 30 * 60000);
+      window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Deck Reviewer: today's orders") + "&dates=" + r.loc(r.first) + "/" + r.loc(end) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;UNTIL=" + r.until) + "&details=" + encodeURIComponent("Open the Deck Management Reviewer and do today's orders. " + r.url), "_blank", "noopener"); s.close(); } }, "Add to Google Calendar"),
+    h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => s.close() }, "Cancel")]);
+}
+function ordersEl(o, compact) {                             // today's orders as a short checklist with progress bars
+  if (!o) return null;
+  if (o.ph === "exam") return h("p", { class: "rdline", style: "margin:4px 0 0" }, "Exam day today. Good luck, and steady as she goes!");
+  if (o.ph === "over") return h("p", { class: "rdline", style: "margin:4px 0 0" }, "Your exam date has passed. Set a new plan for your next exam.");
+  if (!o.items.length) return h("p", { class: "rdline", style: "margin:4px 0 0" }, "Nothing left to learn: keep revising with mock exams.");
+  return h("span", { class: "orders" + (compact ? " compact" : "") }, o.items.map(i => h("span", { class: "oitem" + (i.n >= i.of ? " done" : "") },
+    h("span", { class: "otop" }, h("span", null, i.n >= i.of ? "✓ " : "", i.label), h("b", null, Math.min(i.n, i.of) + " / " + i.of)),
+    h("span", { class: "rdbar", "aria-hidden": "true" }, h("i", { class: i.n >= i.of ? "k" : "d", style: "width:" + Math.min(100, i.of ? i.n / i.of * 100 : 100) + "%" })))));
+}
+function ordersHead(o) {
+  const days = o.left > 0 ? plural(o.left, "day") + " to the exam" : "";
+  return [h("b", null, o.cfg.name), " · " + days + (o.ph === "final" ? " · final stretch" : o.ph === "learn" ? " · learning until " + shortDate(o.fin) : "")];
+}
+function ordersPopup() {                                     // once a day, the first time the app is opened (on the home page)
+  const o = orders(); if (!o) return;
+  store.set("ordersDay", dayKey());
+  const si = streakInfo(), first = o.items.find(i => i.n < i.of);
+  const s = sheet("Today's orders · " + shortDate(dayKey()), [
+    h("p", { class: "small", style: "margin:0 0 6px" }, ordersHead(o)),
+    o.msg ? h("p", { class: "small rdtip", style: "margin:0 0 8px" }, "You missed " + plural(o.msg.m, "day") + ", so today's target is now " + o.a + " (was " + o.msg.was + "). The plan adjusted by itself.") : null,
+    ordersEl(o),
+    h("p", { class: "small", style: "margin:10px 0 0" }, h("span", { class: "flame inl", svg: FLAME_SVG, "aria-hidden": "true" }), si.n ? si.n + "-day streak. " + (si.done ? "Today already counts." : "Answer " + si.left + " more questions today to keep it.") : "Answer 20 questions today to start a streak."),
+    h("div", { class: "btns2" },
+      h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Later"),
+      h("button", { class: "btn", type: "button", onclick: () => { s.close(); go(first ? first.go : "#/ready"); } }, first ? "Start" : "See my plan"))]);
+}
+setInterval(() => {                                          // the daily orders pop-up waits for a calm moment on the home page
+  try {
+    if (typeof B === "undefined" || !B || !U || !planOn() || store.get("ordersDay") === dayKey()) return;
+    if (TOUR.on || document.querySelector(".overlay") || document.hidden || (location.hash || "#/") !== "#/" || !document.querySelector(".modecard.ready") || Date.now() - LOAD_T0 < 9000) return;
+    ordersPopup();
+  } catch (e) {}
+}, 3000);
+/* mock exam history: the last 20 finished mock exams (the "Last exam" before this version becomes the first entry) */
+function exHist() { if (!U.exh) { U.exh = []; const L = store.get("lastexam"); if (L && L.comps) addExamHistory(L); } return U.exh; }
+function addExamHistory(L) {
+  const x = { at: L.at, hard: !!L.hard, total: L.total, score: L.score, pass: !!L.pass, c: (L.comps || []).map(c => [c.code, c.score, c.n]) };
+  U.exh = (U.exh || []).filter(y => y.at !== x.at).concat([x]).sort((a, b) => a.at - b.at).slice(-20);
+}
+function histChart(list, small) {                            // scores in % over the attempts, with the 70% line
+  if (!list.length) return null;
+  const W = 320, H = small ? 90 : 150, L = 30, R = 10, T = 10, Bm = small ? 14 : 24, iw = W - L - R, ih = H - T - Bm;
+  const x = i => L + (list.length === 1 ? iw / 2 : i * iw / (list.length - 1)), y = p => T + ih - p / 100 * ih;
+  const pts = list.map((e, i) => [x(i), y(e.score / e.total * 100)]);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="hchart" role="img" aria-label="Mock exam scores: ' + list.map(e => Math.round(e.score / e.total * 100) + "%").join(", ") + '">';
+  [0, 50, 100].forEach(p => { s += '<line class="hgrid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '"/><text class="hlab" x="' + (L - 5) + '" y="' + (y(p) + 4) + '" text-anchor="end">' + p + '</text>'; });
+  s += '<line class="h70" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(70) + '" y2="' + y(70) + '"/><text class="hlab h70t" x="' + (L + 4) + '" y="' + (y(70) - 4) + '" text-anchor="start">70%</text>';
+  if (pts.length > 1) s += '<polyline class="hline" points="' + pts.map(p => p.join(",")).join(" ") + '"/>';
+  pts.forEach((p, i) => { s += '<circle class="hdot ' + (list[i].pass ? "ok" : "bad") + '" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (small ? 4 : 5) + '"/>'; });
+  if (!small) { const d = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" }); s += '<text class="hlab" x="' + x(0) + '" y="' + (H - 6) + '" text-anchor="' + (list.length === 1 ? "middle" : "start") + '">' + d(list[0].at) + '</text>'; if (list.length > 1) s += '<text class="hlab" x="' + x(list.length - 1) + '" y="' + (H - 6) + '" text-anchor="end">' + d(list[list.length - 1].at) + '</text>'; }
+  return h("span", { class: "hwrap", svg: s + "</svg>" });
+}
+function histDetail(x) {
+  const pc = (a, b) => b ? Math.floor(a / b * 100) : 0;
+  const s = sheet("Mock exam · " + new Date(x.at).toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric" }), [
+    h("p", { style: "margin:0 0 8px" }, h("b", null, x.score + "/" + x.total + " (" + pc(x.score, x.total) + "%)"), " · " + (x.hard ? "Hard" : "Easy") + " mode · ", h("span", { class: x.pass ? "pass" : "fail" }, x.pass ? "PASSED" : "NOT PASSED")),
+    h("div", { class: "hcomp" }, x.c.map(([code, sc, n]) => { const p = pc(sc, n); return h("div", { class: "hcrow" }, h("b", null, code), h("span", { class: "rdscale" }, h("span", { class: "trk" }, h("i", { class: "fill " + (p >= 70 ? "ok" : "bad"), style: "width:" + p + "%" })), h("span", { class: "mk tg", style: "left:70%" })), h("span", { class: "rdpct " + (p >= 70 ? "ok" : "bad") }, p + "%"), h("span", { class: "small muted" }, sc + "/" + n)); })),
+    h("p", { class: "small muted", style: "margin:8px 0 0" }, "Each competence needs 70% to pass."),
+    h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => s.close() }, "Close")]);
+}
+function viewExamHistory() {
+  const sec = histSection(true);
+  mount(topbar("Mock exam history", "Your last mock exams, oldest to newest on the chart. Tap one to see every competence."), h("button", { class: "sm", type: "button", onclick: () => history.length > 1 ? history.back() : go("#/exam") }, "← Back"),
+    sec || h("p", { class: "muted" }, "No mock exam yet. Finish one and it appears here."), h("button", { class: "btn", type: "button", onclick: () => go("#/exam") }, "Go to the mock exam"));
+}
+function histSection(noHead) {
+  const list = exHist(); if (!list.length) return null;
+  const last = list.slice().reverse();
+  return [noHead ? null : h("h2", null, "Mock exam history"), h("div", { class: "card tight" }, histChart(list), h("p", { class: "small muted", style: "margin:4px 0 0" }, "Your last " + plural(list.length, "mock exam") + ". Green dot = passed, red = not passed; the dashed line is 70%.")),
+    last.map(x => h("div", { class: "row" }, h("button", { class: "rowmain", type: "button", onclick: () => histDetail(x) },
+      h("span", { class: "rdpct " + (x.pass ? "ok" : "bad") }, Math.floor(x.score / x.total * 100) + "%"),
+      h("span", { class: "rname" }, new Date(x.at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }), h("div", { class: "rmeta" }, x.score + "/" + x.total + " · " + (x.hard ? "Hard" : "Easy") + " mode")),
+      h("span", { class: "rdst " + (x.pass ? "ok" : "low") }, x.pass ? "Passed" : "Not passed"))))];
+}
+function weekDots() {                                        // this week, Monday to Sunday: studied days are lit
+  const today = dayKey(), wd = (examDateOf(today).getDay() + 6) % 7, mon = addDays(today, -wd);
+  return h("span", { class: "wdots", "aria-hidden": "true" }, ["M", "T", "W", "T", "F", "S", "S"].map((l, i) => { const d = addDays(mon, i); return h("span", { class: "wd" + (studied(d) ? " on" : "") + (d === today ? " today" : "") + (d > today ? " fut" : "") }, h("i"), h("small", null, l)); }));
+}
+function streakCard(page) {
+  const si = streakInfo();
+  const line = si.done ? "Today counts ✓ Come back tomorrow to make it " + (si.n + 1) + "."
+    : si.n ? "Answer " + si.left + " more question" + (si.left === 1 ? "" : "s") + " today to keep your streak."
+    : si.ended >= 2 ? "Your streak ended at " + si.ended + " days. Start a new one today: answer 20 questions."
+    : "Answer 20 questions in a day (or finish a mock exam) to start a streak.";
+  const inner = [h("span", { class: "stflame" + (si.n ? " on" : ""), svg: FLAME_SVG, "aria-hidden": "true" }),
+    h("span", { class: "mtext" }, h("b", null, si.n ? si.n + "-day streak" : "Study streak"), h("span", { class: "rdline small muted" }, "Best: " + plural(si.best, "day")), weekDots(), h("span", { class: "rdline" }, line))];
+  return page ? h("div", { class: "card streakc" }, inner, page === "grid" ? actGrid() : null) : h("button", { class: "modecard mb streakc", type: "button", onclick: () => go("#/ready") }, inner);
+}
+function actGrid() {                                         // the last 8 weeks, one square per day (darker = more answers)
+  const today = dayKey(), wd = (examDateOf(today).getDay() + 6) % 7, start = addDays(today, -wd - 49), cells = [];
+  for (let i = 0; i < 56; i++) { const d = addDays(start, i), r = dayGet(d), lv = d > today ? "fut" : !r.n && !r.x ? "l0" : studied(d) ? (r.n >= 100 ? "l3" : "l2") : "l1"; cells.push(h("i", { class: lv, title: d + ": " + r.n + " answers" })); }
+  return h("div", { class: "actg" }, h("div", { class: "small muted", style: "margin:10px 0 4px" }, "Last 8 weeks (each square is a day)"), h("div", { class: "agrid" }, cells),
+    h("div", { class: "small muted alegend" }, "Less ", h("i", { class: "l0" }), h("i", { class: "l1" }), h("i", { class: "l2" }), h("i", { class: "l3" }), " More"));
+}
+function readyCard() {
+  const ex = scoredExams(); if (!ex.length) return null;
+  const rs = ex.map(e => readyOf(e.id)), ready = rs.filter(r => isReady(r.p)).length, sk = rs.reduce((a, r) => a + r.k, 0), sn = rs.reduce((a, r) => a + r.n, 0), o = orders();
+  return h("button", { class: "modecard mb ready", type: "button", onclick: () => go("#/ready") }, gaugeEl(sn ? sk / sn * 100 : 0, true),
+    h("span", { class: "mtext" }, h("b", null, "Readiness"),
+      h("span", { class: "rdline" }, ready + " of " + plural(ex.length, "competence") + " at your " + readyTarget() + "% mark."),
+      o ? [h("span", { class: "rdline small", style: "margin-top:6px" }, "Today's orders" + (o.done ? " ✓ done" : "")), ordersEl(o, true)] : h("span", { class: "rdline small muted" }, "Tap to see each competence, or start a study plan with daily orders.")));
+}
+function planCardEl() {
+  const o = orders();
+  if (!o) return h("div", { class: "card" }, h("div", { class: "label" }, "Study plan"),
+    h("p", { style: "margin:4px 0 0" }, "Set your exam date and choose a plan: ", h("b", null, "Chill"), ", ", h("b", null, "Steady"), ", ", h("b", null, "Ultra focus"), " or your own. Every day you get today's orders, and the plan adjusts by itself if you skip a day."),
+    h("button", { class: "btn", type: "button", style: "width:100%", onclick: planSheet }, "Start a study plan"));
+  const paceTxt = { behind: "Behind plan: today's target went up from " + U.plan.a0 + ". Do a little extra to catch up.", ahead: "Ahead of plan. Well done!", on: "On course." };
+  return h("div", { class: "card" }, h("div", { class: "label" }, "Study plan"),
+    h("p", { style: "margin:4px 0 2px" }, ordersHead(o)), h("p", { class: "small muted", style: "margin:0 0 6px" }, "Exam: " + longDate(U.plan.d)),
+    o.msg ? h("p", { class: "small rdtip", style: "margin:0 0 6px" }, "You missed " + plural(o.msg.m, "day") + ", so today's target is now " + o.a + " (was " + o.msg.was + ").") : null,
+    o.items.length ? h("div", { class: "small", style: "font-weight:700;margin:6px 0 2px" }, "Today's orders" + (o.done ? " ✓ all done" : "")) : null, ordersEl(o),
+    o.pace ? h("p", { class: "small " + (o.pace === "behind" ? "rdtip" : "muted"), style: "margin:8px 0 0" }, paceTxt[o.pace]) : null,
+    h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: reminderSheet }, "Daily reminder"), h("button", { class: "btn alt", type: "button", onclick: planSheet }, "Change plan")));
+}
+function viewReady() {
+  const ex = scoredExams(), rs = {}; B.exams.forEach(e => rs[e.id] = readyOf(e.id));
+  const tg = readyTarget(), ready = ex.filter(e => isReady(rs[e.id].p)).length, sk = ex.reduce((a, e) => a + rs[e.id].k, 0), sn = ex.reduce((a, e) => a + rs[e.id].n, 0), all = sn ? sk / sn * 100 : 0;
+  const sortBy = store.get("rdsort") || "fn";
+  const back = h("button", { class: "sm", type: "button", onclick: () => go("#/") }, "← Main menu");
+  const gauge = h("div", { class: "card rdtop" }, gaugeEl(all), h("div", { class: "gcap" }, "known overall"),
+    h("div", { class: "rdsum" },
+      h("div", null, h("b", { class: ready === ex.length ? "ok" : "" }, ready + "/" + ex.length), h("span", null, "competences ready")),
+      h("div", null, h("b", { class: "bad" }, ex.reduce((a, e) => a + rs[e.id].w, 0).toLocaleString()), h("span", null, "to study again (wrong)")),
+      h("div", null, h("b", null, ex.reduce((a, e) => a + rs[e.id].u, 0).toLocaleString()), h("span", null, "not answered yet"))),
+    h("div", { class: "rdmark" }, h("span", null, h("span", { class: "tk tg" }), "Your mark: ", h("b", null, tg + "%"), tg > READY_MIN ? [" · ", h("span", { class: "tk min" }), "exam minimum 70%"] : " (the exam minimum)"),
+      h("button", { class: "sm", type: "button", onclick: readyTargetSheet }, "Change my mark")),
+    tg <= READY_MIN ? h("p", { class: "small rdtip" }, "Tip: 70% is only the minimum to pass. Aim for 80% or more to have a safety margin on exam day.") : null);
+  const hist = exHist(), mock = hist.length ? h("button", { class: "card hmini", type: "button", onclick: () => go("#/exam/history") }, h("div", { class: "label" }, "Mock exams"), histChart(hist, true),
+    h("div", { class: "small muted" }, "Last: " + Math.floor(hist[hist.length - 1].score / hist[hist.length - 1].total * 100) + "% · " + plural(hist.length, "exam") + " · tap for the history")) : null;
+  const sortRow = h("div", { class: "chips", role: "radiogroup", "aria-label": "Order" }, [["fn", "By function"], ["weak", "Weakest first"]].map(([k, l]) =>
+    h("button", { class: "chip" + (sortBy === k ? " on" : ""), type: "button", role: "radio", "aria-checked": String(sortBy === k), onclick: () => { store.set("rdsort", k); render(true); } }, l)));
+  const row = e => {
+    const x = rs[e.id], scored = !!EXAM_ITEMS[e.id], st = readySt(x.p);
+    return h("div", { class: "row rdrow" }, h("button", { class: "rowmain", type: "button", onclick: () => pickStart("practice", e.id), "aria-label": e.code + " " + e.name + ": " + pct0(x.p) + " known" + (scored ? ", " + st[1] : "") + ". Tap to practise." },
+      h("span", { class: "code" }, e.code === "Assorted" ? "★" : e.code),
+      h("span", { class: "rname" }, e.g === "A" ? "Assorted · " + e.name : e.name,
+        h("span", { class: "rdline2" }, h("span", { class: "rdpct " + (scored ? st[0] : "") }, pct0(x.p)), scaleEl(x.p, scored), scored ? h("span", { class: "rdst " + st[0] }, st[1]) : null),
+        h("div", { class: "rmeta" }, x.k + " known · " + x.w + " to study again · " + x.u + " not answered" + (scored ? "" : " · not in the mock exam")))));
+  };
+  const out = [];
+  if (sortBy === "weak") { out.push(h("h2", null, "Weakest first")); ex.slice().sort((a, b) => rs[a.id].p - rs[b.id].p).forEach(e => out.push(row(e))); }
+  else for (const g of ["F1", "F2", "F3"]) { const l = ex.filter(e => e.g === g); if (l.length) { out.push(h("h2", null, g + " · " + B.groups[g])); l.forEach(e => out.push(row(e))); } }
+  const asr = B.exams.filter(e => !EXAM_ITEMS[e.id]);
+  if (asr.length) { out.push(h("h2", null, "Assorted")); asr.forEach(e => out.push(row(e))); }
+  mount(topbar("Readiness", (TRIAL.on ? "Free trial questions only. " : "") + "How much of each competence you know now, against the mark you set."), back, gauge, planCardEl(), streakCard("grid"), mock,
+    h("h2", null, "Competences"), sortRow, out,
+    h("p", { class: "small muted", style: "margin:16px 0 0" }, "Known = your last answer was right, or you marked it Mastered. Questions you have not answered yet count as not known, so this is a careful guess of your exam score. Tap a competence to practise it: Practice shows the questions you have not seen first, then your mistakes."));
+}
+function readySummary() {                                    // a small summary saved with the progress, for the admin page (the owner, 6 Dec 2026)
+  try {
+    const c = {}; for (const e of B.exams) { const r = readyOf(e.id); c[e.code] = [r.k, r.w, r.n]; }
+    const o = orders(), days = {}; for (let i = 0; i < 56; i++) { const d = addDays(dayKey(), -i), r = (U.days || {})[d]; if (r && (r.n || r.x)) days[d] = [r.n || 0, r.x || 0]; }
+    return { at: Date.now(), mark: readyTarget(), c, st: streakNow(), best: streakBest(), days,
+      plan: o ? { k: U.plan.k, name: o.cfg.name, d: U.plan.d, a0: U.plan.a0 || 0, ph: o.ph, pace: o.pace, items: o.items.map(i => [i.label, i.n, i.of]) } : null,
+      exh: exHist().slice(-10).map(x => [x.at, x.score, x.total, x.pass ? 1 : 0, x.hard ? 1 : 0]) };
+  } catch (e) { return null; }
+}
 
 /* ------------------------------------------------------------- competence picker */
 function wrongCount(ex) { return bank[ex].reduce((a, q) => a + ((U.wrong[q.id] || {}).on ? 1 : 0), 0); }
@@ -2612,11 +3064,13 @@ function tallyEl(q) {
   return h("div", { class: "tally", role: "img", "aria-label": label, title: label }, row("ok", t.c), row("bad", t.w));
 }
 function markResult(q, ok) {
+  const prev = qState(q.id);                               // for today's orders: was it new, or wrong last time?
   (U.seen[q.ex] = U.seen[q.ex] || {})[q.id] = ok ? 1 : 0;
   bumpTally(q.id, ok);
   const w = U.wrong[q.id];
   if (ok) { if (w && w.on) w.on = false; }
   else U.wrong[q.id] = { n: (w ? w.n : 0) + 1, on: true };
+  countAnswer(prev);
   saveU();
 }
 function finishRound(s) {
@@ -2655,7 +3109,7 @@ function viewRun(mode, ex) {
       const orig = q.a;
       card.append(flipped
         ? h("div", { class: "choices" }, h("div", { class: "choice correct" }, h("span", { class: "ltr" }, "✓"), h("span", { class: "txt-wrap" }, h("span", { class: "txt" }, q.c[orig]), h("span", { class: "tagtxt" }, "Answer"))))
-        : h("button", { class: "btn alt", type: "button", onclick: () => { s.rev[q.id] = 1; (U.seen[q.ex] = U.seen[q.ex] || {})[q.id] = 1; saveU(); store.set(key, s); draw(); } }, "Reveal answer"));
+        : h("button", { class: "btn alt", type: "button", onclick: () => { const prev = qState(q.id); s.rev[q.id] = 1; (U.seen[q.ex] = U.seen[q.ex] || {})[q.id] = 1; if (!s.demo) countAnswer(prev); saveU(); store.set(key, s); draw(); } }, "Reveal answer"));
     } else {
       const order = s.ch[q.id];
       card.append(choiceList(q, order, { picked, reveal: answered, locked: answered }, (k, orig) => {
@@ -3309,9 +3763,11 @@ function applyResults(e) {                                  // Incorrect tags an
   ES.draw[e].forEach(id => {
     const a = ES.ans[id], q = byId[id];
     if (a == null) return;                               // unanswered counts as wrong for the score, but is not tagged
+    const prev = qState(id);
     bumpTally(id, a === q.a);
     const w = U.wrong[id];
     if (a === q.a) { if (w && w.on) w.on = false; } else U.wrong[id] = { n: (w ? w.n : 0) + 1, on: true };
+    countAnswer(prev);
   });
   saveU();
 }
@@ -3328,7 +3784,9 @@ function finishExam() {                                    // once: apply Hard m
   ES.done = true; if (ES.hard) for (const x in ES.comp) applyResults(+x);
   const comps = ORDER.filter(e => ES.comp[e]).map(e => ({ e, code: EX[e].code, name: EX[e].name, g: EX[e].g, n: ES.draw[e].length, score: ES.comp[e].sub ? ES.comp[e].score : scoreOf(e), ids: ES.draw[e].slice() }));
   const score = comps.reduce((a, c) => a + c.score, 0), pass = comps.every(c => c.score >= need(c.n));
-  store.set("lastexam", { at: Date.now(), hard: !!ES.hard, total: ES.total, score, pass, comps, ch: ES.ch, ans: ES.ans, review: true });
+  const L = { at: Date.now(), hard: !!ES.hard, total: ES.total, score, pass, comps, ch: ES.ch, ans: ES.ans, review: true };
+  store.set("lastexam", L);
+  exHist(); addExamHistory(L); countMock(); saveU();          // mock exam history and today's orders (the owner, 6 Dec 2026)
   ES.lastSaved = true;
 }
 const unansweredAll = () => Object.keys(ES.comp).reduce((a, e) => a + (ES.comp[e].sub ? 0 : ES.draw[e].filter(id => ES.ans[id] == null).length), 0);
@@ -3344,6 +3802,7 @@ function examMenu() {
 function viewExam(sub, ex) {
   tAct("exam");
   if (sub === "last") return viewLastExam();
+  if (sub === "history") return viewExamHistory();
   if (!ES) { ES = store.get("exam") || null; }
   if (!ES) return viewExamChoose();
   if (ES.done && sub !== "result") return go("#/exam/result");
@@ -3357,6 +3816,7 @@ function viewExamChoose() {
   mount(topbar("Mock exam", PLAN.f ? examN() + " items over every competence in your plan, timed, 70% needed in each" : "200 items over every competence, timed, 70% needed in each"),
     h("button", { class: "sm", onclick: () => go("#/") }, "← Main menu"),
     lastExamCard(),
+    histSection(),
     h("h2", null, "Choose a mode"),
     h("button", { class: "modecard", type: "button", onclick: () => start(false) }, h("b", null, "Easy mode"),
       "The exam as you know it. After you submit a competence you can open it again: see your score, PASS or FAIL against the 70% mark, and review every question with its correct answer while you carry on with the others. Best for learning as you go."),

@@ -64,6 +64,13 @@ dt{color:var(--muted)}dd{margin:0;word-break:break-word}
 .noteline{color:var(--muted);font-size:.88rem;margin:0 0 8px}
 .codebox{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--grey-bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0 10px;white-space:pre-wrap;overflow-x:auto}
 .bar{height:7px;border-radius:4px;background:var(--grey-bg);margin:2px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.okc{color:var(--green)}.badc{color:var(--red)}   /* readiness, plan, streak (the owner, 6 Dec 2026) */
+.rdlist{display:flex;flex-direction:column;gap:3px}.rdl{display:grid;grid-template-columns:3.2em 1fr 3em 4.6em;gap:8px;align-items:center;font-size:.85rem}.rdl .bar{display:block;margin:0}
+.rdl .bar i.ok{background:var(--green)}.rdl .bar i.bad{background:var(--red)}
+.agrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:200px}.agrid i{display:block;aspect-ratio:1;border-radius:3px;background:var(--grey-bg)}
+.agrid i.l1{background:rgba(232,116,42,.3)}.agrid i.l2{background:rgba(232,116,42,.65)}.agrid i.l3{background:#E8742A}.agrid i.fut{opacity:.35}
+.ovrow{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.ovtop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.ovtop b{margin-right:auto;word-break:break-all}
+.ovgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts .btn{min-height:38px;padding:6px 12px;font-size:.92rem}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
@@ -84,7 +91,7 @@ ol{padding-left:20px;margin:6px 0}
 <script>
 "use strict";
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                                  // the same Firebase config as the app (stamped by build.py)
-const BUILD_ID = "e097f98b765d";
+const BUILD_ID = "6501c14ab23e";
 const EXAM_TABLE = [[25, "C1", "Plan a voyage and conduct navigation", "F1", 327], [48, "C2", "Determine position and the accuracy of resultant position fix by any means", "F1", 450], [27, "C3", "Determine and allow for compass errors", "F1", 231], [28, "C4", "Coordinate search and rescue operations", "F1", 233], [29, "C5", "Establish watchkeeping arrangements and procedures", "F1", 287], [50, "C6", "Maintain safety of navigation through the use of information from navigation equipment and systems to assist command decision making", "F1", 374], [49, "C8", "Forecast weather and oceanographic conditions", "F1", 443], [20, "C9", "Respond to navigational emergencies", "F1", 235], [31, "C10", "Manoeuvre and handle a ship in all conditions", "F1", 444], [22, "C11", "Operate remote controls of propulsion plant and engineering systems and services", "F1", 509], [41, "C12", "Plan and ensure safe loading, stowage, securing, care during the voyage and the unloading of cargoes", "F2", 704], [40, "C13", "Assess reported defects and damage to cargo spaces, hatch covers and ballast tanks and take appropriate action", "F2", 379], [42, "C14", "Carriage of dangerous goods", "F2", 406], [43, "C15", "Control trim, stability and stress", "F3", 352], [44, "C16", "Monitor and control compliance with legislative requirements and measures to ensure safety of life at sea, security and protection of the marine environment", "F3", 534], [45, "C17", "Maintain safety and security of the ship's crew and passengers and the operational condition of life-saving, firefighting and other safety systems", "F3", 288], [46, "C18", "Develop emergency and damaged control plans and handle emergency situations", "F3", 204], [47, "C20", "Organize and manage the provision of medical care on board", "F3", 278], [23, "Assorted", "Surprise Questions Assorted", "A", 62]];                            // [id, code, name, group, questions] for every competence (put in by build.py): the progress view
 
 const FBV = "10.12.2";
@@ -274,9 +281,9 @@ async function viewDash(fresh) {                           // fresh === true (Re
   search.addEventListener("input", () => { ST.q = search.value; draw(); });
   ST.draw = draw;
   show(h("div", { class: "top" }, h("div", null, h("h1", null, "Deck Review · Admin"), h("p", { class: "sub" }, "Accounts, approvals, free trials and devices")),
-      h("div", { class: "btns" }, h("button", { class: "btn alt", type: "button", onclick: () => viewDash(true) }, "Refresh"), h("button", { class: "btn alt", type: "button", onclick: logOut }, cloud.viaApp ? "Back to the reviewer" : "Log out"))),
+      h("div", { class: "btns" }, h("button", { class: "btn", type: "button", onclick: () => viewOverview() }, "Progress overview"), h("button", { class: "btn alt", type: "button", onclick: () => viewDash(true) }, "Refresh"), h("button", { class: "btn alt", type: "button", onclick: logOut }, cloud.viaApp ? "Back to the reviewer" : "Log out"))),
     cloud.viaApp ? h("p", { class: "small muted", style: "margin:-6px 0 12px" }, "Opened with your reviewer account " + (cloud.user.email || "") + " (admin).") : null,
-    h("p", { class: "small muted", style: "margin:-6px 0 12px", id: "tznote" }, "All times on this page are shown in this device's time zone: " + tzNow() + "."),
+    h("p", { class: "small muted", style: "margin:8px 0 12px", id: "tznote" }, "All times on this page are shown in this device's time zone: " + tzNow() + "."),
     ST.fromCache ? h("p", { class: "small muted", style: "margin:-6px 0 12px", id: "cachenote" }, "Showing the accounts as they were at " + new Date(ST.listAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " (the list is kept for 5 minutes to save database reads). Press Refresh for the latest.") : null,
     ST.noVault ? h("p", { class: "warnline" }, "The access code is not saved yet: open the reviewer once with your own admin account and type it (one-time setup). Until then nobody can open the reviewer or the free trial.") : null,
     stats,
@@ -367,9 +374,84 @@ async function progressSheet(x) {
       line("Mastered / Favorites / Notes", n(u.mast) + " / " + n(u.star) + " / " + n(u.notes)), line("Incorrect tags", String(Object.values(u.wrong || {}).filter(w => w && w.on).length)),
       line("Last mock exam", L ? L.score + " of " + L.total + " (" + pct(L.score, L.total) + ") · " + (L.hard ? "Hard" : "Easy") + " mode · " + (L.pass ? "PASS" : "FAIL") + " · " + fmtDT(L.at) : "none yet"),
       line("Unfinished runs", String(n(d.sess)) + (d.exam && !d.exam.done ? " and a mock exam in progress" : ""))),
+    studyBlock(d.sum, pct),
     mockBlock(L, pct),
     groups.map(g => [h("h3", { style: "margin:12px 0 4px;font-size:1rem" }, g[1]), rows.filter(r => r[3] === g[0]).map(r => { const s = seenOf(r); return [h("div", { class: "small" }, h("b", null, r[1] + " "), s + " of " + r[4] + " (" + pct(s, r[4]) + ")"), h("div", { class: "bar" }, h("i", { style: "width:" + (r[4] ? Math.min(100, s / r[4] * 100) : 0) + "%" }))]; })]),
     h("p", { class: "small muted", style: "margin:10px 0 0" }, "Read from the account's saved progress. The count of questions seen is out of the full bank for their plan.")]);
+}
+/* readiness, study plan, streak and mock exam history (the owner, 6 Dec 2026): the reviewer saves a small summary ("sum") with the progress */
+const PLAN_NAMES = { chill: "Chill", steady: "Steady", ultra: "Ultra focus", custom: "Custom" };
+const dkey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dAdd = (k, n) => { const [y, m, d] = k.split("-").map(Number), x = new Date(y, m - 1, d + n); return dkey(x.getTime()); };
+const dGap = (a, b) => { const p = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 86400000); };
+function sumStats(sum) {                                    // the numbers the overview and the Progress sheet show
+  const comps = Object.entries(sum.c || {}).filter(([code]) => code !== "Assorted");
+  const mark = sum.mark || 80, k = comps.reduce((a, [, v]) => a + v[0], 0), n = comps.reduce((a, [, v]) => a + v[2], 0);
+  const ready = comps.filter(([, v]) => v[2] && Math.floor(v[0] / v[2] * 100) >= mark).length;
+  const lastDay = Object.keys(sum.days || {}).filter(d => (sum.days[d][0] || 0) + (sum.days[d][1] || 0) > 0).sort().pop() || null;
+  const idle = lastDay ? dGap(lastDay, dkey(Date.now())) : null, ex = (sum.exh || []).slice(-1)[0];
+  return { comps, mark, known: n ? Math.floor(k / n * 100) : 0, ready, total: comps.length, lastDay, idle, last: ex ? Math.floor(ex[1] / ex[2] * 100) : null, lastPass: ex ? !!ex[3] : null, behind: !!(sum.plan && sum.plan.pace === "behind") };
+}
+function studyBlock(sum, pct) {
+  const h3 = t => h("h3", { style: "margin:14px 0 4px;font-size:1rem" }, t);
+  if (!sum) return [h3("Readiness, study plan and streak"), h("p", { class: "small muted" }, "Not available yet: this account has not opened the version with Readiness (it appears after their next study session).")];
+  const S = sumStats(sum), p = sum.plan;
+  const shortD = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" }); };
+  const grid = []; const today = dkey(Date.now()), wd = (new Date().getDay() + 6) % 7, start = dAdd(today, -wd - 49);
+  for (let i = 0; i < 56; i++) { const d = dAdd(start, i), r = (sum.days || {})[d] || [0, 0]; grid.push(h("i", { class: d > today ? "fut" : !r[0] && !r[1] ? "l0" : r[0] >= 20 || r[1] ? (r[0] >= 100 ? "l3" : "l2") : "l1", title: d + ": " + r[0] + " answers" + (r[1] ? ", " + r[1] + " mock exam(s)" : "") })); }
+  return [
+    h3("Readiness (their mark: " + S.mark + "%)"),
+    h("p", { class: "small", style: "margin:0 0 6px" }, h("b", { class: S.ready === S.total ? "okc" : "" }, S.ready + " of " + S.total), " competences ready · ", h("b", { class: S.known >= S.mark ? "okc" : "badc" }, S.known + "%"), " known overall"),
+    h("div", { class: "rdlist" }, S.comps.map(([code, v]) => { const q = v[2] ? Math.floor(v[0] / v[2] * 100) : 0; return h("div", { class: "rdl" }, h("b", null, code), h("span", { class: "bar" }, h("i", { class: q >= S.mark ? "ok" : "bad", style: "width:" + q + "%" })), h("span", { class: q >= S.mark ? "okc" : "badc" }, q + "%"), h("span", { class: "muted" }, v[1] + " wrong")); })),
+    h3("Study plan"),
+    p ? [h("p", { class: "small", style: "margin:0 0 4px" }, h("b", null, p.name || PLAN_NAMES[p.k] || p.k), " · exam " + shortD(p.d) + " · " + (p.ph === "final" ? "final stretch" : p.ph === "learn" ? "learning" : p.ph === "exam" ? "exam day" : "exam date passed")
+        + (p.pace ? " · " : ""), p.pace ? h("span", { class: p.pace === "behind" ? "badc" : "okc" }, p.pace === "behind" ? "behind plan" : p.pace === "ahead" ? "ahead of plan" : "on course") : null),
+      (p.items || []).length ? h("div", { class: "small" }, "Today's orders (at their last sync): ", p.items.map(i => i[0] + " " + Math.min(i[1], i[2]) + "/" + i[2]).join(" · ")) : null]
+      : h("p", { class: "small muted", style: "margin:0" }, "No study plan."),
+    h3("Study streak"),
+    h("p", { class: "small", style: "margin:0 0 6px" }, h("b", null, plural(sum.st || 0, "day")), " now · best " + plural(sum.best || 0, "day") + (S.lastDay ? " · last studied " + (S.idle === 0 ? "today" : S.idle === 1 ? "yesterday" : S.idle + " days ago") : "")),
+    h("div", { class: "agrid" }, grid), h("p", { class: "small muted", style: "margin:4px 0 0" }, "Last 8 weeks, Monday to Sunday: a square is a day (darker = more answers; a day counts for the streak with 20 answers or a mock exam)."),
+    h3("Mock exam history"),
+    (sum.exh || []).length ? h("div", { class: "small" }, sum.exh.slice().reverse().map(x => h("div", { style: "margin:0 0 3px" }, new Date(x[0]).toLocaleDateString() + " · ", h("b", { class: x[3] ? "okc" : "badc" }, Math.floor(x[1] / x[2] * 100) + "% " + (x[3] ? "PASSED" : "NOT PASSED")), " · " + x[1] + "/" + x[2] + " · " + (x[4] ? "Hard" : "Easy"))))
+      : h("p", { class: "small muted", style: "margin:0" }, "No mock exam in the history yet.")];
+}
+const PROG = { at: 0, map: null, f: "all", sort: "idle" };   // the overview reads one progress document per approved account, only when opened (and on Reload)
+async function viewOverview(reload) {
+  show(h("p", { class: "muted" }, "Loading the progress of every approved account…"));
+  const users = (ST.data ? ST.data.users : []).filter(x => x.approved && !x.admin);
+  if (reload || !PROG.map) {
+    const map = {};
+    for (let i = 0; i < users.length; i += 10) await Promise.all(users.slice(i, i + 10).map(async x => { try { const doc = await cloud.api.get("progress/" + x.id); let d = null; try { d = doc && doc.d ? JSON.parse(doc.d) : null; } catch (e) {} map[x.id] = { at: doc && doc.at, sum: d && d.sum }; } catch (e) { map[x.id] = { err: errText(e) }; } }));
+    PROG.map = map; PROG.at = Date.now();
+  }
+  const rows = users.map(x => { const r = PROG.map[x.id] || {}, S = r.sum ? sumStats(r.sum) : null; return { x, r, S, idle: S && S.idle != null ? S.idle : r.at ? dGap(dkey(r.at), dkey(Date.now())) : 9999 }; });
+  const FIL = { all: () => true, behind: o => o.S && o.S.behind, idle: o => o.idle >= 3, noplan: o => o.S && !o.r.sum.plan, old: o => !o.S };
+  const SRT = { idle: (a, b) => b.idle - a.idle, ready: (a, b) => (a.S ? a.S.known : -1) - (b.S ? b.S.known : -1), streak: (a, b) => ((b.r.sum || {}).st || 0) - ((a.r.sum || {}).st || 0) };
+  const list = h("div"), chips = h("div", { class: "chips" }), sorts = h("div", { class: "chips" });
+  const draw = () => {
+    chips.replaceChildren(...[["all", "All"], ["behind", "Behind plan"], ["idle", "Inactive 3+ days"], ["noplan", "No study plan"], ["old", "Not on the new version yet"]].map(([k, l]) => h("button", { class: "chip" + (PROG.f === k ? " on" : ""), type: "button", onclick: () => { PROG.f = k; draw(); } }, l + " (" + rows.filter(FIL[k]).length + ")")));
+    sorts.replaceChildren(h("span", { class: "small muted", style: "align-self:center" }, "Sort:"), ...[["idle", "Least active first"], ["ready", "Lowest readiness first"], ["streak", "Longest streak first"]].map(([k, l]) => h("button", { class: "chip" + (PROG.sort === k ? " on" : ""), type: "button", onclick: () => { PROG.sort = k; draw(); } }, l)));
+    const shown = rows.filter(FIL[PROG.f]).sort(SRT[PROG.sort]);
+    list.replaceChildren(...(shown.length ? shown.map(o => {
+      const S = o.S, sum = o.r.sum, p = sum && sum.plan;
+      return h("button", { class: "card ovrow", type: "button", onclick: () => progressSheet(o.x) },
+        h("div", { class: "ovtop" }, h("b", null, o.x.email || o.x.id), o.idle >= 3 && o.idle < 9999 ? h("span", { class: "pill red" }, "Inactive " + o.idle + " days") : null, S && S.behind ? h("span", { class: "pill amber" }, "Behind plan") : null),
+        o.r.err ? h("div", { class: "small warnline" }, "Could not read: " + o.r.err)
+          : !S ? h("div", { class: "small muted" }, o.r.at ? "Last saved " + fmtDT(o.r.at) + " · not on the new version yet" : "No progress saved yet")
+          : h("div", { class: "ovgrid small" },
+              h("span", null, h("b", { class: S.known >= S.mark ? "okc" : "badc" }, S.known + "%"), " known"),
+              h("span", null, h("b", null, S.ready + "/" + S.total), " ready (" + S.mark + "%)"),
+              h("span", null, h("b", null, String(sum.st || 0)), "-day streak"),
+              h("span", null, S.last == null ? "No mock exam" : ["Last mock ", h("b", { class: S.lastPass ? "okc" : "badc" }, S.last + "%")]),
+              h("span", null, p ? (p.name || PLAN_NAMES[p.k]) + " · exam " + p.d : "No study plan"),
+              h("span", null, S.lastDay ? "Studied " + (S.idle === 0 ? "today" : S.idle === 1 ? "yesterday" : S.idle + " days ago") : "No study days yet")));
+    }) : [h("p", { class: "muted" }, "No accounts match.")]));
+  };
+  show(h("div", { class: "top" }, h("div", null, h("h1", null, "Progress overview"), h("p", { class: "sub" }, "Every approved account: readiness, streak, study plan and last mock exam. Tap one for the details.")),
+      h("div", { class: "btns" }, h("button", { class: "btn alt", type: "button", onclick: () => viewOverview(true) }, "Reload"), h("button", { class: "btn alt", type: "button", onclick: () => viewDash() }, "Back to accounts"))),
+    h("p", { class: "small muted", style: "margin:8px 0 12px" }, "Read at " + new Date(PROG.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " (" + plural(users.length, "account") + ", one database read each). Each phone saves its progress about once a minute while studying."),
+    chips, sorts, list);
+  draw();
 }
 function limitSheet(x) {                                   // this account's own device limit (or the general one)
   let n = +x.devices >= 1 ? +x.devices : ST.slots;
