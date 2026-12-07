@@ -289,6 +289,7 @@ textarea{min-height:70px;resize:vertical}
 .opt{display:flex;gap:10px;margin:8px 0;align-items:flex-start}
 .opt .ltr{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--sea);flex:none;width:1.1em}
 .notebox{border-top:1px solid var(--line);padding:10px 0}
+.viewtog{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
 .tourlayer{position:fixed;inset:0;z-index:70}
 .tourlayer.dim{background:rgba(0,0,0,.55)}
 .tourlayer.pass{pointer-events:none}.tourlayer.pass .tourbub{pointer-events:auto}   /* live steps: the spotlighted part can be tapped */
@@ -554,13 +555,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main id="app" aria-live="off"></main>
 <script>
 "use strict";
-const VAULT = {"v": 2, "it": 600000, "s": "sJiUDEYuTld30BnHLJAfYA==", "i": "hXc7JNe6C7JhMSHn", "f": "bank-1dc714606fe1.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const HVAULT = {"v": 2, "i": "p/DhD33czS6x1lnO", "f": "hooks-9458c982c91d.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
-const TVAULT = {"v": 2, "it": 600000, "s": "YaulRDIPtDaWZZvvdMep7g==", "i": "Lcjuw62rk6eSjImj", "f": "trial-97127ac933a0.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const VAULT = {"v": 2, "it": 600000, "s": "DKlRV5O06IA+MYPRF5ySYw==", "i": "WT4prclAhwRtsjOw", "f": "bank-2e4480a4ca51.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
+const HVAULT = {"v": 2, "i": "p/DhD33czS6x1lnO", "f": "hooks-3cf831587e0e.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "JzbfJ+Z4BPHEe+uB5oYstw==", "i": "2xJ93QiijESCiN6K", "f": "trial-9515d8eb4671.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "2a8ded2dcdaa";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "c822f55cb5ac";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1542,7 +1543,7 @@ function mergeUser(a, b) {                                  // a = this device, 
   const sm = Object.assign({}, b.seqMark); for (const e in a.seqMark || {}) sm[e] = Math.max(sm[e] || 0, a.seqMark[e]); a.seqMark = sm;
   if (b.plan && (!a.plan || (b.plan.t || 0) > (a.plan.t || 0))) a.plan = b.plan;      // exam date: the one set last wins
   if (b.ready && (!a.ready || (b.ready.t || 0) > (a.ready.t || 0))) a.ready = b.ready;  // ready mark: the one set last wins
-  if (b.goal && (!a.goal || b.goal.d > a.goal.d)) a.goal = b.goal;                     // today's orders: the later day wins
+  if (b.goal && (!a.goal || b.goal.d > a.goal.d)) a.goal = b.goal;                     // today's task: the later day wins
   const days = Object.assign({}, b.days); for (const d in a.days || {}) { const x = a.days[d], y = days[d]; days[d] = y ? { n: Math.max(x.n || 0, y.n || 0), a: Math.max(x.a || 0, y.a || 0), s: Math.max(x.s || 0, y.s || 0), x: Math.max(x.x || 0, y.x || 0) } : x; }
   a.days = days; a.best = Math.max(a.best || 0, b.best || 0);                            // study streak: per day the higher counts
   if (a.exh || b.exh) { const m = {}; (b.exh || []).concat(a.exh || []).forEach(x => m[x.at] = x); a.exh = Object.values(m).sort((x, y) => x.at - y.at).slice(-20); }   // mock exam history: both, last 20
@@ -1976,7 +1977,7 @@ function paidLock(inner, page) {                           // free trial: the pa
 }
 function paidSheet() {
   const sh = sheet(null, [h("div", { class: "lockbig", svg: ICON.lock }), h("h3", { style: "margin:0 0 6px;font-size:1.4rem;text-align:center" }, "Available for paid plan users"),
-    h("p", { style: "margin:0 0 6px" }, "Readiness, the study plan with daily orders, the study streak and the mock exam history work with the full question bank, so they are for paid plan users."),
+    h("p", { style: "margin:0 0 6px" }, "Readiness, the study plan with daily tasks, the study streak and the mock exam history work with the full question bank, so they are for paid plan users."),
     h("p", { class: "small muted", style: "margin:0 0 8px" }, "Message us on Facebook to get the full reviewer. Your account will be activated after the payment."),
     h("a", { class: "btn", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer", style: "display:block;text-align:center;text-decoration:none" }, "Message us on Facebook"),
     h("button", { class: "btn alt", type: "button", style: "width:100%;margin-top:8px", onclick: () => sh.close() }, "Maybe later")]);
@@ -2072,7 +2073,7 @@ function welcomeTour(onDone) {
   const demoOut = () => { if (!demoOn) return; if (store.mem[PFX + dkey] === demo) { if (saved === undefined) delete store.mem[PFX + dkey]; else store.mem[PFX + dkey] = saved; } demoOn = false; };
   const STEPS = [
     { title: "Welcome aboard!", text: "Your reviewer for the management-level deck exam: " + n + " questions in " + EX_COUNT() + " competences. " + (TRIAL.on ? "This is your 3-hour free trial, and the questions are limited: only " + TRIAL_PER + " per competence (the full reviewer has " + FULL_TOTAL.toLocaleString() + "). Your progress stays on this device." : "Your progress saves to your account automatically.") + " Let's take a quick look around." },
-    { sel: () => document.querySelector(".modecard.ready"), title: "Readiness", text: "How much of each competence you already know: green when you reach your mark (80% to start with; the exam needs at least 70%), red until then. " + (TRIAL.on ? "These are for paid plan users, so they are locked in the free trial." : "Tap it to start a study plan: enter your exam date and get your orders for each day. Below it, keep your study streak going.") + "" },
+    { sel: () => document.querySelector(".modecard.ready"), title: "Readiness", text: "How much of each competence you already know: green when you reach your mark (80% to start with; the exam needs at least 70%), red until then. " + (TRIAL.on ? "These are for paid plan users, so they are locked in the free trial." : "Tap it to start a study plan: enter your exam date and get your task for each day. Below it, keep your study streak going.") + "" },
     { sel: mode("Sequential"), title: "Sequential", text: "Go through a competence in the question bank's own order. You choose the question numbers, for example 1 to 10 or 20 to 100, and the app remembers where you stopped. You can also shuffle the range or study only the questions you have not seen." },
     { sel: mode("Practice"), title: "Practice", text: "One try per question, instant feedback. Questions you have not seen come first, then your mistakes. Tap \"Not seen\" when you start to study only the questions you have never answered. The everyday way to study." },
     { sel: mode("Intense"), title: "Intense", text: "Practice first, then only the questions you missed come back, up to 3 more rounds." },
@@ -2544,7 +2545,7 @@ function scaleEl(p, scored) {                                // one competence: 
    Everything below is kept in the progress (synced between devices, read by the admin page):
    U.plan = { d: exam date "YYYY-MM-DD", k: "chill" | "steady" | "ultra" | "custom" ("" = no plan), f/m/hard: the Custom choices (finish f days before,
             m mock exams a day, Hard mode), t: when set, a0: the first daily "learn" target (to tell ahead / behind) }
-   U.goal = today's orders, worked out once a day ("set each morning") and again when the plan changes: { d, sig, ph: "learn" | "final" | "exam" | "over",
+   U.goal = today's task, worked out once a day ("set each morning") and again when the plan changes: { d, sig, ph: "learn" | "final" | "exam" | "over",
             a: learn new, s: study again (wrong ones), x: mock exams, msg: { m: days missed, was: yesterday's target } }
    U.days = { "YYYY-MM-DD": { n: answers, a: new questions answered, s: wrong ones answered again, x: mock exams finished } } (last 120 days)
    U.best = the longest streak ever; U.exh = the last 20 mock exams [{ at, hard, total, score, pass, c: [[code, score, items], ...] }]
@@ -2554,9 +2555,9 @@ function scaleEl(p, scored) {                                // one competence: 
    Streak: a day counts with at least 20 answers in any mode or a finished mock exam. */
 const PLANS = {
   chill: { name: "Chill", fin: 14, mocks: 1, hard: false, cap: 80, who: "Plenty of time (about 3 months or more)" },
-  steady: { name: "Steady", fin: 7, mocks: 1, hard: false, cap: 120, who: "About 2 months" },
-  ultra: { name: "Ultra focus", fin: 3, mocks: 1, hard: true, cap: 250, who: "Little time left" } };
-const planCfg = p => p.k === "custom" ? { name: "Custom", fin: Math.min(30, Math.max(1, p.f || 7)), mocks: Math.min(2, Math.max(1, p.m || 1)), hard: !!p.hard } : PLANS[p.k];
+  steady: { name: "Steady", fin: 7, mocks: 2, hard: false, cap: 120, who: "About 2 months" },
+  ultra: { name: "Ultra focus", fin: 3, mocks: 2, hard: true, cap: 250, who: "Little time left" } };
+const planCfg = p => p.k === "custom" ? { name: "Custom", fin: Math.min(30, Math.max(1, p.f || 7)), mocks: Math.min(3, Math.max(1, p.m || 1)), hard: !!p.hard } : PLANS[p.k];
 const planOn = () => !!(U.plan && U.plan.d && (U.plan.k in PLANS || U.plan.k === "custom"));
 const addDays = (key, k) => { const d = examDateOf(key); d.setDate(d.getDate() + k); return dayKey(d.getTime()); };
 const daysBetween = (a, b) => Math.round((examDateOf(b) - examDateOf(a)) / 86400000);
@@ -2594,7 +2595,7 @@ function streakToast(msg, big) {
   document.body.append(t); setTimeout(() => t.remove(), big ? 5200 : 3200);
 }
 const FLAME_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5c1.2 4 6 6.3 6 11.3a6 6 0 0 1-12 0c0-2.9 1.5-4.4 2.7-5.8.3 1.9 1.4 3 2.6 3.3C10.5 8.6 11.3 5.4 12 2.5Z"/></svg>';
-function orders() {                                          // today's orders (null = no plan)
+function orders() {                                          // today's task (null = no plan)
   if (!planOn()) return null;
   const today = dayKey(), left = daysToExam(), cfg = planCfg(U.plan), sig = U.plan.t || 0;
   let g = U.goal;
@@ -2626,42 +2627,44 @@ function planLoads(examD) {                                  // what each plan w
   const sug = (out.find(x => x.k !== "ultra" && x.load != null && x.load <= PLANS[x.k].cap) || { k: "ultra" }).k;
   return { left, learn, list: out, sug, tight: (out.find(x => x.k === "ultra") || {}).load > PLANS.ultra.cap, one };
 }
-function planSheet() {
+function planSheet(intro) {                                  // intro = the first-time question (exam date or tentative date) with a Skip button
+  intro = intro === true;
   const cur = planOn() ? U.plan : null, tmr = addDays(dayKey(), 1);
   const st = { d: cur && daysToExam() > 0 ? cur.d : "", k: cur ? cur.k : "", f: (cur && cur.f) || 7, m: (cur && cur.m) || 1, hard: !!(cur && cur.hard), picked: !!cur };
   const inp = h("input", { type: "date", min: tmr, value: st.d, "aria-label": "Exam date", oninput: () => { st.d = inp.value; draw(); } });
   const box = h("div"), err = h("p", { class: "small", style: "color:var(--port);margin:4px 0 0", role: "alert" });
   const draw = () => {
     box.replaceChildren();
-    if (!/^\d{4}-\d\d-\d\d$/.test(st.d) || st.d < tmr) { box.append(h("p", { class: "small muted", style: "margin:6px 0 0" }, "Pick your exam date to see the plans.")); return; }
+    if (!/^\d{4}-\d\d-\d\d$/.test(st.d) || st.d < tmr) { box.append(h("p", { class: "small muted", style: "margin:6px 0 0" }, "Pick your exam date (or a tentative one) to see the plans.")); return; }
     const P = planLoads(st.d); if (!st.picked) st.k = P.sug;
     box.append(h("p", { class: "small", style: "margin:6px 0 8px" }, plural(P.left, "day") + " to go · " + P.learn.toLocaleString() + " questions to learn (never answered, or wrong last time)."));
     const card = (k, name, lines, x) => h("button", { class: "plancard" + (st.k === k ? " on" : ""), type: "button", role: "radio", "aria-checked": String(st.k === k), onclick: () => { st.k = k; st.picked = true; draw(); } },
       h("span", { class: "ptop" }, h("b", null, name), P.sug === k ? h("span", { class: "rdst ok" }, "Suggested") : null), lines.map(l => h("span", { class: "pline" }, l)));
     const loadTxt = x => x.load == null ? "Too close: starts with the final stretch now" : "About " + x.load + " questions a day until " + shortDate(addDays(st.d, -x.fin));
-    P.list.forEach(x => box.append(card(x.k, PLANS[x.k].name, [PLANS[x.k].who, "Finish learning " + plural(x.fin, "day") + " before the exam", loadTxt(x), "Then: a mock exam every day" + (PLANS[x.k].hard ? " in Hard mode" : "") + " and study again your wrong ones"])));
+    P.list.forEach(x => box.append(card(x.k, PLANS[x.k].name, [PLANS[x.k].who, "Finish learning " + plural(x.fin, "day") + " before the exam", loadTxt(x), "Then: " + plural(PLANS[x.k].mocks, "mock exam") + " a day (" + (PLANS[x.k].hard ? "Hard" : "Easy") + " mode)" + " and study again your wrong ones"])));
     const cx = P.one("custom", Math.min(30, Math.max(1, st.f)));
     box.append(card("custom", "Custom", ["You choose", "Finish learning " + plural(cx.fin, "day") + " before the exam", loadTxt(cx), "Then: " + plural(st.m, "mock exam") + " a day (" + (st.hard ? "Hard" : "Easy") + " mode) and study again your wrong ones"]));
     if (st.k === "custom") {
       const step = (lab, v, set) => h("div", { class: "pstep" }, h("span", null, lab), h("button", { class: "sm", type: "button", "aria-label": "Less", onclick: () => { set(-1); draw(); } }, "−"), h("b", null, String(v)), h("button", { class: "sm", type: "button", "aria-label": "More", onclick: () => { set(1); draw(); } }, "+"));
       box.append(h("div", { class: "card tight", style: "margin:4px 0 8px" },
         step("Finish learning, days before the exam", st.f, k => { st.f = Math.min(30, Math.max(1, st.f + k)); }),
-        step("Mock exams a day in the final stretch", st.m, k => { st.m = Math.min(2, Math.max(1, st.m + k)); }),
+        step("Mock exams a day in the final stretch", st.m, k => { st.m = Math.min(3, Math.max(1, st.m + k)); }),
         h("div", { class: "chips", style: "margin-top:6px" }, [[false, "Easy mode"], [true, "Hard mode"]].map(([v, l]) => h("button", { class: "chip" + (st.hard === v ? " on" : ""), type: "button", onclick: () => { st.hard = v; draw(); } }, l)))));
     }
     if (P.sug === "ultra" && P.tight) box.append(h("p", { class: "small rdtip" }, "Very tight: even Ultra focus needs about " + (P.list.find(x => x.k === "ultra").load || P.learn) + " questions a day. Study every day, or consider a later exam date."));
   };
   draw();
-  const s = sheet("Study plan", [
-    h("p", { class: "small muted", style: "margin:0 0 6px" }, "Choose your exam date and a plan. Every day the app gives you today's orders, and it adjusts by itself if you skip a day."),
-    h("label", { class: "small", style: "font-weight:600" }, "Exam date"), h("div", { class: "field" }, inp), box, err,
+  const s = sheet(intro ? "When is your exam?" : "Study plan", [
+    h("p", { class: "small muted", style: "margin:0 0 6px" }, intro ? "Tell us your exam date, or a tentative (estimated) date if you are not sure yet. Then choose a study plan: every day the app gives you today's task, and it adjusts by itself if you skip a day. You can change the date or the plan any time in Readiness." : "Choose your exam date and a plan. Every day the app gives you today's task, and it adjusts by itself if you skip a day."),
+    h("label", { style: "font-weight:700;display:block;margin:6px 0 2px" }, "Exam date or tentative exam date"),
+    h("p", { class: "small muted", style: "margin:0 0 4px" }, "Tap the box below to open the calendar and pick the day."), h("div", { class: "field" }, inp), box, err,
     h("div", { class: "btns2" },
-      h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Cancel"),
+      h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, intro ? "Skip for now" : "Cancel"),
       h("button", { class: "btn", type: "button", onclick: () => {
         if (!/^\d{4}-\d\d-\d\d$/.test(st.d) || st.d < tmr) { err.textContent = "Pick an exam date after today."; return; }
         U.plan = { d: st.d, k: st.k || "steady", t: Date.now() }; if (st.k === "custom") Object.assign(U.plan, { f: st.f, m: st.m, hard: st.hard });
         U.goal = null; orders(); saveU(); s.close(); store.set("ordersDay", dayKey()); render(true); } }, cur ? "Save plan" : "Start plan")),
-    cur ? h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: async () => { s.close(); if (await confirmSheet("Stop your study plan? Your progress stays; only the daily orders stop.", "Stop plan")) { U.plan = { d: "", k: "", t: Date.now() }; U.goal = null; saveU(); render(true); } } }, "Stop the plan") : null]);
+    cur ? h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: async () => { s.close(); if (await confirmSheet("Stop your study plan? Your progress stays; only the daily tasks stop.", "Stop plan")) { U.plan = { d: "", k: "", t: Date.now() }; U.goal = null; saveU(); render(true); } } }, "Stop the plan") : null]);
 }
 function icsText(time) {                                    // a daily calendar reminder until the day before the exam (the phone's own calendar rings, no server needed)
   const [hh, mm] = time.split(":").map(Number), now = new Date(), first = new Date(); first.setHours(hh, mm, 0, 0); if (first <= now) first.setDate(first.getDate() + 1);
@@ -2669,22 +2672,22 @@ function icsText(time) {                                    // a daily calendar 
   const until = addDays(U.plan.d, -1).replace(/-/g, "") + "T235959", url = /^https:/.test(location.href) ? location.origin + "/" : NEW_URL;
   return { first, until, url, text: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Deck Management Reviewer//Study plan//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
     "UID:deck-plan-" + Date.now().toString(36) + "@deck-reviewer", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART:" + loc(first), "DURATION:PT30M",
-    "RRULE:FREQ=DAILY;UNTIL=" + until, "SUMMARY:Deck Reviewer: today's orders", "DESCRIPTION:Open the Deck Management Reviewer and do today's orders. " + url, "URL:" + url,
-    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Study time: today's orders", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n", loc };
+    "RRULE:FREQ=DAILY;UNTIL=" + until, "SUMMARY:Deck Reviewer: today's task", "DESCRIPTION:Open the Deck Management Reviewer and do today's task. " + url, "URL:" + url,
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Study time: today's task", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n", loc };
 }
 function reminderSheet() {
   if (!planOn() || daysToExam() < 2) return infoSheet("A daily reminder needs a study plan with the exam at least 2 days away.");
   const tm = h("input", { type: "time", value: (U.plan && U.plan.rt) || "20:00", "aria-label": "Reminder time" });
   const keep = () => { if (/^\d\d:\d\d$/.test(tm.value)) { U.plan.rt = tm.value; saveU(); } return /^\d\d:\d\d$/.test(tm.value); };
   const s = sheet("Daily reminder", [
-    h("p", { class: "small muted", style: "margin:0 0 6px" }, "Adds a daily alarm to your phone's calendar until the day before your exam. When it rings, open the app to see today's orders. You can delete it in your calendar any time."),
+    h("p", { class: "small muted", style: "margin:0 0 6px" }, "Adds a daily alarm to your phone's calendar until the day before your exam. When it rings, open the app to see today's task. You can delete it in your calendar any time."),
     h("label", { class: "small", style: "font-weight:600" }, "Time"), h("div", { class: "field" }, tm),
     h("button", { class: "btn", type: "button", style: "width:100%", onclick: () => { if (!keep()) return; const r = icsText(tm.value), a = h("a", { href: URL.createObjectURL(new Blob([r.text], { type: "text/calendar" })), download: "deck-reviewer-reminder.ics" }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); s.close(); } }, "Add to my calendar (iPhone and others)"),
     h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => { if (!keep()) return; const r = icsText(tm.value), end = new Date(r.first.getTime() + 30 * 60000);
-      window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Deck Reviewer: today's orders") + "&dates=" + r.loc(r.first) + "/" + r.loc(end) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;UNTIL=" + r.until) + "&details=" + encodeURIComponent("Open the Deck Management Reviewer and do today's orders. " + r.url), "_blank", "noopener"); s.close(); } }, "Add to Google Calendar"),
+      window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Deck Reviewer: today's task") + "&dates=" + r.loc(r.first) + "/" + r.loc(end) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;UNTIL=" + r.until) + "&details=" + encodeURIComponent("Open the Deck Management Reviewer and do today's task. " + r.url), "_blank", "noopener"); s.close(); } }, "Add to Google Calendar"),
     h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => s.close() }, "Cancel")]);
 }
-function ordersEl(o, compact) {                             // today's orders as a short checklist with progress bars
+function ordersEl(o, compact) {                             // today's task as a short checklist with progress bars
   if (!o) return null;
   if (o.ph === "exam") return h("p", { class: "rdline", style: "margin:4px 0 0" }, "Exam day today. Good luck, and steady as she goes!");
   if (o.ph === "over") return h("p", { class: "rdline", style: "margin:4px 0 0" }, "Your exam date has passed. Set a new plan for your next exam.");
@@ -2701,7 +2704,7 @@ function ordersPopup() {                                     // once a day, the 
   const o = orders(); if (!o) return;
   store.set("ordersDay", dayKey());
   const si = streakInfo(), first = o.items.find(i => i.n < i.of);
-  const s = sheet("Today's orders · " + shortDate(dayKey()), [
+  const s = sheet("Today's task · " + shortDate(dayKey()), [
     h("p", { class: "small", style: "margin:0 0 6px" }, ordersHead(o)),
     o.msg ? h("p", { class: "small rdtip", style: "margin:0 0 8px" }, "You missed " + plural(o.msg.m, "day") + ", so today's target is now " + o.a + " (was " + o.msg.was + "). The plan adjusted by itself.") : null,
     ordersEl(o),
@@ -2710,7 +2713,16 @@ function ordersPopup() {                                     // once a day, the 
       h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Later"),
       h("button", { class: "btn", type: "button", onclick: () => { s.close(); go(first ? first.go : "#/ready"); } }, first ? "Start" : "See my plan"))]);
 }
-setInterval(() => {                                          // the daily orders pop-up waits for a calm moment on the home page
+const PLAN_ASK_GAP = 4 * 86400000;                           // users without a study plan are asked again every 4 days (first time: when they first enter the app)
+function planAskDue() { if (TRIAL.on || planOn()) return false; const a = store.get("planAsk"); return !a || Date.now() - a > PLAN_ASK_GAP; }
+setInterval(() => {                                          // ask for the exam date and a study plan, at a calm moment on the home page
+  try {
+    if (typeof B === "undefined" || !B || !U || !planAskDue()) return;
+    if (TOUR.on || document.querySelector(".overlay,.tourlayer") || document.hidden || (location.hash || "#/") !== "#/" || !document.querySelector(".modecard.ready") || Date.now() - LOAD_T0 < 4000) return;
+    store.set("planAsk", Date.now()); planSheet(true);
+  } catch (e) {}
+}, 3000);
+setInterval(() => {                                          // the daily tasks pop-up waits for a calm moment on the home page
   try {
     if (typeof B === "undefined" || !B || !U || !planOn() || store.get("ordersDay") === dayKey()) return;
     if (TOUR.on || document.querySelector(".overlay") || document.hidden || (location.hash || "#/") !== "#/" || !document.querySelector(".modecard.ready") || Date.now() - LOAD_T0 < 9000) return;
@@ -2786,18 +2798,18 @@ function readyCard() {
   return h("button", { class: "modecard mb ready", type: "button", onclick: () => go("#/ready") }, gaugeEl(sn ? sk / sn * 100 : 0, true),
     h("span", { class: "mtext" }, h("b", null, "Readiness"),
       h("span", { class: "rdline" }, ready + " of " + plural(ex.length, "competence") + " at your " + readyTarget() + "% mark."),
-      o ? [h("span", { class: "rdline small", style: "margin-top:6px" }, "Today's orders" + (o.done ? " ✓ done" : "")), ordersEl(o, true)] : h("span", { class: "rdline small muted" }, "Tap to see each competence, or start a study plan with daily orders.")));
+      o ? [h("span", { class: "rdline small", style: "margin-top:6px" }, "Today's task" + (o.done ? " ✓ done" : "")), ordersEl(o, true)] : h("span", { class: "rdline small muted" }, "Tap to see each competence, or start a study plan with daily tasks.")));
 }
 function planCardEl() {
   const o = orders();
   if (!o) return h("div", { class: "card" }, h("div", { class: "label" }, "Study plan"),
-    h("p", { style: "margin:4px 0 0" }, "Set your exam date and choose a plan: ", h("b", null, "Chill"), ", ", h("b", null, "Steady"), ", ", h("b", null, "Ultra focus"), " or your own. Every day you get today's orders, and the plan adjusts by itself if you skip a day."),
+    h("p", { style: "margin:4px 0 0" }, "Set your exam date and choose a plan: ", h("b", null, "Chill"), ", ", h("b", null, "Steady"), ", ", h("b", null, "Ultra focus"), " or your own. Every day you get today's task, and the plan adjusts by itself if you skip a day."),
     h("button", { class: "btn", type: "button", style: "width:100%", onclick: planSheet }, "Start a study plan"));
   const paceTxt = { behind: "Behind plan: today's target went up from " + U.plan.a0 + ". Do a little extra to catch up.", ahead: "Ahead of plan. Well done!", on: "On course." };
   return h("div", { class: "card" }, h("div", { class: "label" }, "Study plan"),
     h("p", { style: "margin:4px 0 2px" }, ordersHead(o)), h("p", { class: "small muted", style: "margin:0 0 6px" }, "Exam: " + longDate(U.plan.d)),
     o.msg ? h("p", { class: "small rdtip", style: "margin:0 0 6px" }, "You missed " + plural(o.msg.m, "day") + ", so today's target is now " + o.a + " (was " + o.msg.was + ").") : null,
-    o.items.length ? h("div", { class: "small", style: "font-weight:700;margin:6px 0 2px" }, "Today's orders" + (o.done ? " ✓ all done" : "")) : null, ordersEl(o),
+    o.items.length ? h("div", { class: "small", style: "font-weight:700;margin:6px 0 2px" }, "Today's task" + (o.done ? " ✓ all done" : "")) : null, ordersEl(o),
     o.pace ? h("p", { class: "small " + (o.pace === "behind" ? "rdtip" : "muted"), style: "margin:8px 0 0" }, paceTxt[o.pace]) : null,
     h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: reminderSheet }, "Daily reminder"), h("button", { class: "btn alt", type: "button", onclick: planSheet }, "Change plan")));
 }
@@ -3084,7 +3096,7 @@ function tallyEl(q) {
   return h("div", { class: "tally", role: "img", "aria-label": label, title: label }, row("ok", t.c), row("bad", t.w));
 }
 function markResult(q, ok) {
-  const prev = qState(q.id);                               // for today's orders: was it new, or wrong last time?
+  const prev = qState(q.id);                               // for today's task: was it new, or wrong last time?
   (U.seen[q.ex] = U.seen[q.ex] || {})[q.id] = ok ? 1 : 0;
   bumpTally(q.id, ok);
   const w = U.wrong[q.id];
@@ -3248,7 +3260,8 @@ function runResults(s, key, menu) {
 }
 
 /* ------------------------------------------------------------- Scan */
-const scanSt = { ex: null, page: 0, filters: new Set(), search: "" };
+const scanSt = { ex: null, page: 0, idx: 0, filters: new Set(), search: "" };
+const scanView = () => U.set.scanView === "list" ? "list" : "one";      // Scan shows one question at a time by default; "List" is the page of 20 (the owner, 7 Dec 2026)
 const FILTERS = [["star", "Starred", id => U.star[id]], ["note", "Noted", id => hasNotes(id)], ["mast", "Mastered", id => U.mast[id]], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on]];
 function scanItem(q, terms) {
   const { text, base } = qShow(q);
@@ -3273,15 +3286,27 @@ function scanItem(q, terms) {
 }
 function viewScan(ex) {
   if (!EX[ex]) return go("#/pick/scan");
-  if (scanSt.ex !== ex) { scanSt.ex = ex; scanSt.page = 0; scanSt.filters = new Set(); scanSt.search = ""; }
+  if (scanSt.ex !== ex) { scanSt.ex = ex; scanSt.page = 0; scanSt.idx = 0; scanSt.filters = new Set(); scanSt.search = ""; }
   const PS = 20, list = h("div"), info = h("p", { class: "small muted", "aria-live": "polite" }), pager = h("div", { class: "btns2" });
   function filtered() {
     const f = FILTERS.filter(x => scanSt.filters.has(x[0])), terms = kwTerms(scanSt.search);
     return bank[ex].filter(q => f.every(x => x[2](q.id)) && (!terms.length || terms.every(t => (q.q + " " + q.c.join(" ")).toLowerCase().includes(t))));
   }
+  function drawOne(all, terms) {                           // one question at a time, its answer already shown
+    if (!all.length) { list.replaceChildren(h("p", { class: "muted" }, "No questions match.")); info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + "0 questions"; pager.replaceChildren(); swipe = null; return; }
+    scanSt.idx = Math.max(0, Math.min(scanSt.idx, all.length - 1));
+    const k = scanSt.idx, q = all[k], mv = d => { scanSt.idx = k + d; draw(); window.scrollTo(0, 0); };
+    tAct("scan", ex, [q.no]); scanWatch([q.id]);
+    list.replaceChildren(scanItem(q, terms));
+    info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + "Question " + (k + 1) + " of " + all.length + " · #" + (q.no + 1);
+    swipe = { left: k < all.length - 1 ? () => mv(1) : null, right: k > 0 ? () => mv(-1) : null };
+    pager.replaceChildren(h("button", { class: "btn alt", type: "button", disabled: k === 0, onclick: () => mv(-1) }, "Previous"), h("button", { class: "btn alt", type: "button", disabled: k >= all.length - 1, onclick: () => mv(1) }, "Next"));
+  }
   function draw() {
-    const all = filtered(), pages = Math.max(1, Math.ceil(all.length / PS)); scanSt.page = Math.min(scanSt.page, pages - 1);
-    const terms = kwTerms(scanSt.search);
+    const all = filtered(), terms = kwTerms(scanSt.search);
+    subEl.textContent = scanView() === "one" ? "One question at a time, with its answer shown. Swipe or use Next and Previous. Use the search box to find a keyword in any question or choice." : "Read every question of the page with its answer shown. Use the search box below to find a keyword in any question or choice.";
+    if (scanView() === "one") return drawOne(all, terms);
+    const pages = Math.max(1, Math.ceil(all.length / PS)); scanSt.page = Math.min(scanSt.page, pages - 1);
     const pageQs = all.slice(scanSt.page * PS, scanSt.page * PS + PS); tAct("scan", ex, pageQs.map(q => q.no)); scanWatch(pageQs.map(q => q.id));
     list.replaceChildren(...pageQs.map(q => scanItem(q, terms)));
     info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + plural(all.length, "question") + " · page " + (scanSt.page + 1) + " of " + pages;
@@ -3290,27 +3315,60 @@ function viewScan(ex) {
       h("button", { class: "btn alt", type: "button", disabled: scanSt.page === 0, onclick: () => { scanSt.page--; draw(); window.scrollTo(0, 0); } }, "Previous"),
       h("button", { class: "btn alt", type: "button", disabled: scanSt.page >= pages - 1, onclick: () => { scanSt.page++; draw(); window.scrollTo(0, 0); } }, "Next"));
   }
+  const subEl = h("p", { class: "sub", style: "margin:0 0 6px" });
+  const setView = k => {
+    if (scanView() === k) return;
+    const all = filtered(); if (k === "list") scanSt.page = Math.floor(scanSt.idx / PS); else scanSt.idx = Math.min(scanSt.page * PS, Math.max(0, all.length - 1));
+    U.set.scanView = k; saveU();
+    toggle.querySelectorAll(".chip").forEach(c => { const on = c.dataset.k === scanView(); c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); });
+    draw(); window.scrollTo(0, 0);
+  };
+  const toggle = h("div", { class: "viewtog", role: "group", "aria-label": "Display" }, h("span", { class: "small muted" }, "Display:"),
+    [["one", "One by one"], ["list", "List"]].map(([k, l]) => h("button", { class: "chip" + (scanView() === k ? " on" : ""), type: "button", "data-k": k, "aria-pressed": String(scanView() === k), onclick: () => setView(k) }, l)));
   const search = h("input", { type: "search", placeholder: "Search keywords in questions and choices", "aria-label": "Search", value: scanSt.search });
-  let t; search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { scanSt.search = search.value; scanSt.page = 0; draw(); }, 200); });
+  let t; search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { scanSt.search = search.value; scanSt.page = 0; scanSt.idx = 0; draw(); }, 200); });
   const jump = h("input", { type: "number", min: "1", max: String(EX[ex].n), placeholder: "Jump to #", "aria-label": "Jump to question number", style: "width:140px" });
   const msg = h("span", { class: "small muted" });
   const doJump = () => {
     const n = +jump.value; if (!n) return; const all = filtered(), i = all.findIndex(q => q.no + 1 === n);
     if (i < 0) { msg.textContent = "#" + n + " is not in the current filter."; return; }
-    msg.textContent = ""; scanSt.page = Math.floor(i / PS); draw();
+    msg.textContent = "";
+    if (scanView() === "one") { scanSt.idx = i; draw(); window.scrollTo(0, 0); return; }
+    scanSt.page = Math.floor(i / PS); draw();
     const el = document.getElementById("q" + (n - 1)); if (el) el.scrollIntoView({ block: "start" });
   };
   jump.addEventListener("keydown", ev => { if (ev.key === "Enter") doJump(); });
   const chips = h("div", { class: "chips" }, FILTERS.map(([k, l]) => h("button", { class: "chip" + (scanSt.filters.has(k) ? " on" : ""), type: "button", "aria-pressed": String(scanSt.filters.has(k)),
-    onclick: ev => { scanSt.filters.has(k) ? scanSt.filters.delete(k) : scanSt.filters.add(k); ev.currentTarget.classList.toggle("on"); ev.currentTarget.setAttribute("aria-pressed", String(scanSt.filters.has(k))); scanSt.page = 0; draw(); } }, l)));
+    onclick: ev => { scanSt.filters.has(k) ? scanSt.filters.delete(k) : scanSt.filters.add(k); ev.currentTarget.classList.toggle("on"); ev.currentTarget.setAttribute("aria-pressed", String(scanSt.filters.has(k))); scanSt.page = 0; scanSt.idx = 0; draw(); } }, l)));
   mount(h("div", { class: "sticky" }, h("div", { class: "topbar", style: "margin:0" }, h("div", null, h("h1", null, exLabel(ex) + " · Scan")),
     h("div", { class: "btns" }, h("button", { class: "sm", onclick: () => go("#/") }, "Main menu"), h("button", { class: "sm", onclick: settings }, "Settings"))), h("p", { class: "sub", style: "margin:2px 0 0" }, EX[ex].name)),
-    h("p", { class: "sub", style: "margin:0 0 10px" }, "Read every question with its answer shown. Use the search box below to find a keyword in any question or choice."),
-    h("div", { style: "display:flex;gap:8px;align-items:center" }, search, h("button", { class: "chip", type: "button", "aria-label": "Clear search", onclick: () => { search.value = ""; scanSt.search = ""; scanSt.page = 0; draw(); } }, "Clear")),
+    toggle, subEl,
+    h("div", { style: "display:flex;gap:8px;align-items:center" }, search, h("button", { class: "chip", type: "button", "aria-label": "Clear search", onclick: () => { search.value = ""; scanSt.search = ""; scanSt.page = 0; scanSt.idx = 0; draw(); } }, "Clear")),
     h("p", { class: "small muted", style: "margin:4px 0 0" }, "Type one or more words. Every word must appear in the question or a choice."), chips,
     h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" }, jump, h("button", { class: "chip", type: "button", onclick: doJump }, "Go"), msg),
     info, list, pager);
   draw();
+  setTimeout(() => scanTip(toggle, setView), 450);
+}
+function scanTip(target, setView) {                        // a highlight on the Display switch the first time Scan opens (the owner, 7 Dec 2026)
+  if (store.get("scanTip") || TOUR.on || !target.isConnected || !/^#\/scan\//.test(location.hash)) return;
+  const layer = h("div", { class: "tourlayer", role: "dialog", "aria-modal": "true", "aria-label": "New: choose how Scan shows the questions" }), hole = h("div", { class: "tourhole" }), bub = h("div", { class: "tourbub" });
+  const place = () => {
+    const W = innerWidth, H = innerHeight, bw = Math.min(380, W - 32), r = target.getBoundingClientRect();
+    bub.style.width = bw + "px";
+    Object.assign(hole.style, { display: "block", left: r.left - 6 + "px", top: r.top - 6 + "px", width: r.width + 12 + "px", height: r.height + 12 + "px" });
+    const bh = bub.offsetHeight, below = r.bottom + 18;
+    bub.style.top = (below + bh <= H - 8 ? below : Math.max(8, r.top - 18 - bh)) + "px"; bub.style.left = Math.min(Math.max(16, r.left + r.width / 2 - bw / 2), W - bw - 16) + "px";
+  };
+  const close = () => { store.set("scanTip", 1); layer.remove(); removeEventListener("resize", place); document.removeEventListener("keydown", key, true); };
+  const key = e => { if (e.key === "Escape") { e.preventDefault(); close(); } };
+  bub.append(h("h3", { style: "margin:0 0 6px" }, "New: choose how Scan shows the questions"),
+    h("p", { style: "margin:0" }, "Scan now shows one question at a time, with its answer already shown, like Practice. Search and jump to any question still work. Tap ", h("b", null, "List"), " here to see a whole page of questions at once, like before."),
+    h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: () => { close(); setView("list"); } }, "Show the list"), h("button", { class: "btn", type: "button", onclick: close }, "Got it")));
+  layer.append(hole, bub); document.body.append(layer);
+  ["touchstart", "touchend"].forEach(ev => layer.addEventListener(ev, e => e.stopPropagation()));
+  addEventListener("resize", place); document.addEventListener("keydown", key, true);
+  target.scrollIntoView({ block: "center", behavior: "instant" }); place();
 }
 
 /* ------------------------------------------------------------- Library */
@@ -3806,7 +3864,7 @@ function finishExam() {                                    // once: apply Hard m
   const score = comps.reduce((a, c) => a + c.score, 0), pass = comps.every(c => c.score >= need(c.n));
   const L = { at: Date.now(), hard: !!ES.hard, total: ES.total, score, pass, comps, ch: ES.ch, ans: ES.ans, review: true };
   store.set("lastexam", L);
-  exHist(); addExamHistory(L); countMock(); saveU();          // mock exam history and today's orders (the owner, 6 Dec 2026)
+  exHist(); addExamHistory(L); countMock(); saveU();          // mock exam history and today's task (the owner, 6 Dec 2026)
   ES.lastSaved = true;
 }
 const unansweredAll = () => Object.keys(ES.comp).reduce((a, e) => a + (ES.comp[e].sub ? 0 : ES.draw[e].filter(id => ES.ans[id] == null).length), 0);
