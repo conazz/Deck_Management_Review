@@ -560,7 +560,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "YaulRDIPtDaWZZvvdMep7g==", "i": "Lcj
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "cfcb3383ac76";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "2a8ded2dcdaa";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -2806,7 +2806,7 @@ function viewReady() {
   const tg = readyTarget(), ready = ex.filter(e => isReady(rs[e.id].p)).length, sk = ex.reduce((a, e) => a + rs[e.id].k, 0), sn = ex.reduce((a, e) => a + rs[e.id].n, 0), all = sn ? sk / sn * 100 : 0;
   const sortBy = store.get("rdsort") || "fn";
   const back = h("button", { class: "sm", type: "button", onclick: () => go("#/") }, "← Main menu");
-  const gauge = h("div", { class: "card rdtop" }, gaugeEl(all), h("div", { class: "gcap" }, "known overall"),
+  const gauge = h("div", { class: "card rdtop" }, gaugeEl(all), h("div", { class: "gcap" }, "passing percentage"),
     h("div", { class: "rdsum" },
       h("div", null, h("b", { class: ready === ex.length ? "ok" : "" }, ready + "/" + ex.length), h("span", null, "competences ready")),
       h("div", null, h("b", { class: "bad" }, ex.reduce((a, e) => a + rs[e.id].w, 0).toLocaleString()), h("span", null, "to study again (wrong)")),
