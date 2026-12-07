@@ -561,7 +561,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "JzbfJ+Z4BPHEe+uB5oYstw==", "i": "2xJ
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "c822f55cb5ac";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "6c5e3e0aa7e3";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -3288,6 +3288,7 @@ function viewScan(ex) {
   if (!EX[ex]) return go("#/pick/scan");
   if (scanSt.ex !== ex) { scanSt.ex = ex; scanSt.page = 0; scanSt.idx = 0; scanSt.filters = new Set(); scanSt.search = ""; }
   const PS = 20, list = h("div"), info = h("p", { class: "small muted", "aria-live": "polite" }), pager = h("div", { class: "btns2" });
+  const toQ = () => window.scrollTo(0, Math.max(0, info.getBoundingClientRect().top + window.scrollY - 10));   // Next / Previous / swipe / jump bring the question (not the page top with the search box) into view (the owner, 7 Dec 2026)
   function filtered() {
     const f = FILTERS.filter(x => scanSt.filters.has(x[0])), terms = kwTerms(scanSt.search);
     return bank[ex].filter(q => f.every(x => x[2](q.id)) && (!terms.length || terms.every(t => (q.q + " " + q.c.join(" ")).toLowerCase().includes(t))));
@@ -3295,7 +3296,7 @@ function viewScan(ex) {
   function drawOne(all, terms) {                           // one question at a time, its answer already shown
     if (!all.length) { list.replaceChildren(h("p", { class: "muted" }, "No questions match.")); info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + "0 questions"; pager.replaceChildren(); swipe = null; return; }
     scanSt.idx = Math.max(0, Math.min(scanSt.idx, all.length - 1));
-    const k = scanSt.idx, q = all[k], mv = d => { scanSt.idx = k + d; draw(); window.scrollTo(0, 0); };
+    const k = scanSt.idx, q = all[k], mv = d => { scanSt.idx = k + d; draw(); toQ(); };
     tAct("scan", ex, [q.no]); scanWatch([q.id]);
     list.replaceChildren(scanItem(q, terms));
     info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + "Question " + (k + 1) + " of " + all.length + " · #" + (q.no + 1);
@@ -3310,10 +3311,10 @@ function viewScan(ex) {
     const pageQs = all.slice(scanSt.page * PS, scanSt.page * PS + PS); tAct("scan", ex, pageQs.map(q => q.no)); scanWatch(pageQs.map(q => q.id));
     list.replaceChildren(...pageQs.map(q => scanItem(q, terms)));
     info.textContent = (terms.length ? "Search: " + terms.join(" + ") + " · " : "") + plural(all.length, "question") + " · page " + (scanSt.page + 1) + " of " + pages;
-    swipe = { left: scanSt.page < pages - 1 ? () => { scanSt.page++; draw(); window.scrollTo(0, 0); } : null, right: scanSt.page > 0 ? () => { scanSt.page--; draw(); window.scrollTo(0, 0); } : null };
+    swipe = { left: scanSt.page < pages - 1 ? () => { scanSt.page++; draw(); toQ(); } : null, right: scanSt.page > 0 ? () => { scanSt.page--; draw(); toQ(); } : null };
     pager.replaceChildren(
-      h("button", { class: "btn alt", type: "button", disabled: scanSt.page === 0, onclick: () => { scanSt.page--; draw(); window.scrollTo(0, 0); } }, "Previous"),
-      h("button", { class: "btn alt", type: "button", disabled: scanSt.page >= pages - 1, onclick: () => { scanSt.page++; draw(); window.scrollTo(0, 0); } }, "Next"));
+      h("button", { class: "btn alt", type: "button", disabled: scanSt.page === 0, onclick: () => { scanSt.page--; draw(); toQ(); } }, "Previous"),
+      h("button", { class: "btn alt", type: "button", disabled: scanSt.page >= pages - 1, onclick: () => { scanSt.page++; draw(); toQ(); } }, "Next"));
   }
   const subEl = h("p", { class: "sub", style: "margin:0 0 6px" });
   const setView = k => {
@@ -3321,7 +3322,7 @@ function viewScan(ex) {
     const all = filtered(); if (k === "list") scanSt.page = Math.floor(scanSt.idx / PS); else scanSt.idx = Math.min(scanSt.page * PS, Math.max(0, all.length - 1));
     U.set.scanView = k; saveU();
     toggle.querySelectorAll(".chip").forEach(c => { const on = c.dataset.k === scanView(); c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); });
-    draw(); window.scrollTo(0, 0);
+    draw(); toQ();
   };
   const toggle = h("div", { class: "viewtog", role: "group", "aria-label": "Display" }, h("span", { class: "small muted" }, "Display:"),
     [["one", "One by one"], ["list", "List"]].map(([k, l]) => h("button", { class: "chip" + (scanView() === k ? " on" : ""), type: "button", "data-k": k, "aria-pressed": String(scanView() === k), onclick: () => setView(k) }, l)));
@@ -3333,7 +3334,7 @@ function viewScan(ex) {
     const n = +jump.value; if (!n) return; const all = filtered(), i = all.findIndex(q => q.no + 1 === n);
     if (i < 0) { msg.textContent = "#" + n + " is not in the current filter."; return; }
     msg.textContent = "";
-    if (scanView() === "one") { scanSt.idx = i; draw(); window.scrollTo(0, 0); return; }
+    if (scanView() === "one") { scanSt.idx = i; draw(); toQ(); return; }
     scanSt.page = Math.floor(i / PS); draw();
     const el = document.getElementById("q" + (n - 1)); if (el) el.scrollIntoView({ block: "start" });
   };
