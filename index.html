@@ -177,6 +177,13 @@ button.pickcard:hover{border-color:var(--sea)}
 .pickcard .pc{display:flex;gap:8px;font-size:.95rem;line-height:1.35;margin:3px 0}
 .pickcard .pc .ltr{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--sea);flex:none;width:1.1em}
 .pickcard .pc span:last-child{min-width:0;overflow-wrap:anywhere}
+.lockov{position:relative;margin:0 0 12px}
+.lockov .lockin{filter:blur(3px) saturate(.7);opacity:.7;pointer-events:none;user-select:none}
+.lockov.pg .lockin{max-height:560px;overflow:hidden}
+.lockcap{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;text-align:center;font:inherit;color:var(--ink);background:rgba(127,127,127,.16);border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.lockcap .lockico svg{width:34px;height:34px;color:var(--sea)}
+.lockcap b{font-size:1.1rem}
+.lockcap span.s{font-size:.85rem;color:var(--muted);max-width:290px}
 .lockico{display:inline-flex;flex:none}
 .lockico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .notice{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;padding:10px 12px;border:1.5px solid var(--sea);border-radius:6px;font-weight:600;font-size:.95rem;line-height:1.4}
@@ -553,7 +560,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "YaulRDIPtDaWZZvvdMep7g==", "i": "Lcj
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "6501c14ab23e";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "cfcb3383ac76";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1962,6 +1969,18 @@ function promoCheck(left) {
 function promoPrices() {
   return h("img", { src: "prices.png", alt: "Prices: 1 function 500 pesos, 2 functions 700 pesos, full plan 1,000 pesos or 18 USDT", style: "width:100%;border-radius:12px;display:block;margin:8px 0", loading: "lazy" });
 }
+function paidLock(inner, page) {                           // free trial: the paid features are shown behind a lock (the owner, 7 Dec 2026)
+  const w = h("div", { class: "lockin", "aria-hidden": "true" }, inner); w.inert = true;
+  return h("div", { class: "lockov" + (page ? " pg" : "") }, w, h("button", { class: "lockcap", type: "button", onclick: paidSheet, "aria-label": "Available for paid plan users only. Tap to learn more." },
+    h("span", { class: "lockico", svg: ICON.lock }), h("b", null, "Paid plans only"), h("span", { class: "s" }, "Readiness, study plans, streaks and mock exam history are for paid plan users. Tap to learn more.")));
+}
+function paidSheet() {
+  const sh = sheet(null, [h("div", { class: "lockbig", svg: ICON.lock }), h("h3", { style: "margin:0 0 6px;font-size:1.4rem;text-align:center" }, "Available for paid plan users"),
+    h("p", { style: "margin:0 0 6px" }, "Readiness, the study plan with daily orders, the study streak and the mock exam history work with the full question bank, so they are for paid plan users."),
+    h("p", { class: "small muted", style: "margin:0 0 8px" }, "Message us on Facebook to get the full reviewer. Your account will be activated after the payment."),
+    h("a", { class: "btn", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer", style: "display:block;text-align:center;text-decoration:none" }, "Message us on Facebook"),
+    h("button", { class: "btn alt", type: "button", style: "width:100%;margin-top:8px", onclick: () => sh.close() }, "Maybe later")]);
+}
 function promoSheet(n) {
   const email = (store.get("acct") || {}).email || (cloud.user && cloud.user.email) || "";
   const copy = h("button", { class: "btn alt", type: "button", onclick: async () => {
@@ -2053,7 +2072,7 @@ function welcomeTour(onDone) {
   const demoOut = () => { if (!demoOn) return; if (store.mem[PFX + dkey] === demo) { if (saved === undefined) delete store.mem[PFX + dkey]; else store.mem[PFX + dkey] = saved; } demoOn = false; };
   const STEPS = [
     { title: "Welcome aboard!", text: "Your reviewer for the management-level deck exam: " + n + " questions in " + EX_COUNT() + " competences. " + (TRIAL.on ? "This is your 3-hour free trial, and the questions are limited: only " + TRIAL_PER + " per competence (the full reviewer has " + FULL_TOTAL.toLocaleString() + "). Your progress stays on this device." : "Your progress saves to your account automatically.") + " Let's take a quick look around." },
-    { sel: () => document.querySelector(".modecard.ready"), title: "Readiness", text: "How much of each competence you already know: green when you reach your mark (80% to start with; the exam needs at least 70%), red until then. Tap it to start a study plan: enter your exam date and get your orders for each day. Below it, keep your study streak going." },
+    { sel: () => document.querySelector(".modecard.ready"), title: "Readiness", text: "How much of each competence you already know: green when you reach your mark (80% to start with; the exam needs at least 70%), red until then. " + (TRIAL.on ? "These are for paid plan users, so they are locked in the free trial." : "Tap it to start a study plan: enter your exam date and get your orders for each day. Below it, keep your study streak going.") + "" },
     { sel: mode("Sequential"), title: "Sequential", text: "Go through a competence in the question bank's own order. You choose the question numbers, for example 1 to 10 or 20 to 100, and the app remembers where you stopped. You can also shuffle the range or study only the questions you have not seen." },
     { sel: mode("Practice"), title: "Practice", text: "One try per question, instant feedback. Questions you have not seen come first, then your mistakes. Tap \"Not seen\" when you start to study only the questions you have never answered. The everyday way to study." },
     { sel: mode("Intense"), title: "Intense", text: "Practice first, then only the questions you missed come back, up to 3 more rounds." },
@@ -2419,8 +2438,7 @@ function viewHome() {
     trialNotice(),
     cards.length ? [h("h2", null, "Continue where you left off"), cards] : null,
     h("h2", null, "Your progress"),
-    readyCard(),
-    streakCard(),
+    TRIAL.on ? paidLock([readyCard(), streakCard()]) : [readyCard(), streakCard()],
     h("h2", null, "Study"),
     h("button", { class: "modecard mb", onclick: () => go("#/pick/sequential") }, badge("sea", "seq"), h("span", { class: "mtext" }, h("b", null, "Sequential"), "Go through a competence in the question bank's own order. Pick the range of question numbers; shuffle or filter it if you like.")),
     h("button", { class: "modecard mb", onclick: () => go("#/pick/practice") }, badge("amber", "practice"), h("span", { class: "mtext" }, h("b", null, "Practice"), "One try per question, instant feedback, unseen questions first.")),
@@ -2565,7 +2583,7 @@ function streakInfo() {
 function countAnswer(prev) { const was = streakNow(), r = dayRec(); r.n++; if (prev === "n") r.a++; else if (prev === "w") r.s++; streakCheer(was); }
 function countMock() { const was = streakNow(); dayRec().x++; streakCheer(was); }
 function streakCheer(was) {                                 // a small note when today joins the streak, a bigger one at 3, 7, 14, 30, 60 and 100 days
-  const now = streakNow(); if (now <= was) return;
+  const now = streakNow(); if (now <= was || TRIAL.on) return;
   U.best = Math.max(U.best || 0, now);
   if (STREAK_MILES.includes(now)) streakToast(h("span", null, h("b", null, now + "-day streak!"), " " + (now >= 30 ? "Outstanding discipline. Keep the watch going." : "Great work, keep it going.")), true);
   else streakToast(h("span", null, "Today counts for your streak: ", h("b", null, plural(now, "day")), " in a row."));
@@ -2727,11 +2745,13 @@ function histDetail(x) {
     h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => s.close() }, "Close")]);
 }
 function viewExamHistory() {
+  if (TRIAL.on) return go("#/exam");
   const sec = histSection(true);
   mount(topbar("Mock exam history", "Your last mock exams, oldest to newest on the chart. Tap one to see every competence."), h("button", { class: "sm", type: "button", onclick: () => history.length > 1 ? history.back() : go("#/exam") }, "← Back"),
     sec || h("p", { class: "muted" }, "No mock exam yet. Finish one and it appears here."), h("button", { class: "btn", type: "button", onclick: () => go("#/exam") }, "Go to the mock exam"));
 }
 function histSection(noHead) {
+  if (TRIAL.on) return [h("h2", null, "Mock exam history"), paidLock(h("div", { class: "card tight" }, histChart([{ at: 1, score: 55, total: 100, pass: false }, { at: 2, score: 64, total: 100, pass: false }, { at: 3, score: 72, total: 100, pass: true }]), h("p", { class: "small muted" }, "Your mock exams on one chart.")))];
   const list = exHist(); if (!list.length) return null;
   const last = list.slice().reverse();
   return [noHead ? null : h("h2", null, "Mock exam history"), h("div", { class: "card tight" }, histChart(list), h("p", { class: "small muted", style: "margin:4px 0 0" }, "Your last " + plural(list.length, "mock exam") + ". Green dot = passed, red = not passed; the dashed line is 70%.")),
@@ -2811,8 +2831,8 @@ function viewReady() {
   else for (const g of ["F1", "F2", "F3"]) { const l = ex.filter(e => e.g === g); if (l.length) { out.push(h("h2", null, g + " · " + B.groups[g])); l.forEach(e => out.push(row(e))); } }
   const asr = B.exams.filter(e => !EXAM_ITEMS[e.id]);
   if (asr.length) { out.push(h("h2", null, "Assorted")); asr.forEach(e => out.push(row(e))); }
-  mount(topbar("Readiness", (TRIAL.on ? "Free trial questions only. " : "") + "How much of each competence you know now, against the mark you set."), back, gauge, planCardEl(), streakCard("grid"), mock,
-    h("h2", null, "Competences"), sortRow, out,
+  const body = [gauge, planCardEl(), streakCard("grid"), mock, h("h2", null, "Competences"), sortRow, out];
+  mount(topbar("Readiness", TRIAL.on ? "Free trial: paid plans only." : "How much of each competence you know now, against the mark you set."), back, TRIAL.on ? paidLock(body, true) : body,
     h("p", { class: "small muted", style: "margin:16px 0 0" }, "Known = your last answer was right, or you marked it Mastered. Questions you have not answered yet count as not known, so this is a careful guess of your exam score. Tap a competence to practise it: Practice shows the questions you have not seen first, then your mistakes."));
 }
 function readySummary() {                                    // a small summary saved with the progress, for the admin page (the owner, 6 Dec 2026)

@@ -91,7 +91,7 @@ ol{padding-left:20px;margin:6px 0}
 <script>
 "use strict";
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                                  // the same Firebase config as the app (stamped by build.py)
-const BUILD_ID = "6501c14ab23e";
+const BUILD_ID = "cfcb3383ac76";
 const EXAM_TABLE = [[25, "C1", "Plan a voyage and conduct navigation", "F1", 327], [48, "C2", "Determine position and the accuracy of resultant position fix by any means", "F1", 450], [27, "C3", "Determine and allow for compass errors", "F1", 231], [28, "C4", "Coordinate search and rescue operations", "F1", 233], [29, "C5", "Establish watchkeeping arrangements and procedures", "F1", 287], [50, "C6", "Maintain safety of navigation through the use of information from navigation equipment and systems to assist command decision making", "F1", 374], [49, "C8", "Forecast weather and oceanographic conditions", "F1", 443], [20, "C9", "Respond to navigational emergencies", "F1", 235], [31, "C10", "Manoeuvre and handle a ship in all conditions", "F1", 444], [22, "C11", "Operate remote controls of propulsion plant and engineering systems and services", "F1", 509], [41, "C12", "Plan and ensure safe loading, stowage, securing, care during the voyage and the unloading of cargoes", "F2", 704], [40, "C13", "Assess reported defects and damage to cargo spaces, hatch covers and ballast tanks and take appropriate action", "F2", 379], [42, "C14", "Carriage of dangerous goods", "F2", 406], [43, "C15", "Control trim, stability and stress", "F3", 352], [44, "C16", "Monitor and control compliance with legislative requirements and measures to ensure safety of life at sea, security and protection of the marine environment", "F3", 534], [45, "C17", "Maintain safety and security of the ship's crew and passengers and the operational condition of life-saving, firefighting and other safety systems", "F3", 288], [46, "C18", "Develop emergency and damaged control plans and handle emergency situations", "F3", 204], [47, "C20", "Organize and manage the provision of medical care on board", "F3", 278], [23, "Assorted", "Surprise Questions Assorted", "A", 62]];                            // [id, code, name, group, questions] for every competence (put in by build.py): the progress view
 
 const FBV = "10.12.2";
@@ -384,6 +384,7 @@ const PLAN_NAMES = { chill: "Chill", steady: "Steady", ultra: "Ultra focus", cus
 const dkey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const dAdd = (k, n) => { const [y, m, d] = k.split("-").map(Number), x = new Date(y, m - 1, d + n); return dkey(x.getTime()); };
 const dGap = (a, b) => { const p = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 86400000); };
+const examLeft = d => { const n = dGap(dkey(Date.now()), d); return n > 1 ? n + " days left" : n === 1 ? "tomorrow" : n === 0 ? "today" : "passed"; };
 function sumStats(sum) {                                    // the numbers the overview and the Progress sheet show
   const comps = Object.entries(sum.c || {}).filter(([code]) => code !== "Assorted");
   const mark = sum.mark || 80, k = comps.reduce((a, [, v]) => a + v[0], 0), n = comps.reduce((a, [, v]) => a + v[2], 0);
@@ -404,7 +405,7 @@ function studyBlock(sum, pct) {
     h("p", { class: "small", style: "margin:0 0 6px" }, h("b", { class: S.ready === S.total ? "okc" : "" }, S.ready + " of " + S.total), " competences ready · ", h("b", { class: S.known >= S.mark ? "okc" : "badc" }, S.known + "%"), " known overall"),
     h("div", { class: "rdlist" }, S.comps.map(([code, v]) => { const q = v[2] ? Math.floor(v[0] / v[2] * 100) : 0; return h("div", { class: "rdl" }, h("b", null, code), h("span", { class: "bar" }, h("i", { class: q >= S.mark ? "ok" : "bad", style: "width:" + q + "%" })), h("span", { class: q >= S.mark ? "okc" : "badc" }, q + "%"), h("span", { class: "muted" }, v[1] + " wrong")); })),
     h3("Study plan"),
-    p ? [h("p", { class: "small", style: "margin:0 0 4px" }, h("b", null, p.name || PLAN_NAMES[p.k] || p.k), " · exam " + shortD(p.d) + " · " + (p.ph === "final" ? "final stretch" : p.ph === "learn" ? "learning" : p.ph === "exam" ? "exam day" : "exam date passed")
+    p ? [h("p", { class: "small", style: "margin:0 0 4px" }, h("b", null, "Exam date: " + shortD(p.d)), " (" + examLeft(p.d) + ") · " + (p.name || PLAN_NAMES[p.k] || p.k) + " plan · " + (p.ph === "final" ? "final stretch" : p.ph === "learn" ? "learning" : p.ph === "exam" ? "exam day" : "exam date passed")
         + (p.pace ? " · " : ""), p.pace ? h("span", { class: p.pace === "behind" ? "badc" : "okc" }, p.pace === "behind" ? "behind plan" : p.pace === "ahead" ? "ahead of plan" : "on course") : null),
       (p.items || []).length ? h("div", { class: "small" }, "Today's orders (at their last sync): ", p.items.map(i => i[0] + " " + Math.min(i[1], i[2]) + "/" + i[2]).join(" · ")) : null]
       : h("p", { class: "small muted", style: "margin:0" }, "No study plan."),
@@ -426,11 +427,12 @@ async function viewOverview(reload) {
   }
   const rows = users.map(x => { const r = PROG.map[x.id] || {}, S = r.sum ? sumStats(r.sum) : null; return { x, r, S, idle: S && S.idle != null ? S.idle : r.at ? dGap(dkey(r.at), dkey(Date.now())) : 9999 }; });
   const FIL = { all: () => true, behind: o => o.S && o.S.behind, idle: o => o.idle >= 3, noplan: o => o.S && !o.r.sum.plan, old: o => !o.S };
-  const SRT = { idle: (a, b) => b.idle - a.idle, ready: (a, b) => (a.S ? a.S.known : -1) - (b.S ? b.S.known : -1), streak: (a, b) => ((b.r.sum || {}).st || 0) - ((a.r.sum || {}).st || 0) };
+  const SRT = { idle: (a, b) => b.idle - a.idle, ready: (a, b) => (a.S ? a.S.known : -1) - (b.S ? b.S.known : -1), streak: (a, b) => ((b.r.sum || {}).st || 0) - ((a.r.sum || {}).st || 0),
+    exam: (a, b) => { const d = o => o.r.sum && o.r.sum.plan && o.r.sum.plan.d || "9999"; return d(a) < d(b) ? -1 : d(a) > d(b) ? 1 : 0; } };
   const list = h("div"), chips = h("div", { class: "chips" }), sorts = h("div", { class: "chips" });
   const draw = () => {
     chips.replaceChildren(...[["all", "All"], ["behind", "Behind plan"], ["idle", "Inactive 3+ days"], ["noplan", "No study plan"], ["old", "Not on the new version yet"]].map(([k, l]) => h("button", { class: "chip" + (PROG.f === k ? " on" : ""), type: "button", onclick: () => { PROG.f = k; draw(); } }, l + " (" + rows.filter(FIL[k]).length + ")")));
-    sorts.replaceChildren(h("span", { class: "small muted", style: "align-self:center" }, "Sort:"), ...[["idle", "Least active first"], ["ready", "Lowest readiness first"], ["streak", "Longest streak first"]].map(([k, l]) => h("button", { class: "chip" + (PROG.sort === k ? " on" : ""), type: "button", onclick: () => { PROG.sort = k; draw(); } }, l)));
+    sorts.replaceChildren(h("span", { class: "small muted", style: "align-self:center" }, "Sort:"), ...[["idle", "Least active first"], ["ready", "Lowest readiness first"], ["streak", "Longest streak first"], ["exam", "Exam date, soonest first"]].map(([k, l]) => h("button", { class: "chip" + (PROG.sort === k ? " on" : ""), type: "button", onclick: () => { PROG.sort = k; draw(); } }, l)));
     const shown = rows.filter(FIL[PROG.f]).sort(SRT[PROG.sort]);
     list.replaceChildren(...(shown.length ? shown.map(o => {
       const S = o.S, sum = o.r.sum, p = sum && sum.plan;
@@ -443,7 +445,8 @@ async function viewOverview(reload) {
               h("span", null, h("b", null, S.ready + "/" + S.total), " ready (" + S.mark + "%)"),
               h("span", null, h("b", null, String(sum.st || 0)), "-day streak"),
               h("span", null, S.last == null ? "No mock exam" : ["Last mock ", h("b", { class: S.lastPass ? "okc" : "badc" }, S.last + "%")]),
-              h("span", null, p ? (p.name || PLAN_NAMES[p.k]) + " · exam " + p.d : "No study plan"),
+              h("span", null, p ? (p.name || PLAN_NAMES[p.k]) + " plan" : "No study plan"),
+              h("span", null, p ? ["Exam date ", h("b", null, p.d), " · " + examLeft(p.d)] : "No exam date set"),
               h("span", null, S.lastDay ? "Studied " + (S.idle === 0 ? "today" : S.idle === 1 ? "yesterday" : S.idle + " days ago") : "No study days yet")));
     }) : [h("p", { class: "muted" }, "No accounts match.")]));
   };
