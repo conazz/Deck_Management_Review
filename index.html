@@ -555,13 +555,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main id="app" aria-live="off"></main>
 <script>
 "use strict";
-const VAULT = {"v": 2, "it": 600000, "s": "DKlRV5O06IA+MYPRF5ySYw==", "i": "WT4prclAhwRtsjOw", "f": "bank-2e4480a4ca51.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const HVAULT = {"v": 2, "i": "p/DhD33czS6x1lnO", "f": "hooks-3cf831587e0e.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
-const TVAULT = {"v": 2, "it": 600000, "s": "JzbfJ+Z4BPHEe+uB5oYstw==", "i": "2xJ93QiijESCiN6K", "f": "trial-9515d8eb4671.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const VAULT = {"v": 2, "it": 600000, "s": "GRf2LupHwjNPmA8YomaMVQ==", "i": "wkqLl27hC6SxLZxU", "f": "bank-29591c084061.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
+const HVAULT = {"v": 2, "i": "phMq2VRWtM0uO3r/", "f": "hooks-54d6bf3d0944.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "6I0Miwcv56W2MDs7cl9E1w==", "i": "xR/j/LZnARnqn2M5", "f": "trial-709bfc97b1e9.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "6c5e3e0aa7e3";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "b4031484616b";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
