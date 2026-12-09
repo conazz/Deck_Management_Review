@@ -261,6 +261,7 @@ async function refreshOne(id) {                            // after an action on
     if (!u) { if (i >= 0) ST.data.users.splice(i, 1); delete ST.data.devs[id]; delete ST.data.sess[id]; }       // deleted (or gone)
     else { const nu = Object.assign({ id }, u); if (i >= 0) ST.data.users[i] = nu; else ST.data.users.push(nu); if (d) ST.data.devs[id] = Object.assign({ id }, d); else delete ST.data.devs[id]; if (s) ST.data.sess[id] = Object.assign({ id }, s); else delete ST.data.sess[id]; }
   } catch (e) { return viewDash(true); }                      // anything unexpected: the full, fresh list
+  proofPublish(ST.data.users);                                // approve, pause, resume, delete...: the public masked-name list follows at once (the owner, 9 Dec 2026)
   cacheSave(); ST.draw();                                      // the kept list follows the change (its 5 minutes still count from when the whole list was read)
 }
 async function viewDash(fresh) {                           // fresh === true (Refresh, Try again): read everything; otherwise use the list kept for up to 5 minutes, if there is one
