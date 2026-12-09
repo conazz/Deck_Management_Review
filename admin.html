@@ -92,7 +92,7 @@ ol{padding-left:20px;margin:6px 0}
 <script>
 "use strict";
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                                  // the same Firebase config as the app (stamped by build.py)
-const BUILD_ID = "b4031484616b";
+const BUILD_ID = "38acc0dc063f";
 const EXAM_TABLE = [[25, "C1", "Plan a voyage and conduct navigation", "F1", 327], [48, "C2", "Determine position and the accuracy of resultant position fix by any means", "F1", 450], [27, "C3", "Determine and allow for compass errors", "F1", 231], [28, "C4", "Coordinate search and rescue operations", "F1", 233], [29, "C5", "Establish watchkeeping arrangements and procedures", "F1", 287], [50, "C6", "Maintain safety of navigation through the use of information from navigation equipment and systems to assist command decision making", "F1", 374], [49, "C8", "Forecast weather and oceanographic conditions", "F1", 443], [20, "C9", "Respond to navigational emergencies", "F1", 235], [31, "C10", "Manoeuvre and handle a ship in all conditions", "F1", 444], [22, "C11", "Operate remote controls of propulsion plant and engineering systems and services", "F1", 509], [41, "C12", "Plan and ensure safe loading, stowage, securing, care during the voyage and the unloading of cargoes", "F2", 704], [40, "C13", "Assess reported defects and damage to cargo spaces, hatch covers and ballast tanks and take appropriate action", "F2", 379], [42, "C14", "Carriage of dangerous goods", "F2", 406], [43, "C15", "Control trim, stability and stress", "F3", 352], [44, "C16", "Monitor and control compliance with legislative requirements and measures to ensure safety of life at sea, security and protection of the marine environment", "F3", 534], [45, "C17", "Maintain safety and security of the ship's crew and passengers and the operational condition of life-saving, firefighting and other safety systems", "F3", 288], [46, "C18", "Develop emergency and damaged control plans and handle emergency situations", "F3", 204], [47, "C20", "Organize and manage the provision of medical care on board", "F3", 278], [23, "Assorted", "Surprise Questions Assorted", "A", 62]];                            // [id, code, name, group, questions] for every competence (put in by build.py): the progress view
 
 const FBV = "10.12.2";
@@ -233,10 +233,23 @@ function trialOf(x, now) {                                  // -> { cls, label, 
   if (x.trialBlocked) return { key: "blocked", cls: "red", label: "Trial refused: device already used", detail: "Tried on " + (x.trialBlocked.dev || "a device") + " on " + fmtDT(x.trialBlocked.at) + (x.trialBlocked.by ? "; that device's trial was used by " + x.trialBlocked.by : "") };
   return { key: "none", cls: "green", label: "Trial not used", detail: "" };
 }
+function proofPublish(users) {                              // only masked names (first 3 letters + stars) of active accounts go into the public record config/proof
+  try {
+    const seen = new Set(), names = [];
+    for (const x of users) {
+      if (x.admin || !x.approved || x.paused || !x.email) continue;
+      const m = String(x.email).split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 3);
+      if (!m || seen.has(m)) continue; seen.add(m); names.push(m + "****");
+    }
+    for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+    cloud.api.set("config/proof", { names: names.slice(0, 40), n: names.length, t: Date.now() }).catch(() => {});
+  } catch (e) {}
+}
 async function load() {
   const [users, devs, sess, off] = await Promise.all([cloud.api.list("users"), cloud.api.list("devices").catch(() => []), cloud.api.list("sessions").catch(() => []), serverNow().catch(() => Date.now() - performance.now())]);   // the free-trial marks are read only when "Allow a new trial" is used (the owner, 27 Nov 2026: fewer database reads)
   const by = l => Object.fromEntries(l.map(d => [d.id, d]));
   ST.data = { users, devs: by(devs), sess: by(sess) }; ST.off = off; ST.listAt = Date.now(); ST.fromCache = false;
+  proofPublish(users);                                      // the "availed Full version" card in the free trial and on the login page (the owner, 9 Dec 2026)
   ST.slots = 1;                                             // every account: 1 device, unless it has its own limit (Device limit on its card)
   try { const c = await cloud.api.get("config/app"); if (c && +c.devices !== 1) await cloud.api.set("config/app", { devices: 1, t: Date.now() }, true); } catch (e) {}   // keep the rules' general value at 1
 }
