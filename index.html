@@ -566,7 +566,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "6I0Miwcv56W2MDs7cl9E1w==", "i": "xR/
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "aa4d4a37438a";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "5dfe88fab9a6";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -905,7 +905,7 @@ function segs(el, text, hls, base) {
   const pts = new Set([0, L]); hs.forEach(x => { pts.add(x.s); pts.add(x.e); });
   const P = [...pts].sort((a, b) => a - b);
   for (let i = 0; i < P.length - 1; i++) {
-    const a = P[i], b = P[i + 1], cov = hs.filter(x => x.s <= a && x.e >= b), t = text.slice(a, b);
+    const a = P[i], b = P[i + 1], cov = hs.filter(x => x.s <= a && x.e >= b), t = text.slice(a, b).replace(/ {2,}/g, m => " " + "\u00a0".repeat(m.length - 1));   // a double space stays a double space on screen (same length, so highlight positions hold); HTML would squash it to one (the owner, 10 Dec 2026)
     const user = cov.filter(x => !x.kw && !x.hook), kw = cov.some(x => x.kw), hk = cov.some(x => x.hook);
     if (!cov.length) el.append(document.createTextNode(t));
     else if (!user.length) el.append(h("span", { class: hk ? "hook" : "kw" }, t));      // search match or memory-hook word only
