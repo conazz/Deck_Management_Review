@@ -442,6 +442,14 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   .dlbtn::after{background:var(--spin-glow);opacity:.8}   /* still: a steady glowing border instead of the moving light */
 }
 
+/* ===== "Message us on Facebook" button: gold, Facebook logo, soft pulsing glow (the owner, 12 Dec 2026, from his screen recording) ===== */
+.fbbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;background:#EBB84C!important;color:#14202B!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:12px!important;text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px 1px rgba(235,184,76,.45);animation:fbglow 2.6s ease-in-out infinite;transition:transform .12s ease}
+.fbbtn .fbic{width:24px;height:24px;display:inline-flex;flex:none}.fbbtn .fbic svg{width:100%;height:100%}
+.fbbtn:active{transform:scale(.97)}
+@keyframes fbglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 8px 0 rgba(235,184,76,.30)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 20px 3px rgba(235,184,76,.62)}}
+@media (prefers-reduced-motion:reduce){.fbbtn{animation:none}}
+
 /* ===== DUSK THEME: the look (only when Dusk is chosen; Day and Night are unchanged) ===== */
 .duskonly{display:none!important}
 :root[data-theme="dusk"] .duskonly{display:inline-flex!important}:root[data-theme="dusk"] .mtfoot.duskonly{display:flex!important}
@@ -566,7 +574,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "6I0Miwcv56W2MDs7cl9E1w==", "i": "xR/
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "5dfe88fab9a6";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "8e5ae1639c65";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -838,7 +846,7 @@ function lockedSheet(e, kind) {
     h("div", { class: "lockbig", svg: ICON.lock }),
     h("p", { style: "margin:0 0 8px;text-align:center" }, h("b", null, what)),
     h("p", { class: "small", style: "margin:0 0 10px;text-align:center" }, "Message us on Facebook to upgrade your plan. Your progress and notes are kept."),
-    h("a", { class: "btn", href: FB_PAGE, target: "_blank", rel: "noopener" }, "Message us on Facebook"),
+    fbBtn(),
     h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Close")]);
 }
 const lockedRow = e => h("div", { class: "row" }, h("button", { class: "rowmain locked", type: "button", "aria-label": e.code + ", not in your plan. Tap for details.", onclick: () => lockedSheet(e, "tap") },
@@ -877,7 +885,7 @@ function viewPaused() {
     h("h2", { style: "margin:0 0 6px;text-align:center" }, "Your access is paused"),
     h("p", null, "Your account is still here. Your progress, stars and notes are saved and will be waiting for you when your access is back."),
     h("p", { class: "small muted" }, "Message us on Facebook to resume."),
-    h("a", { class: "btn", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer" }, "Message us on Facebook"),
+    fbBtn(),
     again, note,
     h("button", { class: "btn alt", type: "button", onclick: async () => { if (await confirmSheet("Log out? Your progress stays saved in your account.", "Log out")) { PAUSED = false; logOutHere(false); } } }, "Log out")));
   if (!pausedWatch) { pausedWatch = () => { if (!document.hidden && PAUSED) check(true); }; document.addEventListener("visibilitychange", pausedWatch); }
@@ -1319,6 +1327,8 @@ function termsSheet() { const s = sheet("Terms and Conditions of Use", [termsBod
 /* ------------------------------------------------------------- side menu (the owner, 25 Nov 2026): the three-line button on the home page, with the Facebook page, Settings, What's new, the welcome tour, FAQs, Privacy Policy, Terms, Disclaimer and Log out.
    The disclaimer also stays at the bottom of every page. Only the page name "Deck Management Reviewer" is used in these texts, never a personal name. */
 const MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const FB_MONO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#14202B"/><path d="M13.4 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.2V6.3c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8H9v2.4h2v6z" fill="#EBB84C"/></svg>';
+function fbBtn(style) { return h("a", { class: "btn fbbtn", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer", style: style || null }, h("span", { class: "fbic", svg: FB_MONO }), h("span", null, "Message us on Facebook")); }   // every "Message us on Facebook" button
 const FB_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.2V6.3c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8H9v2.4h2v6z" fill="#fff"/></svg>';
 const MI = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
 const MENU_ICONS = {
@@ -1858,7 +1868,7 @@ function viewWaiting(u, notReady, tmsg) {
   const p = cloud.prof || {}, t = trialInfo(p);
   const contactBox = notReady ? null : h("div", { class: "contactbox" }, h("b", null, "To activate your account"),
     h("p", { class: "small", style: "margin:4px 0 8px" }, "Message our Facebook page and send the email you signed up with. We will activate your account."),
-    h("a", { class: "btn alt", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer" }, "Message us on Facebook"));
+    fbBtn());
   const trialBox = notReady ? null
     : t ? h("div", { class: "trialstate used" }, h("b", null, "Your free trial has ended"), h("p", { class: "small", style: "margin:4px 0 0" }, "It ran from " + fmtDT(t.start) + " to " + fmtDT(t.end) + ". The full reviewer opens when the admin approves your account."))
     : tmsg === "used" || p.trialBlocked ? h("div", { class: "trialstate used" }, h("b", null, "Free trial already used on this device"), h("p", { class: "small", style: "margin:4px 0 0" }, "Each device gets one free trial. The full reviewer opens when the admin approves your account."))
@@ -2020,7 +2030,7 @@ function paidSheet() {
   const sh = sheet(null, [h("div", { class: "lockbig", svg: ICON.lock }), h("h3", { style: "margin:0 0 6px;font-size:1.4rem;text-align:center" }, "Available for paid plan users"),
     h("p", { style: "margin:0 0 6px" }, "Readiness, the study plan with daily tasks, the study streak and the mock exam history work with the full question bank, so they are for paid plan users."),
     h("p", { class: "small muted", style: "margin:0 0 8px" }, "Message us on Facebook to get the full reviewer. Your account will be activated after the payment."),
-    h("a", { class: "btn", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer", style: "display:block;text-align:center;text-decoration:none" }, "Message us on Facebook"),
+    fbBtn(),
     h("button", { class: "btn alt", type: "button", style: "width:100%;margin-top:8px", onclick: () => sh.close() }, "Maybe later")]);
 }
 function promoSheet(n) {
@@ -2031,7 +2041,7 @@ function promoSheet(n) {
     h("h3", { style: "margin:0 0 4px;font-size:1.5rem" }, "Prices will soon rise"),
     h("p", { style: "margin:0 0 4px" }, "Get the full reviewer now, at today\u2019s prices. Your account will be activated after the payment."),
     promoPrices(),
-    h("a", { class: "btn", href: FB_PAGE, target: "_blank", rel: "noopener noreferrer", style: "display:block;text-align:center;text-decoration:none;margin-top:6px" }, "Message us on Facebook"),
+    fbBtn("margin-top:6px"),
     email ? h("p", { class: "small muted", style: "margin:8px 0 6px" }, "Send us the email you signed up with: ", h("b", null, email)) : null,
     h("div", { class: "btns2" }, email ? copy : null, h("button", { class: "btn alt", type: "button", onclick: () => sh.close() }, "Maybe later"))]);
 }
