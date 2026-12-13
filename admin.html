@@ -13,7 +13,7 @@
 /* Deck Review admin page (the owner, 30 Oct 2026): approve and manage accounts. Colours: edit here. */
 :root{
   --bg:#0A1B24;--paper:#10262F;--ink:#E3EEF2;--muted:#8FA9B5;--line:#24414E;--sea:#5FB2D1;
-  --green:#3DDC84;--green-bg:#123526;--amber:#FFC44D;--amber-bg:#3A2F12;--red:#EF6B71;--red-bg:#3A1A1D;--grey:#8FA9B5;--grey-bg:#1A313B;--blue:#5FB2D1;--blue-bg:#12303D;
+  --green:#3DDC84;--green-bg:#123526;--amber:#FFC44D;--amber-bg:#3A2F12;--red:#EF6B71;--red-bg:#3A1A1D;--grey:#8FA9B5;--grey-bg:#1A313B;--blue:#5FB2D1;--blue-bg:#12303D;--violet:#C9A2FF;--violet-bg:#2E2147;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -57,6 +57,8 @@ button{font:inherit;cursor:pointer}
 .pill.amber{color:var(--amber);background:var(--amber-bg);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
 .pill.red{color:var(--red);background:var(--red-bg);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
 .pill.grey{color:var(--grey);background:var(--grey-bg);border-color:var(--line)}
+.pill.violet{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 55%,transparent)}
+.acc.botok{border-left-color:var(--violet)}
 .pill.blue{color:var(--blue);background:var(--blue-bg);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0 0 10px;font-size:.9rem}
 dt{color:var(--muted)}dd{margin:0;word-break:break-word}
@@ -291,9 +293,9 @@ async function viewDash(fresh) {                           // fresh === true (Re
       stat(u.filter(x => !x.approved && trialOf(x, now).key === "running").length, "trials running"), stat(u.filter(x => fastAlerts(x).length).length, "fast reading (copying?)"), stat(u.filter(x => lockDirect(x).length).length, "opened a locked function"), stat(u.filter(x => x.approved && !x.admin && x.paused).length, "paused"));
     const approvedAll = all.filter(x => x.approved && !x.admin), missing = approvedAll.filter(x => !PROG.map[x.id]).length;
     const pf = x => progInfo(x);
-    const filt = { all: () => true, waiting: x => !x.approved, approved: x => x.approved, running: x => !x.approved && trialOf(x, now).key === "running", used: x => !x.approved && ["used", "blocked"].includes(trialOf(x, now).key), fast: x => fastAlerts(x).length, locked: x => lockDirect(x).length, paused: x => x.approved && !x.admin && x.paused,
+    const filt = { all: () => true, waiting: x => !x.approved, approved: x => x.approved, bot: x => x.approved && !x.admin && x.approvedBy === "bot", running: x => !x.approved && trialOf(x, now).key === "running", used: x => !x.approved && ["used", "blocked"].includes(trialOf(x, now).key), fast: x => fastAlerts(x).length, locked: x => lockDirect(x).length, paused: x => x.approved && !x.admin && x.paused,
       behind: x => { const o = pf(x); return o && o.S && o.S.behind; }, idle: x => { const o = pf(x); return o && o.idle >= 3; }, noplan: x => { const o = pf(x); return o && o.S && !o.sum.plan; }, old: x => { const o = pf(x); return o && !o.r.err && !o.S; } };
-    const GROUPS = [["Show", [["all", "All"], ["waiting", "Waiting"], ["approved", "Approved"], ["paused", "Paused"]]], ["Free trial", [["running", "Trial running"], ["used", "Trial used"]]],
+    const GROUPS = [["Show", [["all", "All"], ["waiting", "Waiting"], ["approved", "Approved"], ["bot", "Approved by bot"], ["paused", "Paused"]]], ["Free trial", [["running", "Trial running"], ["used", "Trial used"]]],
       ["Warnings", [["fast", "Fast reading"], ["locked", "Opened locked function"]]], ["Progress", [["behind", "Behind plan"], ["idle", "Inactive 3+ days"], ["noplan", "No study plan"], ["old", "Not on the new version yet"]]]];
     const SORTL = [["default", "Waiting first, newest"], ["latest", "Latest active first"], ["oldest", "Least recently active first"], ["ready", "Lowest passing percentage first"], ["streak", "Longest streak first"], ["exam", "Exam date, soonest first"]];
     const chip = (on, label, fn) => h("button", { class: "chip" + (on ? " on" : ""), type: "button", "aria-pressed": String(on), onclick: fn }, label);
@@ -528,9 +530,9 @@ function card(x, now) {
     for (const t of marks.filter(t => t.uid === x.id || (x.trialBlocked && x.trialBlocked.by && t.email === x.trialBlocked.by))) await cloud.api.del("trials/" + t.id);
     await cloud.api.set("users/" + x.id, { trialStart: cloud.api.gone(), trialBlocked: cloud.api.gone(), trialDev: cloud.api.gone() }, true);
   }, "Give " + who + " a new 3-hour free trial? This also frees the device marks of this trial, so the device can be used for a trial again."));
-  return h("div", { class: "card acc " + (x.admin ? "admin" : x.approved && x.paused ? "paused" : x.approved ? "approved" : "waiting"), "data-email": who },
+  return h("div", { class: "card acc " + (x.admin ? "admin" : x.approved && x.paused ? "paused" : x.approved ? "approved" : "waiting") + (x.approved && !x.admin && x.approvedBy === "bot" ? " botok" : ""), "data-email": who },
     h("div", { class: "email" }, who, x.id === me ? h("span", { class: "muted small" }, " (this admin page)") : null),
-    h("div", { class: "pills" }, status, x.admin || x.approved ? null : h("span", { class: "pill " + tr.cls }, tr.label)),   // approved: the trial no longer matters
+    h("div", { class: "pills" }, status, x.approved && !x.admin && x.approvedBy === "bot" ? h("span", { class: "pill violet", title: "Activated by the Messenger bot after you tapped Activate" }, "\u2699 Bot") : null, x.admin || x.approved ? null : h("span", { class: "pill " + tr.cls }, tr.label)),   // approved: the trial no longer matters
     !x.admin && x.approved ? progBlock(x) : null,
     h("dl", null,
       h("dt", null, "Account created"), h("dd", null, fmtDT(x.t)),
