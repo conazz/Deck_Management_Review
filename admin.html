@@ -350,7 +350,7 @@ function planSheet(x, approving) {                         // choose the functio
   const save = async close => {
     if (!sel.size) return; close();
     const f = FUNCS.filter(g => sel.has(g)), data = { plan: f.length === 3 ? cloud.api.gone() : f };
-    if (approving) { data.approved = true; if (dev > 1) data.devices = dev; }                // 1 device is the usual (no field); 2 or 3 is this account's own limit
+    if (approving) { data.approved = true; data.approvedBy = cloud.api.gone(); if (dev > 1) data.devices = dev; }                // 1 device is the usual (no field); 2 or 3 is this account's own limit
     try { await cloud.api.set("users/" + x.id, data, true); } catch (e) { sheet("Could not do that", h("p", null, errText(e)), c => [h("button", { class: "btn", type: "button", onclick: c }, "OK")]); }
     refreshOne(x.id);
   };
@@ -536,6 +536,7 @@ function card(x, now) {
       h("dt", null, "Account created"), h("dd", null, fmtDT(x.t)),
       x.admin || x.approved ? null : [h("dt", null, "Free trial"), h("dd", null, tr.detail || "Not started")],
       x.admin || !x.approved ? null : [h("dt", null, "Plan"), h("dd", { class: "planval" }, planLabel(x))],
+      x.approved && x.approvedBy === "bot" ? [h("dt", null, "Approved by"), h("dd", { class: "planval" }, "Bot" + (x.approvedAt ? " · " + fmtDT(x.approvedAt) : ""))] : null,   // the Messenger bot activated this account after the owner tapped Activate (13 Dec 2026)
       x.paused && x.approved && !x.admin ? [h("dt", null, "Access"), h("dd", { class: "pausedval" }, "Paused" + (x.pausedAt ? " since " + fmtDT(x.pausedAt) : "") + ". Progress, plan and devices are kept.")] : null,
       h("dt", null, "Devices"), h("dd", null, x.admin ? "Not limited" : ids.length + " of " + lim + (own ? " (own limit)" : "") + (ids.length ? " (" + ids.map(i => (d.names || {})[i] || "device").join(", ") + ")" : "")),
       h("dt", null, "Last active"), h("dd", null, s && s.at ? fmtDT(s.at) + (s.name ? " · " + s.name : "") : "Not yet"),
