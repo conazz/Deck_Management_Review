@@ -293,9 +293,9 @@ async function viewDash(fresh) {                           // fresh === true (Re
       stat(u.filter(x => !x.approved && trialOf(x, now).key === "running").length, "trials running"), stat(u.filter(x => fastAlerts(x).length).length, "fast reading (copying?)"), stat(u.filter(x => lockDirect(x).length).length, "opened a locked function"), stat(u.filter(x => x.approved && !x.admin && x.paused).length, "paused"));
     const approvedAll = all.filter(x => x.approved && !x.admin), missing = approvedAll.filter(x => !PROG.map[x.id]).length;
     const pf = x => progInfo(x);
-    const filt = { all: () => true, waiting: x => !x.approved, approved: x => x.approved, bot: x => x.approved && !x.admin && x.approvedBy === "bot", running: x => !x.approved && trialOf(x, now).key === "running", used: x => !x.approved && ["used", "blocked"].includes(trialOf(x, now).key), fast: x => fastAlerts(x).length, locked: x => lockDirect(x).length, paused: x => x.approved && !x.admin && x.paused,
+    const filt = { all: () => true, waiting: x => !x.approved, approved: x => x.approved, bot: x => x.approved && !x.admin && x.approvedBy === "bot", botrev: x => !x.approved && !x.admin && x.revokedBy === "bot", botreset: x => x.approved && !x.admin && !!x.botResetAt, running: x => !x.approved && trialOf(x, now).key === "running", used: x => !x.approved && ["used", "blocked"].includes(trialOf(x, now).key), fast: x => fastAlerts(x).length, locked: x => lockDirect(x).length, paused: x => x.approved && !x.admin && x.paused,
       behind: x => { const o = pf(x); return o && o.S && o.S.behind; }, idle: x => { const o = pf(x); return o && o.idle >= 3; }, noplan: x => { const o = pf(x); return o && o.S && !o.sum.plan; }, old: x => { const o = pf(x); return o && !o.r.err && !o.S; } };
-    const GROUPS = [["Show", [["all", "All"], ["waiting", "Waiting"], ["approved", "Approved"], ["bot", "Approved by bot"], ["paused", "Paused"]]], ["Free trial", [["running", "Trial running"], ["used", "Trial used"]]],
+    const GROUPS = [["Show", [["all", "All"], ["waiting", "Waiting"], ["approved", "Approved"], ["bot", "Approved by bot"], ["botreset", "Devices reset by bot"], ["botrev", "Revoked by bot"], ["paused", "Paused"]]], ["Free trial", [["running", "Trial running"], ["used", "Trial used"]]],
       ["Warnings", [["fast", "Fast reading"], ["locked", "Opened locked function"]]], ["Progress", [["behind", "Behind plan"], ["idle", "Inactive 3+ days"], ["noplan", "No study plan"], ["old", "Not on the new version yet"]]]];
     const SORTL = [["default", "Waiting first, newest"], ["latest", "Latest active first"], ["oldest", "Least recently active first"], ["ready", "Lowest passing percentage first"], ["streak", "Longest streak first"], ["exam", "Exam date, soonest first"]];
     const chip = (on, label, fn) => h("button", { class: "chip" + (on ? " on" : ""), type: "button", "aria-pressed": String(on), onclick: fn }, label);
@@ -352,7 +352,7 @@ function planSheet(x, approving) {                         // choose the functio
   const save = async close => {
     if (!sel.size) return; close();
     const f = FUNCS.filter(g => sel.has(g)), data = { plan: f.length === 3 ? cloud.api.gone() : f };
-    if (approving) { data.approved = true; data.approvedBy = cloud.api.gone(); if (dev > 1) data.devices = dev; }                // 1 device is the usual (no field); 2 or 3 is this account's own limit
+    if (approving) { data.approved = true; data.approvedBy = cloud.api.gone(); data.revokedBy = cloud.api.gone(); data.revokedAt = cloud.api.gone(); if (dev > 1) data.devices = dev; }                // 1 device is the usual (no field); 2 or 3 is this account's own limit
     try { await cloud.api.set("users/" + x.id, data, true); } catch (e) { sheet("Could not do that", h("p", null, errText(e)), c => [h("button", { class: "btn", type: "button", onclick: c }, "OK")]); }
     refreshOne(x.id);
   };
@@ -532,12 +532,14 @@ function card(x, now) {
   }, "Give " + who + " a new 3-hour free trial? This also frees the device marks of this trial, so the device can be used for a trial again."));
   return h("div", { class: "card acc " + (x.admin ? "admin" : x.approved && x.paused ? "paused" : x.approved ? "approved" : "waiting") + (x.approved && !x.admin && x.approvedBy === "bot" ? " botok" : ""), "data-email": who },
     h("div", { class: "email" }, who, x.id === me ? h("span", { class: "muted small" }, " (this admin page)") : null),
-    h("div", { class: "pills" }, status, x.approved && !x.admin && x.approvedBy === "bot" ? h("span", { class: "pill violet", title: "Activated by the Messenger bot after you tapped Activate" }, "\u2699 Bot") : null, x.admin || x.approved ? null : h("span", { class: "pill " + tr.cls }, tr.label)),   // approved: the trial no longer matters
+    h("div", { class: "pills" }, status, x.approved && !x.admin && x.approvedBy === "bot" ? h("span", { class: "pill violet", title: "Activated by the Messenger bot after you tapped Activate" }, "\u2699 Bot") : null, !x.approved && !x.admin && x.revokedBy === "bot" ? h("span", { class: "pill red", title: "The Messenger bot cancelled its own approval of this account" }, "\u2699 Revoked by Bot") : null, x.approved && !x.admin && x.botResetAt ? h("span", { class: "pill violet", title: "The Messenger bot reset this account\u2019s devices" }, "\u2699 Devices reset by Bot" + (+x.botResets > 1 ? " \u00d7" + x.botResets : "")) : null, x.admin || x.approved ? null : h("span", { class: "pill " + tr.cls }, tr.label)),   // approved: the trial no longer matters
     !x.admin && x.approved ? progBlock(x) : null,
     h("dl", null,
       h("dt", null, "Account created"), h("dd", null, fmtDT(x.t)),
       x.admin || x.approved ? null : [h("dt", null, "Free trial"), h("dd", null, tr.detail || "Not started")],
       x.admin || !x.approved ? null : [h("dt", null, "Plan"), h("dd", { class: "planval" }, planLabel(x))],
+      !x.approved && !x.admin && x.revokedBy === "bot" ? [h("dt", null, "Revoked by"), h("dd", { class: "planval" }, "Bot" + (x.revokedAt ? " \u00b7 " + fmtDT(x.revokedAt) : "") + ". Only you can approve this account again.")] : null,
+      x.botResetAt ? [h("dt", null, "Devices reset by Bot"), h("dd", { class: "planval" }, fmtDT(x.botResetAt) + (+x.botResets > 1 ? " (" + x.botResets + " times)" : ""))] : null,
       x.approved && x.approvedBy === "bot" ? [h("dt", null, "Approved by"), h("dd", { class: "planval" }, "Bot" + (x.approvedAt ? " · " + fmtDT(x.approvedAt) : ""))] : null,   // the Messenger bot activated this account after the owner tapped Activate (13 Dec 2026)
       x.paused && x.approved && !x.admin ? [h("dt", null, "Access"), h("dd", { class: "pausedval" }, "Paused" + (x.pausedAt ? " since " + fmtDT(x.pausedAt) : "") + ". Progress, plan and devices are kept.")] : null,
       h("dt", null, "Devices"), h("dd", null, x.admin ? "Not limited" : ids.length + " of " + lim + (own ? " (own limit)" : "") + (ids.length ? " (" + ids.map(i => (d.names || {})[i] || "device").join(", ") + ")" : "")),
