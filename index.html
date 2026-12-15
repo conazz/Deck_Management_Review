@@ -574,7 +574,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "6I0Miwcv56W2MDs7cl9E1w==", "i": "xR/
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "8e5ae1639c65";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "f851d01eaa35";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1911,16 +1911,9 @@ async function trialCode(code) {                           // the trial bank's k
 async function ensureTrialKey(code) {                      // admin only: keep secret/trial in step with the access code
   try { const tc = await trialCode(code), cur = await cloud.api.get("secret/trial"); if (!cur || cur.code !== tc) await cloud.api.set("secret/trial", { code: tc, t: Date.now() }); } catch (e) {}
 }
-async function deviceFP() {                                // a "fingerprint" of this phone or computer: the same in a private window, after clearing data, and in another browser on it
-  if (window.__FP) return window.__FP;                     // (tests only)
-  let gpu = ""; try { const c = document.createElement("canvas").getContext("webgl"), x = c && c.getExtension("WEBGL_debug_renderer_info"); gpu = c ? String(c.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : c.RENDERER)) : ""; } catch (e) {}
-  const parts = [devName().split(" · ")[0], [screen.width, screen.height].sort((a, b) => a - b).join("x"), devicePixelRatio, Intl.DateTimeFormat().resolvedOptions().timeZone,
-    navigator.hardwareConcurrency || "", navigator.deviceMemory || "", navigator.maxTouchPoints || 0, navigator.platform || "", gpu].join("|");
-  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts)))].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-async function trialKeys() {                               // the device marks are database documents named by these keys. A device id can contain "/" (about 1 phone in 5), which is not allowed inside a document name:
-  return ["fp_" + await deviceFP(), "id_" + myDevId().replace(/\//g, "_")];   // the trial then failed with "Could not start the free trial" (22 Nov 2026). Only "/" is replaced, so every mark that already exists keeps its name.
-}
+async function trialKeys() {                               // the device mark is a database document named by this key. A device id can contain "/" (about 1 phone in 5), which is not allowed inside a document name:
+  return ["id_" + myDevId().replace(/\//g, "_")];          // the trial then failed with "Could not start the free trial" (22 Nov 2026). Only "/" is replaced, so every mark that already exists keeps its name.
+}                                                          // 15 Dec 2026 (the owner): the second mark "fp_<fingerprint of the phone model>" is gone. Two different people with the same phone model got the same one and were refused ("Free trial already used on this device"). Old fp_ marks stay in the database and are simply never read again.
 async function startTrial(u) {
   viewBusy("Starting your free trial…");
   try {
