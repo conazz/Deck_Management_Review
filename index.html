@@ -171,6 +171,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:6px;border:1.5px solid var(--line);background:transparent;font-size:.9rem}
 .chip.on{border-color:var(--sea);color:var(--sea);font-weight:600}
 .chip.inc{border-color:var(--port);color:var(--port);font-weight:600}
+.chip.missed{border-color:var(--line);color:var(--muted);background:transparent}
 .pickcard{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0 0 8px;min-height:44px}
 button.pickcard:hover{border-color:var(--sea)}
 .pickcard .pq{font-weight:600;margin:4px 0 6px;overflow-wrap:anywhere}
@@ -568,13 +569,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main id="app" aria-live="off"></main>
 <script>
 "use strict";
-const VAULT = {"v": 2, "it": 600000, "s": "GRf2LupHwjNPmA8YomaMVQ==", "i": "wkqLl27hC6SxLZxU", "f": "bank-29591c084061.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const HVAULT = {"v": 2, "i": "phMq2VRWtM0uO3r/", "f": "hooks-54d6bf3d0944.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
-const TVAULT = {"v": 2, "it": 600000, "s": "6I0Miwcv56W2MDs7cl9E1w==", "i": "xR/j/LZnARnqn2M5", "f": "trial-709bfc97b1e9.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const VAULT = {"v": 2, "it": 600000, "s": "RiZRkJjLCMOrMVoBiTt06Q==", "i": "zRQij7DuAWzjk6IK", "f": "bank-e05c2f8ece85.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
+const HVAULT = {"v": 2, "i": "phMq2VRWtM0uO3r/", "f": "hooks-266ab831b9fb.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "Bbsg7Bgk1q8mzQEhVkCpPA==", "i": "LlSBO249bpNs45pc", "f": "trial-fdb4c78c5ae2.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "6ad636548c20";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "fb3849077520";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1059,9 +1060,11 @@ function tools(q, onChange, opts) {
     if (nd) wrap.append(h("span", { class: "chip newq", title: "Added in the update of " + nd, "aria-label": "New question, added in the update of " + nd }, "NEW · " + nd.replace(/, \d{4}$/, "")));
     const w = U.wrong[q.id];
     if (w && w.on) wrap.append(h("button", { class: "chip inc", type: "button", title: "Tap to clear this tag",
-      onclick: async () => { if (await confirmSheet("Clear the Incorrect tag on this question? The times-missed count stays.", "Clear tag")) { w.on = false; saveU(); draw(); onChange && onChange(); } } },
+      onclick: async () => { if (await confirmSheet("Clear the Incorrect tag on this question? It also leaves your Missed list. The times-missed count stays.", "Clear tag")) { w.on = false; w.rm = Date.now(); saveU(); draw(); onChange && onChange(); } } },
       "Incorrect" + (w.n > 1 ? " ×" + w.n : "")));
-    else if (w && w.n) wrap.append(h("span", { class: "small muted" }, "missed ×" + w.n));
+    else if (inMissed(q.id)) wrap.append(h("button", { class: "chip missed", type: "button", title: "On your Missed list: tap to remove it",
+      onclick: async () => { if (await confirmSheet("Remove this question from your Missed list? The times-missed count stays, and it comes back if you miss it again.", "Remove")) { const x = U.wrong[q.id] || (U.wrong[q.id] = { n: 0, on: false }); x.rm = Date.now(); saveU(); draw(); onChange && onChange(); } } },
+      "Missed ×" + wrongTimes(q.id) + " · got it right later"));
     const mine = !!U.conf[q.id] || myPartners(q.id).length > 0, look = LOOK[q.id] || 0;
     // during a live exam the tag stays hidden for that competence; it appears once the competence is submitted
     const examLocked = ES && ES.comp && ES.comp[q.ex] && (ES.hard ? !ES.done : !ES.comp[q.ex].sub) && (ES.draw[q.ex] || []).includes(q.id) && location.hash.startsWith("#/exam");
@@ -1197,6 +1200,7 @@ function render(keepScroll) {
     else if (v === "conf") { location.hash = "#/lib/conf/" + (parts[1] || ""); return; }
     else if (v === "news") viewNews(+parts[1], +parts[2]);
     else if (v === "ready") viewReady();
+    else if (v === "history") viewHistory(parts[1]);
     else if (v === "exam") viewExam(parts[1], +parts[2]);
     else viewHome();
   } catch (e) { app.replaceChildren(h("div", { class: "card" }, h("h2", null, "Something went wrong"), h("p", null, String(e && e.message || e)), h("button", { class: "btn", onclick: () => go("#/") }, "Main menu"))); console.error(e); }
@@ -1548,8 +1552,9 @@ function mergeUser(a, b) {                                  // a = this device, 
   for (const src of [b.notes || {}, a.notes || {}]) for (const id in src) { const l = notes[id] || (notes[id] = []); for (const n of src[id]) { const i = l.findIndex(m => m.id === n.id); if (i < 0) l.push(n); else if ((n.t || 0) > (l[i].t || 0)) l[i] = n; } }   // the same note on both: the newer one wins
   a.notes = notes;
   const wrong = Object.assign({}, b.wrong);
-  for (const id in a.wrong) { const x = a.wrong[id], y = wrong[id]; wrong[id] = y ? { n: Math.max(x.n || 0, y.n || 0), on: !!(x.on || y.on) } : x; }
+  for (const id in a.wrong) { const x = a.wrong[id], y = wrong[id]; wrong[id] = y ? Object.assign({ n: Math.max(x.n || 0, y.n || 0), on: !!(x.on || y.on) }, (x.lm || y.lm) ? { lm: Math.max(x.lm || 0, y.lm || 0) } : null, (x.rm || y.rm) ? { rm: Math.max(x.rm || 0, y.rm || 0) } : null) : x; }   // lm / rm: last miss / last removal from the Missed list, the newer one wins
   a.wrong = wrong;
+  if ((a.hist && a.hist.length) || (b.hist && b.hist.length)) { const hm = {}; (b.hist || []).concat(a.hist || []).forEach(x => hm[x.id] = x); a.hist = Object.values(hm).sort((x, y) => x.at - y.at).slice(-HIST_MAX); }   // History: both devices' sessions, the newest 20
   const tally = Object.assign({}, b.tally);
   for (const id in a.tally) { const x = a.tally[id], y = tally[id]; tally[id] = y ? { c: Math.max(x.c || 0, y.c || 0), w: Math.max(x.w || 0, y.w || 0) } : x; }
   a.tally = tally;
@@ -2488,7 +2493,7 @@ function viewHome() {
     h("div", { class: "label" }, c.title), h("div", null, c.prog),
     h("div", { class: "btns2" },
       h("button", { class: "btn", type: "button", onclick: () => go(c.go) }, "Continue"),
-      h("button", { class: "btn alt", type: "button", onclick: async () => { if (await confirmSheet("Discard " + c.title + "? Its saved progress is removed. Stars, notes and tags stay.", "Discard")) { store.del(c.key); if (c.key === "exam") ES = null; render(); } } }, "Discard"))));
+      h("button", { class: "btn alt", type: "button", onclick: async () => { if (await confirmSheet("Discard " + c.title + "? Its saved progress is removed. Stars, notes and tags stay.", "Discard")) { if (c.key === "exam") { ES = ES || store.get("exam"); if (ES && !ES.done) histExam("d"); } else { const s0 = store.get(c.key); if (s0 && !s0.done) histRun(s0, "d"); } store.del(c.key); if (c.key === "exam") ES = null; render(); } } }, "Discard"))));
   const total = B.exams.reduce((a, e) => a + e.n, 0);
   mount.home = true;
   mount(topbar("Deck Reviewer", "Management level · " + EX_COUNT() + " competences · " + (TRIAL.on ? total.toLocaleString() + " trial questions (" + FULL_TOTAL.toLocaleString() + " in the full reviewer)" : total.toLocaleString() + " questions")),
@@ -2504,6 +2509,7 @@ function viewHome() {
     h("button", { class: "modecard mb", onclick: () => go("#/pick/scan") }, badge("green", "scan"), h("span", { class: "mtext" }, h("b", null, "Scan"), "Read the whole competence with answers shown.")),
     h("button", { class: "modecard mb", onclick: () => go("#/exam") }, badge("red", "exam"), h("span", { class: "mtext" }, h("b", null, "Exam"), "Mock exam in Easy or Hard mode: " + (PLAN.f ? examN() : 200) + " items, timed, every competence needs 70%.")),
     newsCard(),
+    TRIAL.on ? null : h("button", { class: "modecard mb", onclick: () => go("#/history") }, badge("sea", "hist"), h("span", { class: "mtext" }, h("b", null, "History"), "Your last 20 sessions and mock exams. Open one to review every answer.")),
     h("button", { class: "modecard mb", onclick: () => go("#/lib") }, badge("amber", "lib"), h("span", { class: "mtext" }, h("b", null, "My Library"), "Starred, noted, mastered, incorrect, solvings and confusing questions.")));
 }
 function trialNotice() {                                    // free trial only: say plainly that the questions are limited, and how many the full reviewer has
@@ -2525,6 +2531,7 @@ function newsCard() {
     "Last updated " + B.news[0].d + ": " + plural(a, "new question") + ", " + plural(m, "changed question") + " in " + plural(c, "competence") + ". Each competence shows its latest update."));
 }
 const BADGE_ICONS = {
+  hist: '<svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg>',
   seq: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>',
   ready: '<svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.2-5.2"/><circle cx="12" cy="17" r="1.2"/><path d="M6.2 11.2l1 .8M12 8.5v1.3M17.8 11.2l-1 .8"/></svg>',                                      // home-card icons (shown in round tinted badges in the Dusk theme)
   practice: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
@@ -2792,6 +2799,78 @@ function addExamHistory(L) {
   const x = { at: L.at, hard: !!L.hard, total: L.total, score: L.score, pass: !!L.pass, c: (L.comps || []).map(c => [c.code, c.score, c.n]) };
   U.exh = (U.exh || []).filter(y => y.at !== x.at).concat([x]).sort((a, b) => a.at - b.at).slice(-20);
 }
+/* ------------------------------------------------------------- History (the owner, 20 Dec 2026)
+   The last 20 sessions (Practice, Intense, Sequential, Exam Easy/Hard, Weak-spot retest), finished or discarded, kept in the account (U.hist, inside the progress file).
+   Record: { id, at, m: mode (practice | intense | sequential | exam | weak), st: "f" finished | "d" discarded, x: competence id, k: its code, n: questions in the session, d: answered,
+   r: right, h: hard (exams), pass + cs: [[code, score, items]] (finished exams), a: "id.pick,id.pick,..." (up to 400 answers; every question is shown in the order it was asked, no shuffle kept) }.
+   A session with no answer is not recorded. Older mock exams (U.exh, summaries without answers) are shown in the same list; the oldest of everything drops off when 20 are full. Scan is not recorded. Not recorded during the free trial. */
+const HIST_MAX = 20, HIST_ANS = 400;
+const histPack = (ids, pickOf) => ids.slice(0, HIST_ANS).map(id => id + "." + pickOf(id)).join(",");
+function histAdd(rec) { U.hist = (U.hist || []).filter(x => x.id !== rec.id).concat([rec]).sort((a, b) => a.at - b.at).slice(-HIST_MAX); saveU(); }
+function histRun(s, st) {                                  // a Practice / Intense / Sequential session that finished ("f") or was thrown away ("d")
+  try {
+    if (TRIAL.on || !s || s.demo || s.hid || !EX[s.ex]) return;
+    const fin = id => s.final && s.final[id] ? s.final[id].p : s.ans ? s.ans[id] : null;
+    const ids = (s.all || s.order).filter(id => byId[id] && !byId[id].card), got = ids.filter(id => fin(id) != null);
+    if (!got.length) return;
+    let n = ids.length, r = got.filter(id => fin(id) === byId[id].a).length;
+    if (s.mode === "intense" && st === "f" && s.rounds && s.rounds[0]) { n = s.rounds[0].asked; r = n - (s.still || []).length; }
+    const at = Date.now(); s.hid = "r" + at;
+    histAdd({ id: s.hid, at, m: s.mode, st, x: s.ex, k: EX[s.ex].code, n, d: got.length, r, a: histPack(got, fin) });
+  } catch (e) {}
+}
+function histExam(st, L) {                                 // the running exam finished ("f", L = the finished exam) or was thrown away ("d")
+  try {
+    if (TRIAL.on || !ES) return;
+    const ids = Object.values(ES.draw).flat().filter(id => byId[id]), got = ids.filter(id => ES.ans[id] != null);
+    if (st === "d" && !got.length) return;
+    const at = L ? L.at : Date.now(), r = L ? L.score : got.filter(id => ES.ans[id] === byId[id].a).length;
+    histAdd(Object.assign({ id: "e" + at, at, m: ES.weak ? "weak" : "exam", st, h: !!ES.hard, n: ES.total, d: got.length, r, a: histPack(got, id => ES.ans[id]) },
+      L ? { pass: !!L.pass, cs: L.comps.map(c => [c.code, c.score, c.n]) } : null));
+  } catch (e) {}
+}
+function histList() {                                      // newest first, at most 20: the new records plus the older mock exam summaries
+  const have = new Set((U.hist || []).map(x => x.at));
+  const old = exHist().filter(x => !have.has(x.at)).map(x => ({ id: "x" + x.at, at: x.at, m: "exam", st: "f", sm: 1, n: x.total, d: x.total, r: x.score, h: !!x.hard, pass: !!x.pass, cs: x.c }));
+  return (U.hist || []).concat(old).sort((a, b) => b.at - a.at).slice(0, HIST_MAX);
+}
+const histName = x => x.m === "exam" ? "Exam · " + (x.h ? "Hard" : "Easy") + " mode" : x.m === "weak" ? "Weak-spot retest · " + (x.h ? "Hard" : "Easy") + " mode" : MODES[x.m] + (x.k ? " · " + x.k : "");
+const histWhen = t => new Date(t).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }) + ", " + new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+function viewHistory(id) {
+  if (TRIAL.on) return go("#/");
+  const list = histList();
+  if (id) { const x = list.find(y => y.id === id); return x ? histOpen(x) : go("#/history"); }
+  const ex = exHist();
+  mount(topbar("History", "Your last " + HIST_MAX + " sessions, finished or discarded. Tap one to review every answer. The oldest is replaced when the list is full."),
+    h("button", { class: "sm", type: "button", onclick: () => go("#/") }, "← Main menu"),
+    ex.length ? h("div", { class: "card tight" }, h("div", { class: "label" }, "Mock exam scores"), histChart(ex, true), h("p", { class: "small muted", style: "margin:4px 0 0" }, "Green dot = passed, red = not passed; the dashed line is 70%.")) : null,
+    list.length ? list.map(x => { const pc = x.n ? Math.floor(x.r / x.n * 100) : 0;
+      return h("div", { class: "row" }, h("button", { class: "rowmain", type: "button", onclick: () => x.sm ? histSummary(x) : go("#/history/" + x.id) },
+        h("span", { class: "rdpct " + (x.m === "exam" && x.st === "f" ? (x.pass ? "ok" : "bad") : pc >= 70 ? "ok" : "bad") }, pc + "%"),
+        h("span", { class: "rname" }, histName(x), h("div", { class: "rmeta" }, histWhen(x.at) + " · " + x.r + "/" + x.n + (x.st === "d" ? " · " + x.d + " answered" : ""))),
+        h("span", { class: "rdst " + (x.st === "d" ? "low" : x.m === "exam" ? (x.pass ? "ok" : "low") : "ok") }, x.st === "d" ? "Discarded" : x.m === "exam" ? (x.pass ? "Passed" : "Not passed") : "Finished"))); })
+    : h("p", { class: "muted" }, "Nothing here yet. Finish or restart a Practice, Intense, Sequential or Exam session and it appears here."));
+}
+function histSummary(x) {                                  // an older mock exam: the last one opens its full review, the others show their scores per competence
+  const y = exHist().find(z => z.at === x.at), L = store.get("lastexam");
+  if (L && L.at === x.at && L.review) return go("#/exam/last");
+  if (y) histDetail(y);
+}
+function histOpen(x) {
+  if (x.sm) return histSummary(x);
+  const entries = String(x.a || "").split(",").filter(Boolean).map(t => { const i = t.lastIndexOf("."), id = t.slice(0, i), q = byId[id]; return q ? { q, ch: [...Array(q.c.length).keys()], p: +t.slice(i + 1) } : null; }).filter(Boolean);
+  const lost = String(x.a || "").split(",").filter(Boolean).length - entries.length, pc = x.n ? Math.floor(x.r / x.n * 100) : 0;
+  mount(topbar("History", histName(x)), h("button", { class: "sm", type: "button", onclick: () => history.length > 1 ? history.back() : go("#/history") }, "← History"),
+    h("div", { class: "card" }, h("div", { class: "score" }, x.r + "/" + x.n), h("div", { class: "timer", style: "margin:2px 0 6px" }, pc + "%"),
+      h("p", { style: "margin:0 0 4px" }, histWhen(x.at), x.m === "exam" || x.m === "weak" ? " · " + (x.h ? "Hard" : "Easy") + " mode" : ""),
+      h("p", { style: "margin:0 0 4px" }, x.st === "d" ? h("span", { class: "fail" }, "DISCARDED") : x.m === "exam" ? h("span", { class: x.pass ? "pass" : "fail" }, x.pass ? "EXAM PASSED" : "EXAM NOT PASSED") : h("span", { class: "pass" }, "FINISHED"),
+        x.st === "d" ? " · " + x.d + " of " + x.n + " answered before it was thrown away" : ""),
+      x.cs ? h("div", { class: "hcomp" }, x.cs.map(([code, sc, n]) => h("p", { style: "margin:3px 0" }, h("b", null, code + "  " + sc + "/" + n + " (" + pctOf(sc, n) + ") "), h("span", { class: sc >= need(n) ? "pass" : "fail" }, sc >= need(n) ? "PASS" : "FAIL")))) : null),
+    entries.length ? h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Answers"), reviewSection([{ entries }]),
+      x.a && x.a.split(",").length >= HIST_ANS ? h("p", { class: "small muted" }, "Only the first " + HIST_ANS + " answers of a long session are kept.") : null,
+      lost > 0 ? h("p", { class: "small muted" }, lost + " question" + (lost === 1 ? "" : "s") + " cannot be shown because a question bank update changed or removed them.") : null)
+      : h("div", { class: "card" }, h("p", { class: "muted", style: "margin:0" }, "The answers of this session are not available (the questions were changed by a question bank update). The score above is kept.")));
+}
 function histChart(list, small) {                            // scores in % over the attempts, with the 70% line
   if (!list.length) return null;
   const W = 320, H = small ? 90 : 150, L = 30, R = 10, T = 10, Bm = small ? 14 : 24, iw = W - L - R, ih = H - T - Bm;
@@ -2815,6 +2894,7 @@ function histDetail(x) {
 }
 function viewExamHistory() {
   if (TRIAL.on) return go("#/exam");
+  return go("#/history");                                  // the mock exam history moved into History (20 Dec 2026)
   const sec = histSection(true);
   mount(topbar("Mock exam history", "Your last mock exams, oldest to newest on the chart. Tap one to see every competence."), h("button", { class: "sm", type: "button", onclick: () => history.length > 1 ? history.back() : go("#/exam") }, "← Back"),
     sec || h("p", { class: "muted" }, "No mock exam yet. Finish one and it appears here."), h("button", { class: "btn", type: "button", onclick: () => go("#/exam") }, "Go to the mock exam"));
@@ -3035,6 +3115,7 @@ function runStartSeq(ex, r) {
   let order = pool.map(q => q.id);
   if (r.shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const ch = {}; order.forEach(id => ch[id] = perm(byId[id].c.length));
+  const old = store.get(sk("sequential", ex)); if (old && !old.done) histRun(old, "d");
   const s = { mode: "sequential", ex, order, ch, pos: 0, ans: {}, rev: {}, done: false, t: Date.now(), limit: null, tags: r.tags || [], all: order.slice(), range: [r.from, r.to], shuffle: !!r.shuffle };
   store.set(sk("sequential", ex), s);
   return s;
@@ -3057,7 +3138,7 @@ const myGroupsOf = id => (U.mygroups || []).filter(g => g.includes(id));
 const myPartners = id => [...new Set(myGroupsOf(id).flat().filter(x => x !== id))];
 const isConf = id => !!(LOOK[id] || U.conf[id] || myPartners(id).length);   // look-alike from the build, flagged, or paired by the user
 const isNewQ = id => !!newDate(id);                       // added in its competence's latest update (What's new)
-const TAGS = [["unseen", "Not seen", id => !(id in (U.seen[id.split(":")[0]] || {}))], ["new", "New", isNewQ], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on], ["star", "Favorite", id => U.star[id]], ["mast", "Mastered", id => U.mast[id]], ["note", "Notes", id => hasNotes(id)], ["conf", "Confusing", isConf]];
+const TAGS = [["unseen", "Not seen", id => !(id in (U.seen[id.split(":")[0]] || {}))], ["new", "New", isNewQ], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on], ["missed", "Missed before", id => inMissed(id)], ["star", "Favorite", id => U.star[id]], ["mast", "Mastered", id => U.mast[id]], ["note", "Notes", id => hasNotes(id)], ["conf", "Confusing", isConf]];
 function poolOf(mode, ex, tags) {                           // questions a run may draw from (flashcards: Practice only), optionally only tagged ones
   const f = TAGS.filter(t => tags && tags.includes(t[0]));
   return bank[ex].filter(q => (mode === "practice" || mode === "sequential" || !q.card) && (!f.length || f.some(t => t[2](q.id))));
@@ -3103,6 +3184,7 @@ function runStart(mode, ex, limit, tags) {
   if (!strict) spreadConf(order, ranked.slice(order.length));             // a tag filter shows only the tagged questions
   const ch = {};
   order.forEach(id => ch[id] = perm(byId[id].c.length));
+  const old = store.get(sk(mode, ex)); if (old && !old.done) histRun(old, "d");              // a run that is replaced before the end is kept in History as discarded
   const s = { mode, ex, order, ch, pos: 0, ans: {}, rev: {}, done: false, t: Date.now(), limit, tags: tags || [], all: order.slice() };
   if (mode === "intense") { s.round = 1; s.rounds = []; s.still = []; }
   store.set(sk(mode, ex), s);
@@ -3158,7 +3240,7 @@ function markResult(q, ok) {
   bumpTally(q.id, ok);
   const w = U.wrong[q.id];
   if (ok) { if (w && w.on) w.on = false; }
-  else U.wrong[q.id] = { n: (w ? w.n : 0) + 1, on: true };
+  else U.wrong[q.id] = Object.assign({}, w, { n: (w ? w.n || 0 : 0) + 1, on: true, lm: Date.now() });   // lm = last miss (the Missed list, 20 Dec 2026)
   countAnswer(prev);
   saveU();
 }
@@ -3223,7 +3305,7 @@ function viewRun(mode, ex) {
     if (answered || (q.card && flipped)) { const sv = solvingEl(q), hx = hookEl(q), xe = explEl(q); if (sv) card.append(sv); if (hx) card.append(hx); if (xe) card.append(xe); }
     card.append(tools(q));
     const back = () => { if (s.pos > 0) { s.pos--; store.set(key, s); render(); } };
-    const adv = () => { s.pos++; if (s.pos >= N) { s.pos = N - 1; finishRound(s); } store.set(key, s); render(); };
+    const adv = () => { s.pos++; if (s.pos >= N) { s.pos = N - 1; finishRound(s); if (s.done) histRun(s, "f"); } store.set(key, s); render(); };
     if (doneThis) {                                        // glowing hint: swipe left (or press the right arrow key) for the next question
       const touch = matchMedia("(pointer: coarse)").matches, last = s.pos >= N - 1;
       const what = last ? (s.mode === "intense" ? "to finish round" : "for results") : "for next";
@@ -3319,7 +3401,7 @@ function runResults(s, key, menu) {
 /* ------------------------------------------------------------- Scan */
 const scanSt = { ex: null, page: 0, idx: 0, filters: new Set(), search: "" };
 const scanView = () => U.set.scanView === "list" ? "list" : "one";      // Scan shows one question at a time by default; "List" is the page of 20 (the owner, 7 Dec 2026)
-const FILTERS = [["star", "Starred", id => U.star[id]], ["note", "Noted", id => hasNotes(id)], ["mast", "Mastered", id => U.mast[id]], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on]];
+const FILTERS = [["star", "Starred", id => U.star[id]], ["note", "Noted", id => hasNotes(id)], ["mast", "Mastered", id => U.mast[id]], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on], ["missed", "Missed before", id => inMissed(id)]];
 function scanItem(q, terms) {
   const { text, base } = qShow(q);
   const where = [];
@@ -3430,10 +3512,10 @@ function scanTip(target, setView) {                        // a highlight on the
 }
 
 /* ------------------------------------------------------------- Library */
-const KINDS = { star: ["Starred", id => U.star[id]], note: ["Noted", id => hasNotes(id)], mast: ["Mastered", id => U.mast[id]], wrong: ["Incorrect", id => (U.wrong[id] || {}).on], solv: ["Solutions", id => !!(B.solv && B.solv[id])], conf: ["Confusing", id => isConf(id)] };
+const KINDS = { star: ["Starred", id => U.star[id]], note: ["Noted", id => hasNotes(id)], mast: ["Mastered", id => U.mast[id]], wrong: ["Incorrect", id => (U.wrong[id] || {}).on], missed: ["Missed before", id => inMissed(id)], solv: ["Solutions", id => !!(B.solv && B.solv[id])], conf: ["Confusing", id => isConf(id)] };
 function idsOfKind(k) {
   if (k === "solv") return Object.keys(B.solv || {}).filter(id => byId[id]);
-  const src = k === "star" ? U.star : k === "note" ? U.notes : k === "mast" ? U.mast : U.wrong;
+  const src = k === "star" ? U.star : k === "note" ? U.notes : k === "mast" ? U.mast : k === "missed" ? Object.assign({}, U.tally, U.wrong) : U.wrong;
   return Object.keys(src).filter(id => byId[id] && KINDS[k][1](id));
 }
 function confCounts() {                                    // per competence: look-alike groups (not exact duplicates) + groups you made + questions you flagged
@@ -3836,19 +3918,24 @@ let ES = null, lastT = null, tickN = 0;
 /* Weak-spot retest (the owner, 10 Dec 2026): a mock exam of the normal size per competence, drawn from the questions the user has answered wrong at least once
    (currently Incorrect first, then the most missed, ties random); if a competence has too few, it is filled with never-answered questions, then random ones. */
 const wrongTimes = id => Math.max((U.wrong[id] || {}).n || 0, (U.tally[id] || {}).w || 0);
-function weakCount() { let n = 0; for (const e of ORDER) if (EXAM_ITEMS[e]) for (const q of bank[e]) if (!q.card && wrongTimes(q.id)) n++; return n; }
+/* Missed list (the owner, 20 Dec 2026): every question answered wrong at least once stays on it, also after right answers; only the user leaves a question out (Clear tag, or "Remove from missed list"), and a new miss puts it back.
+   U.wrong[id] = { n, on, lm: time of the last miss, rm: time of the last removal }; on the list = missed at least once and not (removed after the last miss). The red Incorrect tag (on) still switches off by itself after a right answer (Readiness uses it). */
+function inMissed(id) { if (!wrongTimes(id)) return false; const w = U.wrong[id]; return !(w && w.rm && w.rm >= (w.lm || 0)); }
+function missedIn(e) { return bank[e].filter(q => !q.card && inMissed(q.id)).map(q => q.id); }
+function weakCount() { let n = 0; for (const e of ORDER) if (EXAM_ITEMS[e]) n += missedIn(e).length; return n; }
 function weakPick(e, n) {                                    // -> { ids (shuffled), w: how many come from the wrong list }
   const all = bank[e].filter(q => !q.card).map(q => q.id);
-  const weak = all.filter(wrongTimes).map(id => [id, (U.wrong[id] || {}).on ? 0 : 1, -wrongTimes(id), Math.random()]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(x => x[0]);
-  const rest = shuffle(all.filter(id => !wrongTimes(id))), fresh = rest.filter(id => qState(id) === "n"), other = rest.filter(id => qState(id) !== "n");
+  const weak = all.filter(inMissed).map(id => [id, (U.wrong[id] || {}).on ? 0 : 1, -wrongTimes(id), Math.random()]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(x => x[0]);
+  const rest = shuffle(all.filter(id => !inMissed(id))), fresh = rest.filter(id => qState(id) === "n"), other = rest.filter(id => qState(id) !== "n");
   return { ids: shuffle(weak.slice(0, n).concat(fresh, other).slice(0, n)), w: Math.min(weak.length, n) };
 }
-function newExam(hard, weak) {
+function newExam(hard, weak, only) {                          // only (with weak): "Missed questions only", no filler; a competence with fewer missed questions gets a shorter part, none = left out
   const draw = {}, ch = {}, comp = {}, src = {}; let total = 0;
   for (const e of ORDER) {
-    const n = EXAM_ITEMS[e]; if (!n) continue;
+    let n = EXAM_ITEMS[e]; if (!n) continue;
     let ids;
-    if (weak) { const r = weakPick(e, n); ids = r.ids; src[e] = r.w; }
+    if (weak && only) { ids = shuffle(missedIn(e)).slice(0, n); n = ids.length; if (!n) continue; src[e] = n; }
+    else if (weak) { const r = weakPick(e, n); ids = r.ids; src[e] = r.w; }
     else { const poolIds = bank[e].filter(q => !q.card).map(q => q.id); ids = shuffle(poolIds).slice(0, n); ensureConf(ids, poolIds); }
     draw[e] = ids; ids.forEach(id => ch[id] = perm(byId[id].c.length)); total += n;
     comp[e] = { rem: n * 60, opened: false, sub: false, score: null };
@@ -3856,6 +3943,7 @@ function newExam(hard, weak) {
   return Object.assign({ v: 1, hard: !!hard, draw, ch, ans: {}, comp, overall: total * 60, total, cur: null, pos: {}, done: false, t: Date.now(), wall: Date.now() }, weak ? { weak: true, src } : {});
 }
 const saveE = () => { if (ES) store.set("exam", ES); };
+const exN = e => ES && ES.draw && ES.draw[e] ? ES.draw[e].length : EXAM_ITEMS[e];   // items of this competence in the running exam (a Missed-only retest can be shorter)
 function runClock(dt) {                                    // take dt seconds off the overall timer and every open competence; submit what runs out
   const gone = [];
   ES.overall -= dt;
@@ -3913,7 +4001,7 @@ function applyResults(e) {                                  // Incorrect tags an
     const prev = qState(id);
     bumpTally(id, a === q.a);
     const w = U.wrong[id];
-    if (a === q.a) { if (w && w.on) w.on = false; } else U.wrong[id] = { n: (w ? w.n : 0) + 1, on: true };
+    if (a === q.a) { if (w && w.on) w.on = false; } else U.wrong[id] = Object.assign({}, w, { n: (w ? w.n || 0 : 0) + 1, on: true, lm: Date.now() });
     countAnswer(prev);
   });
   saveU();
@@ -3933,11 +4021,13 @@ function finishExam() {                                    // once: apply Hard m
   const score = comps.reduce((a, c) => a + c.score, 0), pass = comps.every(c => c.score >= need(c.n));
   if (ES.weak) {                                           // a weak-spot retest is not a mock exam: not in "Last exam", the history, the streak or the passing percentage
     const wk = store.get("wkh") || []; wk.push({ at: Date.now(), hard: !!ES.hard, total: ES.total, score }); store.set("wkh", wk.slice(-10));
+    histExam("f", { at: Date.now(), score, pass, comps });
     ES.lastSaved = true; return;
   }
   const L = { at: Date.now(), hard: !!ES.hard, total: ES.total, score, pass, comps, ch: ES.ch, ans: ES.ans, review: true };
   store.set("lastexam", L);
   exHist(); addExamHistory(L); countMock(); saveU();          // mock exam history and today's task (the owner, 6 Dec 2026)
+  histExam("f", L);
   ES.lastSaved = true;
 }
 const unansweredAll = () => Object.keys(ES.comp).reduce((a, e) => a + (ES.comp[e].sub ? 0 : ES.draw[e].filter(id => ES.ans[id] == null).length), 0);
@@ -3946,7 +4036,7 @@ function examMenu() {
   const sh = sheet("Exam menu", [
     h("button", { class: "btn alt", type: "button", onclick: () => { sh.close(); saveE(); go("#/"); } }, ES.hard ? "Exit to main menu (exam stays resumable, the Hard mode timer keeps running)" : "Exit to main menu (exam stays resumable, timers pause)"),
     store.get("lastexam") ? h("button", { class: "btn alt", type: "button", onclick: () => { sh.close(); saveE(); go("#/exam/last"); } }, "View last exam results") : null,
-    h("button", { class: "btn alt", type: "button", onclick: async () => { sh.close(); if (await confirmSheet("Restart the exam? Everything so far is discarded. You choose Easy or Hard again and " + (PLAN.f ? examN() : 200) + " new random questions are drawn.", "Restart")) { ES = null; store.del("exam"); go("#/exam"); render(); } } }, "Restart (new random questions)"),
+    h("button", { class: "btn alt", type: "button", onclick: async () => { sh.close(); if (await confirmSheet("Restart the exam? Everything so far is discarded. You choose Easy or Hard again and " + (PLAN.f ? examN() : 200) + " new random questions are drawn.", "Restart")) { if (!ES.done) histExam("d"); ES = null; store.del("exam"); go("#/exam"); render(); } } }, "Restart (new random questions)"),
     h("button", { class: "btn alt", type: "button", onclick: async () => { sh.close(); const u = unansweredAll(); if (await confirmSheet("Submit the whole exam now? " + plural(u, "question") + " unanswered (counted as wrong).", "Submit exam")) { submitAll(); go("#/exam/result"); render(); } } }, "Submit whole exam"),
     h("button", { class: "btn", type: "button", onclick: () => sh.close() }, "Close")]);
 }
@@ -3964,17 +4054,20 @@ function viewExam(sub, ex) {
 }
 function weakCard() {                                        // "Retest my weak spots" (the owner, 10 Dec 2026)
   const n = weakCount(), wk = store.get("wkh") || [], last = wk[wk.length - 1];
-  const go2 = hard => { ES = newExam(hard, true); saveE(); go("#/exam"); render(); };
+  const go2 = (hard, only) => { ES = newExam(hard, true, only); saveE(); go("#/exam"); render(); };
   const open = () => {
     if (TRIAL.on) return paidSheet();
     if (!n) return infoSheet("No wrong answers yet. Answer some questions in Practice, Intense or a mock exam first, then come back to retest the ones you missed.");
     const sh = sheet("Retest my weak spots", [h("p", { class: "small", style: "margin:0 0 8px" }, "An exam of the normal size for every competence. The questions you got wrong before come first (the ones you missed most, and the ones still marked Incorrect). If a competence has too few, it is filled up with questions you have not answered yet. No answers are shown until the end, then you see your percent for each competence."),
       h("button", { class: "btn", type: "button", style: "width:100%;margin-bottom:8px", onclick: () => { sh.close(); go2(false); } }, "Start in Easy mode"),
       h("button", { class: "btn alt", type: "button", style: "width:100%;margin-bottom:8px", onclick: () => { sh.close(); go2(true); } }, "Start in Hard mode"),
+      h("p", { class: "small muted", style: "margin:6px 0 4px" }, "Or build the exam ONLY from your Missed list (" + plural(n, "question") + "). A competence with fewer missed questions gets a shorter part, and one with none is left out."),
+      h("button", { class: "btn alt", type: "button", style: "width:100%;margin-bottom:8px", onclick: () => { sh.close(); go2(false, true); } }, "Missed only · Easy mode"),
+      h("button", { class: "btn alt", type: "button", style: "width:100%;margin-bottom:8px", onclick: () => { sh.close(); go2(true, true); } }, "Missed only · Hard mode"),
       h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => sh.close() }, "Cancel")]);
   };
   return [h("h2", null, "Weak spots"), h("button", { class: "modecard", type: "button", onclick: open }, h("b", null, "Retest my weak spots"),
-    n ? "You have " + plural(n, "question") + " you got wrong at least once. Take an exam built from them and see your percent for each competence." + (last ? " Last retest: " + pctOf(last.score, last.total) + " on " + new Date(last.at).toLocaleDateString() + "." : "") : "No wrong answers yet. Once you miss some questions, you can retest them here."),
+    n ? "Your Missed list has " + plural(n, "question") + " (every question you got wrong, until you remove it). Take an exam built from them and see your percent for each competence." + (last ? " Last retest: " + pctOf(last.score, last.total) + " on " + new Date(last.at).toLocaleDateString() + "." : "") : "No wrong answers yet. Once you miss some questions, you can retest them here."),
     TRIAL.on ? h("p", { class: "small muted", style: "margin:2px 0 8px" }, "Paid plans only.") : null];
 }
 function viewExamChoose() {
@@ -3982,7 +4075,7 @@ function viewExamChoose() {
   mount(topbar("Mock exam", PLAN.f ? examN() + " items over every competence in your plan, timed, 70% needed in each" : "200 items over every competence, timed, 70% needed in each"),
     h("button", { class: "sm", onclick: () => go("#/") }, "← Main menu"),
     lastExamCard(),
-    histSection(),
+    TRIAL.on ? histSection() : h("button", { class: "modecard", type: "button", onclick: () => go("#/history") }, h("b", null, "Exam history"), "All your past mock exams, with every other session, are now in History. Tap to open."),
     weakCard(),
     h("h2", null, "Choose a mode"),
     h("button", { class: "modecard", type: "button", onclick: () => start(false) }, h("b", null, "Easy mode"),
@@ -4005,11 +4098,11 @@ function examSheet() {
     h("div", null, h("span", { class: "label" }, "Items"), h("span", { class: "timer" }, ES.total))),
     h("p", { class: "small muted", style: "margin:0" }, (ES.hard ? "HARD MODE: a submitted competence is locked, with its score and answers hidden until you finish the whole exam. " : "EASY MODE: after you submit a competence you can reopen it to see your score and answers. ") + "Pass mark 70% in every competence. No feedback while you answer. Opening a competence starts its own timer.")));
   for (const g of ["F1", "F2", "F3"]) {
-    const ex = ORDER.filter(e => EX[e].g === g), items = ex.reduce((a, e) => a + EXAM_ITEMS[e], 0);
+    const ex = ORDER.filter(e => EX[e].g === g && ES.comp[e]), items = ex.reduce((a, e) => a + exN(e), 0);   // a "Missed only" retest can leave a competence out
     if (!ex.length) continue;                               // a function outside the plan
     out.push(h("h2", null, g + " · " + B.groups[g] + " (" + items + " items)"));
     ex.forEach(e => {
-      const c = ES.comp[e], n = EXAM_ITEMS[e], ans = ES.draw[e].filter(id => ES.ans[id] != null).length;
+      const c = ES.comp[e], n = exN(e), ans = ES.draw[e].filter(id => ES.ans[id] != null).length;
       const status = c.sub ? (ES.hard && !ES.done ? h("span", { class: "muted" }, "Submitted · locked until the exam is finished") : h("span", { class: c.score >= need(n) ? "pass" : "fail" }, c.score + "/" + n + (c.score >= need(n) ? " PASS" : " FAIL")))
         : c.opened ? h("span", null, ans + "/" + n + " answered · ", h("span", { "data-t": String(e) }, fmt(c.rem)) , " left") : h("span", { class: "muted" }, "Not started · " + n + " min");
       const lockedNow = c.sub && ES.hard && !ES.done;
@@ -4060,7 +4153,7 @@ function examComp(e) {
   draw(); saveE();
 }
 function examCompReview(e) {
-  const c = ES.comp[e], n = EXAM_ITEMS[e], pass = c.score >= need(n);
+  const c = ES.comp[e], n = exN(e), pass = c.score >= need(n);
   mount(h("div", { class: "topbar" }, h("div", null, h("h1", null, EX[e].code + " · submitted"), h("p", { class: "sub" }, EX[e].name)), h("div", { class: "btns" }, settingsBtn())),
     h("div", { class: "card" }, h("div", { class: "score" }, c.score + "/" + n), h("div", { class: "timer", style: "margin:2px 0 6px" }, pctOf(c.score, n)),
       h("p", null, h("span", { class: pass ? "pass" : "fail" }, pass ? "PASS" : "FAIL"), ", needed " + need(n) + " (70%)")),
@@ -4071,10 +4164,10 @@ function examResults() {
   if (!ES.lastSaved) { finishExam(); saveE(); }            // exams finished before "Last exam" existed
   const out = []; let tot = 0, allPass = true;
   for (const g of ["F1", "F2", "F3"]) {
-    if (!ORDER.some(e => EX[e].g === g)) continue;          // a function outside the plan
+    if (!ORDER.some(e => EX[e].g === g && ES.comp[e])) continue;          // a function outside the plan, or one with no missed question
     out.push(h("h2", null, g + " · " + B.groups[g]));
-    ORDER.filter(e => EX[e].g === g).forEach(e => {
-      const c = ES.comp[e], n = EXAM_ITEMS[e], sc = c.sub ? c.score : scoreOf(e), pass = sc >= need(n);
+    ORDER.filter(e => EX[e].g === g && ES.comp[e]).forEach(e => {
+      const c = ES.comp[e], n = exN(e), sc = c.sub ? c.score : scoreOf(e), pass = sc >= need(n);
       tot += sc; if (!pass) allPass = false;
       out.push(h("p", { style: "margin:4px 0" }, h("b", null, EX[e].code + "  " + sc + "/" + n + " (" + pctOf(sc, n) + ") "), h("span", { class: pass ? "pass" : "fail" }, pass ? "PASS" : "FAIL"), ES.weak ? h("span", { class: "muted" }, " · " + (ES.src && ES.src[e] != null ? ES.src[e] : 0) + " of " + n + " from your wrong list") : null, h("span", { class: "muted" }, ", needed " + need(n) + (c.sub ? "" : " (not submitted)"))));
     });
