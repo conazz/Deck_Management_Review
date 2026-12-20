@@ -574,7 +574,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "6I0Miwcv56W2MDs7cl9E1w==", "i": "xR/
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "f851d01eaa35";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "6ad636548c20";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1618,6 +1618,7 @@ async function fbAdapter() {                               // the only place tha
     stamp: () => F.serverTimestamp(),                         // "the server's time now" (the phone's clock is never trusted for the trial)
     set: (path, data, merge) => F.setDoc(F.doc(db, path), data, merge ? { merge: true } : {}),
     del: path => F.deleteDoc(F.doc(db, path)),
+    gone: () => F.deleteField(),                              // remove one field (with a merge)
     async list(coll) { const s = await F.getDocs(F.collection(db, coll)); return s.docs.map(d => Object.assign({ id: d.id }, plain(d.data()))); },
     watchList: (coll, cb) => F.onSnapshot(F.collection(db, coll), s => cb(s.docs.map(d => Object.assign({ id: d.id }, plain(d.data())))), () => {}),   // admins: live list (new sign-ups)
     watch: (path, cb) => F.onSnapshot(F.doc(db, path), s => cb(s.exists() ? plain(s.data()) : null), () => {})   // live updates; returns "stop watching"
@@ -2319,6 +2320,17 @@ function syncDirty() {                                     // called on every ch
   if (SYNC.t) return;                                      // a save is already planned: what changes meanwhile goes into it
   SYNC.t = setTimeout(() => { SYNC.t = null; syncPush(); }, Math.max(4000, SYNC.gap - (Date.now() - SYNC.last)));   // first change after a quiet spell: 4 s; then at most one save per SYNC.gap
 }
+async function syncExamDate() {                            // 18 Dec 2026 (the owner): the exam date is copied to users/<uid>.examDate ("YYYY-MM-DD") for approved accounts only, so the sales bot can tell the owner the day after an exam without ever opening progress. Never breaks saving: any failure is ignored and retried in an hour.
+  try {
+    const p = cloud.prof, u = cloud.user;
+    if (!u || !p || p.approved !== true || p.admin || p.paused || TRIAL.on) return;
+    const want = planOn() && /^\d{4}-\d\d-\d\d$/.test(U.plan.d) ? U.plan.d : "";
+    const e = SYNC.exam && SYNC.exam.uid === u.uid ? SYNC.exam : (SYNC.exam = { uid: u.uid, v: p.examDate || "", fail: 0 });
+    if (e.v === want || Date.now() < e.fail) return;
+    try { await cloud.api.set("users/" + u.uid, { examDate: want || cloud.api.gone() }, true); e.v = want; e.fail = 0; }
+    catch (err) { e.fail = Date.now() + 3600000; }
+  } catch (err) {}
+}
 async function syncPull() {
   if (!SYNC.on || SYNC.busy) return; SYNC.busy = true;
   try {
@@ -2334,6 +2346,7 @@ async function syncPull() {
     store.set("sync", { uid, at: doc ? doc.at || 0 : 0, dirty: push });
     SYNC.busy = false;
     if (push) await syncPush();
+    syncExamDate();
   } catch (e) { SYNC.applying = false; SYNC.busy = false; }
 }
 async function syncPush() {
@@ -2349,7 +2362,7 @@ async function syncPush() {
     SYNC.last = at;
     if (at - SYNC.sessAt > 300000) { await cloud.api.set("sessions/" + cloud.user.uid, { dev: myDevId(), name: devName(), at }, true); SYNC.sessAt = at; }   // "last active" only needs minute-level accuracy
     store.set("sync", { uid: cloud.user.uid, at, dirty: SYNC.gen !== gen });
-    SYNC.busy = false; return true;
+    SYNC.busy = false; syncExamDate(); return true;
   } catch (e) { SYNC.busy = false; return false; }
 }
 async function logOutAsk() {
