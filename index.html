@@ -575,7 +575,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "Bbsg7Bgk1q8mzQEhVkCpPA==", "i": "LlS
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "fb3849077520";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "b698edc6b1e7";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1691,9 +1691,11 @@ async function afterLogin(u, fromForm) {
   }
   if (p.paused && !p.admin) { store.set("acct", Object.assign({}, store.get("acct") || {}, { uid: u.uid, email: u.email, paused: true })); return viewPaused(); }   // before a device slot is used
   if (!(await claimDevice(u, fromForm))) return;
-  let code = null;
-  try { const v = await cloud.api.get("secret/vault"); code = v && v.code; } catch (e) {}
-  if (!code) return p.admin ? viewAdminSetup(u) : viewWaiting(u, true);
+  let code = null, netErr = false;
+  for (let i = 0; i < 2 && !code; i++) {                    // a failed read is a connection problem, not a missing code (the owner, 21 Dec 2026): try once more, then say so
+    try { const v = await cloud.api.get("secret/vault"); code = v && v.code; netErr = false; break; } catch (e) { netErr = true; if (!i) await new Promise(r => setTimeout(r, 1500)); }
+  }
+  if (!code) return netErr ? viewWaiting(u, "net") : p.admin ? viewAdminSetup(u) : viewWaiting(u, true);
   try {
     const key = await deriveKey(code), data = await openVault(key);
     if (p.admin) ensureTrialKey(code);
@@ -1871,6 +1873,7 @@ function movedSheet(after) {                               // once a day while t
 }
 const FB_PAGE = "https://www.facebook.com/profile.php?id=61596523017498";   // the owner's Facebook page: where a new user asks for activation (the owner, 11 Nov 2026)
 function viewWaiting(u, notReady, tmsg) {
+  if (notReady === "net") setTimeout(() => { if (document.querySelector("[data-net='1']")) afterLogin(u, true); }, 6000);   // tries again by itself while this screen is showing
   const p = cloud.prof || {}, t = trialInfo(p);
   const contactBox = notReady ? null : h("div", { class: "contactbox" }, h("b", null, "To activate your account"),
     h("p", { class: "small", style: "margin:4px 0 8px" }, "Message our Facebook page and send the email you signed up with. We will activate your account."),
@@ -1883,8 +1886,9 @@ function viewWaiting(u, notReady, tmsg) {
         tmsg === "setup" ? h("div", { class: "err" }, "The free trial is not available yet. Try again a little later.") : tmsg === "error" ? h("div", { class: "err" }, "Could not start the free trial. Check your internet connection and try again.") : null,
         h("button", { class: "btn dlbtn", type: "button", onclick: async () => { if (await confirmSheet("Start your 3-hour free trial now? The time keeps running even when the app is closed, and each device gets only one trial.", "Start free trial", "Not now")) startTrial(u); } }, "Start free trial (3 hours)"));
   mount(accTop(), h("div", { class: "card" },
-    h("h2", { style: "margin:0 0 6px" }, notReady ? "Almost ready" : "Waiting for approval"),
-    h("p", null, notReady ? "Your account is approved, but the admin has not finished the one-time setup yet. Try again a little later."
+    h("h2", { style: "margin:0 0 6px" }, notReady === "net" ? "Can\u2019t reach the server" : notReady ? "Almost ready" : "Waiting for approval"),
+    h("p", { "data-net": notReady === "net" ? "1" : null }, notReady === "net" ? "Check your internet connection, then tap Check again. Your account is approved and your progress is safe."
+      : notReady ? "Your account is approved, but the admin has not finished the one-time setup yet. Try again a little later."
       : "Your account (" + (u.email || "") + ") was created. The admin needs to approve it. When that is done, tap Check again and the reviewer opens."),
     contactBox,
     trialBox,
