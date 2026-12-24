@@ -569,13 +569,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main id="app" aria-live="off"></main>
 <script>
 "use strict";
-const VAULT = {"v": 2, "it": 600000, "s": "RiZRkJjLCMOrMVoBiTt06Q==", "i": "zRQij7DuAWzjk6IK", "f": "bank-e05c2f8ece85.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
-const HVAULT = {"v": 2, "i": "phMq2VRWtM0uO3r/", "f": "hooks-266ab831b9fb.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
-const TVAULT = {"v": 2, "it": 600000, "s": "Bbsg7Bgk1q8mzQEhVkCpPA==", "i": "LlSBO249bpNs45pc", "f": "trial-fdb4c78c5ae2.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
+const VAULT = {"v": 2, "it": 600000, "s": "iB71h4LwFX5Fk48fn+mMUw==", "i": "7tTsaLAXur0nCECk", "f": "bank-8f240a0df31e.bin"};                               // the lock header only {s, i, it, f}: the encrypted question bank itself is the separate file VAULT.f (the owner, 25 Nov 2026: the page was 1 MB heavier than it needs to be)
+const HVAULT = {"v": 2, "i": "phMq2VRWtM0uO3r/", "f": "hooks-0c9df447c279.bin"};                              // the memory hooks of the full bank: {i, f} (the file is encrypted with the same key as the bank) or null; the free trial has its own inside the trial bank
+const TVAULT = {"v": 2, "it": 600000, "s": "73YwfW8sm6Tos8paPS/qIA==", "i": "AcfvV0lmMyD2bW7l", "f": "trial-93b8d4079b2a.bin"};                              // the free-trial bank (50 questions per competence, the owner 22 Nov 2026), its own key (Firestore secret/trial)
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "b698edc6b1e7";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "6a80f6506256";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -2798,7 +2798,7 @@ setInterval(() => {                                          // the daily tasks 
   } catch (e) {}
 }, 3000);
 /* mock exam history: the last 20 finished mock exams (the "Last exam" before this version becomes the first entry) */
-function exHist() { if (!U.exh) { U.exh = []; const L = store.get("lastexam"); if (L && L.comps) addExamHistory(L); } return U.exh; }
+function exHist() { if (!U.exh) { const L = store.get("lastexam"); if (L && L.comps) addExamHistory(L); } return U.exh || []; }   // looking never saves an empty list
 function addExamHistory(L) {
   const x = { at: L.at, hard: !!L.hard, total: L.total, score: L.score, pass: !!L.pass, c: (L.comps || []).map(c => [c.code, c.score, c.n]) };
   U.exh = (U.exh || []).filter(y => y.at !== x.at).concat([x]).sort((a, b) => a.at - b.at).slice(-20);
@@ -3003,12 +3003,12 @@ function wrongCount(ex) { return bank[ex].reduce((a, q) => a + ((U.wrong[q.id] |
 function viewPick(mode) {
   if (!MODES[mode] || mode === "exam") return go("#/");
   const rows = e => {
-    const qs = bank[e.id].filter(q => mode !== "intense" || !q.card), sm = U.seen[e.id] || {}, seen = qs.filter(q => q.id in sm).length, wc = wrongCount(e.id);   // Intense: flashcards are not counted (it never shows them)
+    const qs = bank[e.id], sm = U.seen[e.id] || {}, seen = qs.filter(q => q.id in sm).length, wc = wrongCount(e.id);
     const sess = store.get("sess:" + mode + ":" + e.id);
     const main = h("button", { class: "rowmain", type: "button", onclick: () => pickStart(mode, e.id) },
       h("span", { class: "code" }, e.code === "Assorted" ? "★" : e.code),
       h("span", { class: "rname" }, e.g === "A" ? "Assorted · " + e.name : e.name,
-        h("div", { class: "rmeta" }, (TRIAL.on && B.full && B.full[e.id] ? qs.length + " of " + B.full[e.id] + " questions" : plural(qs.length, "question")) + (mode === "intense" && qs.length < e.n ? " (no flashcards)" : "") + " · " + seen + "/" + qs.length + " done" + (sess ? " · in progress" : ""))));
+        h("div", { class: "rmeta" }, (TRIAL.on && B.full && B.full[e.id] ? qs.length + " of " + B.full[e.id] + " questions" : plural(qs.length, "question")) + " · " + seen + "/" + qs.length + " done" + (sess ? " · in progress" : ""))));
     if (mode === "sequential" && U.seqMark[e.id]) main.querySelector(".rname").append(h("div", { class: "rmeta" }, "Bookmark: stopped at #" + U.seqMark[e.id]));
     const x = h("div", { class: "rowx" });
     if (wc) x.append(h("button", { class: "chip inc", type: "button", onclick: () => go("#/lib/wrong/" + e.id) }, "Incorrect " + wc));
@@ -3048,10 +3048,10 @@ function askCount(mode, ex) {
       val = Math.max(1, Math.min(max || 1, val)); inp.max = String(max); inp.value = String(val); go1.disabled = !max;
       const seen = U.seen[ex] || {}, pool = poolOf(mode, ex, tags), unseen = q => !(q.id in seen);   // what the order will do with the questions not seen yet (the owner, 8 Nov 2026)
       const first = pool.filter(q => unseen(q) && !U.mast[q.id]).length, mastLast = pool.filter(q => unseen(q) && U.mast[q.id]).length;
-      const cards = mode === "intense" ? bank[ex].filter(q => q.card && unseen(q)).length : 0;
+      const cards = mode === "intense" ? pool.filter(q => q.card).length : 0;      // flashcards (one choice only) are shown once and not scored (the owner, 24 Dec 2026)
       brk.replaceChildren(h("b", null, "Not seen yet: " + first), first ? " (these come first)" : "",
-        mastLast ? " · " + mastLast + " marked Mastered come last" : "", cards ? " · " + plural(cards, "flashcard") + " not seen are only in Practice" : "");
-      note.textContent = max ? "From " + max + (tags.length ? " tagged" : "") + (mode === "intense" ? " (flashcards excluded)" : "") + ": not yet seen first, then your most-missed, mastered last" + (tags.length ? "." : "; at least 1 confusing in every 10.") : "No questions with these tags yet.";
+        mastLast ? " · " + mastLast + " marked Mastered come last" : "", cards ? " · " + plural(cards, "flashcard") + " (answer only): shown once, not scored" : "");
+      note.textContent = max ? "From " + max + (tags.length ? " tagged" : "") + ": not yet seen first, then your most-missed, mastered last" + (tags.length ? "." : "; at least 1 confusing in every 10.") : "No questions with these tags yet.";
       drawT(); drawC();
     }
     inp.addEventListener("input", () => { val = Math.max(1, Math.min(max || 1, Math.floor(+inp.value) || 1)); drawC(); });
@@ -3143,9 +3143,9 @@ const myPartners = id => [...new Set(myGroupsOf(id).flat().filter(x => x !== id)
 const isConf = id => !!(LOOK[id] || U.conf[id] || myPartners(id).length);   // look-alike from the build, flagged, or paired by the user
 const isNewQ = id => !!newDate(id);                       // added in its competence's latest update (What's new)
 const TAGS = [["unseen", "Not seen", id => !(id in (U.seen[id.split(":")[0]] || {}))], ["new", "New", isNewQ], ["wrong", "Incorrect", id => (U.wrong[id] || {}).on], ["missed", "Missed before", id => inMissed(id)], ["star", "Favorite", id => U.star[id]], ["mast", "Mastered", id => U.mast[id]], ["note", "Notes", id => hasNotes(id)], ["conf", "Confusing", isConf]];
-function poolOf(mode, ex, tags) {                           // questions a run may draw from (flashcards: Practice only), optionally only tagged ones
+function poolOf(mode, ex, tags) {                           // questions a run may draw from (flashcards too, in every mode since 24 Dec 2026), optionally only tagged ones
   const f = TAGS.filter(t => tags && tags.includes(t[0]));
-  return bank[ex].filter(q => (mode === "practice" || mode === "sequential" || !q.card) && (!f.length || f.some(t => t[2](q.id))));
+  return bank[ex].filter(q => (!f.length || f.some(t => t[2](q.id))));
 }
 function ensureConf(order, poolIds) {                       // guarantee at least one confusing question in a random pick
   if (order.length < 1 || order.some(isConf)) return;
@@ -3250,8 +3250,8 @@ function markResult(q, ok) {
 }
 function finishRound(s) {
   if (s.mode === "practice" || s.mode === "sequential") { s.done = true; return; }
-  const wrong = s.order.filter(id => s.ans[id] !== byId[id].a);
-  s.rounds.push({ r: s.round, asked: s.order.length, wrong: wrong.length });
+  const real = s.order.filter(id => !byId[id].card), wrong = real.filter(id => s.ans[id] !== byId[id].a);   // a flashcard has one choice only: seen once in round 1, never scored, never comes back (the owner, 24 Dec 2026)
+  s.rounds.push({ r: s.round, asked: real.length, wrong: wrong.length });
   if (!wrong.length || s.round >= 4) { s.done = true; s.still = wrong; return; }
   s.round++; s.order = priorityOrder(wrong, s.ex); wrong.forEach(id => s.ch[id] = perm(byId[id].c.length)); s.pos = 0; s.ans = {};
 }
@@ -3381,7 +3381,8 @@ function runResults(s, key, menu) {
   const allIds = s.all || s.order, real = allIds.filter(id => !byId[id].card), cards = allIds.length - real.length;
   const fin = id => (s.final && s.final[id]) || { p: s.ans[id], ch: s.ch[id] };      // last attempt at that question
   let head;
-  if (s.mode !== "intense") {
+  if (!real.length) head = [h("div", { class: "score" }, "Done"), h("p", null, plural(cards, "flashcard") + " reviewed, not scored.")];   // only flashcards in this run: no 0/0
+  else if (s.mode !== "intense") {
     const score = real.filter(id => fin(id).p === byId[id].a).length, pct = real.length ? score / real.length : 0;
     const msg = pct >= .8 ? "Ready to sail. Keep it up." : pct >= .6 ? "Close. Review the ones you missed below." : "Worth another round. Read through the misses, then retry.";
     head = [h("div", { class: "score" }, score + "/" + real.length), h("div", { class: "timer", style: "margin:2px 0 6px" }, pctOf(score, real.length)),
@@ -3390,7 +3391,7 @@ function runResults(s, key, menu) {
     const total = s.rounds[0] ? s.rounds[0].asked : 0, cleared = total - s.still.length, firstOk = s.rounds[0] ? total - s.rounds[0].wrong : 0;
     head = [h("div", { class: "score" }, cleared + "/" + total), h("div", { class: "timer", style: "margin:2px 0 6px" }, pctOf(cleared, total) + " cleared"),
       h("p", null, s.still.length ? s.still.length + " still wrong after round " + s.rounds.length + "." : "Everything cleared. Ready to sail."),
-      h("p", { class: "small muted" }, "First pass: " + firstOk + "/" + total + " (" + pctOf(firstOk, total) + ")"),
+      h("p", { class: "small muted" }, "First pass: " + firstOk + "/" + total + " (" + pctOf(firstOk, total) + ")" + (cards ? " · " + plural(cards, "flashcard") + " reviewed, not scored" : "")),
       h("h2", null, "Rounds"), ...s.rounds.map(r => h("p", { style: "margin:4px 0" }, "Round " + r.r + " of 4: " + r.asked + " asked, " + (r.asked - r.wrong) + " cleared, " + r.wrong + " wrong"))];
   }
   const entries = real.map(id => ({ q: byId[id], ch: fin(id).ch || s.ch[id], p: fin(id).p }));
