@@ -65,16 +65,16 @@
   --spin-duration:8s;              /* one full lap of the light (bigger = slower) */
   --spin-color:#00D4FF;            /* Day (Light) theme: neon blue */
   --spin-glow:rgba(31,182,255,.55);
-  --dl-fill:linear-gradient(135deg,rgba(255,255,255,.92),rgba(214,236,246,.85));
-  --dl-text:#0E2A38;--dl-border:rgba(31,94,120,.35);
+  --dl-fill:linear-gradient(135deg,#FDFEFE,#D9EAF2);
+  --dl-text:#0E2A38;--dl-border:rgba(31,94,120,.24);
 }
 :root[data-theme="dark"],:root[data-theme="dusk"]{
   --spin-color:#FFD23F;            /* Night (Dark) and Dusk: bright gold */
   --spin-glow:rgba(255,196,0,.5);
 }
-:root[data-theme="dark"]{--dl-fill:linear-gradient(135deg,rgba(32,64,80,.95),rgba(16,38,47,.9));--dl-text:#E3EEF2;--dl-border:rgba(255,210,63,.35)}
-:root[data-theme="dusk"]{--dl-fill:linear-gradient(135deg,rgba(52,38,27,.95),rgba(33,24,18,.9));--dl-text:#F3E9D7;--dl-border:rgba(240,166,58,.45)}
-@media (prefers-color-scheme:dark){ :root:not([data-theme]){--spin-color:#FFD23F;--spin-glow:rgba(255,196,0,.5);--dl-fill:linear-gradient(135deg,rgba(32,64,80,.95),rgba(16,38,47,.9));--dl-text:#E3EEF2;--dl-border:rgba(255,210,63,.35)} }
+:root[data-theme="dark"]{--dl-fill:linear-gradient(135deg,#1F3E4E,#0F252F);--dl-text:#E3EEF2;--dl-border:rgba(255,210,63,.24)}
+:root[data-theme="dusk"]{--dl-fill:linear-gradient(135deg,#32251A,#201711);--dl-text:#F3E9D7;--dl-border:rgba(240,166,58,.3)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme]){--spin-color:#FFD23F;--spin-glow:rgba(255,196,0,.5);--dl-fill:linear-gradient(135deg,#1F3E4E,#0F252F);--dl-text:#E3EEF2;--dl-border:rgba(255,210,63,.24)} }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{overscroll-behavior-x:none}      /* keep sideways swipes for Previous/Next, not browser back */
@@ -319,8 +319,8 @@ a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
 .trialbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 10px;padding:7px 12px;border-radius:999px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--paper));font-size:.85rem}
 .trialbar .tdot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);margin-right:4px}
 @media (prefers-reduced-motion:reduce){.trialnote{animation:none;box-shadow:0 0 12px 1px color-mix(in srgb,var(--gold) 40%,transparent)}}
-.proof{position:fixed;left:12px;bottom:14px;z-index:17;max-width:min(86vw,320px);display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:.9rem;line-height:1.3;opacity:0;transform:translateY(16px);pointer-events:none}
-.proof.dlbtn{position:fixed;background:color-mix(in srgb,var(--paper) 52%,transparent)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:var(--ink)!important;border-radius:999px!important;border:1px solid var(--dl-border)!important}   /* same orbiting light as the "Sign up for the free trial" button (.dlbtn), as a pill */
+.proof{position:fixed;left:12px;bottom:14px;z-index:17;max-width:min(86vw,320px);opacity:0;transform:translateY(16px);pointer-events:none}
+.proof .dlbtn{display:flex;align-items:center;gap:6px;--dl-fill:linear-gradient(var(--paper),var(--paper));color:var(--ink)!important;border-radius:999px!important;padding:9px 9px 9px 15px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:.9rem;line-height:1.3}   /* same orbiting light as the "Sign up for the free trial" button, as a pill */
 .proof.on{opacity:1;transform:none;pointer-events:auto}.proof b{font-weight:700}.proof .gdot{flex:none;margin-right:4px}
 .proof .px{flex:none;background:none;border:0;color:var(--muted);font-size:1.1rem;line-height:1;padding:4px 6px;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.proof{transition:opacity .35s ease,transform .35s ease}}
@@ -391,6 +391,15 @@ img.landlogo{aspect-ratio:1}
 .enr .num>span{grid-area:1/1}.enr .num .ghost{visibility:hidden}
 .enr .num .live{background:linear-gradient(#fff 30%,#96eaff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .enr .lab{font-family:"Source Sans 3",system-ui,sans-serif;font-weight:600;font-size:15px;color:#eef6fa}
+/* iPhone/iPad install guide (the owner, 28 Dec 2026): one picture and one tap per screen; the drawings are made here (no Apple screenshots) */
+.ig .igdots{display:flex;gap:6px;align-items:center;margin:0 0 10px;font-size:.85rem;color:var(--muted)}.ig .igdots i{width:22px;height:5px;border-radius:3px;background:var(--line)}.ig .igdots i.on{background:var(--sea)}.ig .igdots span{margin-left:auto}
+.ig .igpic{display:block;width:100%;max-width:400px;margin:0 auto 12px;border-radius:14px;border:1px solid var(--line);background:#dfe5ea}
+.ig .igt{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.65rem;line-height:1.1;margin:0 0 4px;outline:none}.ig .igs{margin:0 0 12px}
+.ig .igalt{display:flex;gap:10px;align-items:center;margin:0 0 8px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);font-size:.93rem;line-height:1.35}
+.ig .igalt svg{flex:none;width:26px;height:26px;color:var(--sea)}
+.ig .iglink{display:block;margin:0 0 4px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);font-size:.95rem;text-align:center;-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.ig .hit{animation:igHit 1.5s ease-in-out infinite}@keyframes igHit{0%,100%{opacity:1}50%{opacity:.45}}}
+@media (max-height:700px){.ig .igpic{max-width:235px;margin-bottom:8px}.ig .igs{margin-bottom:8px}.ig .igalt{padding:6px 10px;margin-bottom:6px;font-size:.9rem}}
 .landfacts{margin:0;font-size:13px;line-height:1.35;color:#96a8b8}
 :root[data-theme="dusk"] .landfacts{color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){
@@ -453,19 +462,22 @@ img.landlogo{aspect-ratio:1}
 .sr{position:absolute;left:-9999px}
 .overlay.top{z-index:60}
 
-/* ===== download button: glassy body + a light orbiting the border (all themes) ===== */
+/* ===== download button: solid body + a light orbiting the border (all themes) =====
+   No mask ("stencil") since 28 Dec 2026: on some iPhones it failed and the whole fan of light covered the words. The light is now painted UNDER an opaque body that fills
+   everything inside the 2px border, so only the border can show it. --dl-fill must stay opaque. */
 @property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}
-.dlbtn{position:relative;background:var(--dl-fill)!important;color:var(--dl-text)!important;border:1px solid var(--dl-border)!important;border-radius:14px!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 18px rgba(0,0,0,.18);transition:transform .12s ease}   /* no backdrop-filter: it would pull the halo in front */
-.dlbtn::before,.dlbtn::after{content:"";position:absolute;border-radius:inherit;pointer-events:none;
+.dlbtn{--dl-light:conic-gradient(from var(--angle),transparent 0deg,transparent 235deg,color-mix(in srgb,var(--spin-color) 25%,transparent) 300deg,var(--spin-color) 345deg,#fff 352deg,var(--spin-color) 357deg,transparent 360deg);
+  position:relative;color:var(--dl-text)!important;border:2px solid transparent!important;border-radius:14px!important;
+  background:var(--dl-fill) padding-box,var(--dl-light) border-box,linear-gradient(var(--dl-border),var(--dl-border)) border-box!important;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);transition:transform .12s ease;animation:dlspin var(--spin-duration) linear infinite}   /* no backdrop-filter: it would pull the halo in front */
+.dlbtn::after{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;pointer-events:none;filter:blur(10px);opacity:.9;
   background:conic-gradient(from var(--angle),transparent 0deg,transparent 235deg,color-mix(in srgb,var(--spin-color) 25%,transparent) 300deg,var(--spin-color) 345deg,#fff 352deg,var(--spin-color) 357deg,transparent 360deg);
-  animation:dlspin var(--spin-duration) linear infinite}
-.dlbtn::before{inset:-2px;padding:2px;z-index:1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.dlbtn::after{inset:-3px;z-index:-1;filter:blur(10px);opacity:.9}   /* the halo: a blurred copy BEHIND the button (no isolation on .dlbtn, so the button body covers it) */
+  animation:dlspin var(--spin-duration) linear infinite}   /* the halo: a blurred copy BEHIND the button (no isolation on .dlbtn, so the button body covers it) */
+.dlbtn:active::after{opacity:0}   /* a pressed (scaled) button would pull the halo in front of its body */
 @keyframes dlspin{to{--angle:360deg}}
 .dlbtn:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){
-  .dlbtn::before,.dlbtn::after{animation:none;background:var(--spin-color)}
+  .dlbtn{animation:none;--dl-light:linear-gradient(var(--spin-color),var(--spin-color))}.dlbtn::after{animation:none}
   .dlbtn::after{background:var(--spin-glow);opacity:.8}   /* still: a steady glowing border instead of the moving light */
 }
 
@@ -604,7 +616,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "73YwfW8sm6Tos8paPS/qIA==", "i": "Acf
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "9dbaa0dd4d7c";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "ae6527a92a92";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1421,7 +1433,7 @@ const FAQS = () => [
   ["How many devices can I use?", "New accounts can be used on 2 devices. If you need more, message our page: up to 3 devices at no extra cost. Using a different browser, or the installed app versus the browser, counts as another device."],
   ["Why was I logged out on my other phone?", "Your account can be open on one device at a time. When you log in on another device, the first one logs out to keep your account safe."],
   ["Can I study without internet?", "Yes. After the first opening, the installed app works offline. Your progress saves to your account when you are back online."],
-  ["How do I install the app?", [["First:", " open the link in Safari (iPhone) or Chrome (Android), not inside Messenger or Facebook. If it opened there, tap the ••• or ⋮ and choose Open in Safari or Chrome, or copy the link and paste it in the browser."], ["iPhone:", " in Safari, tap Share, then Add to Home Screen."], ["Android:", " in Chrome, tap ⋮, then Install app."], ["Computer:", " in Chrome or Edge, click the install icon in the address bar."]]],
+  ["How do I install the app?", [["First:", " open the link in Safari (iPhone) or Chrome (Android), not inside Messenger or Facebook. If it opened there, tap the ••• or ⋮ and choose Open in Safari or Chrome, or copy the link and paste it in the browser."], ["iPhone:", " in Safari, tap Share (the square with the arrow up). If you can\u2019t see it, tap the three lines or the three dots beside the web address, then Share. No icons? Tap the web address first. Then tap Add to Home Screen (tap View More first if it is not there), then Add."], ["Android:", " in Chrome, tap ⋮, then Install app."], ["Computer:", " in Chrome or Edge, click the install icon in the address bar."]]],
   ["Will my progress carry over to a new phone?", "Yes. Log in with the same account and your progress comes with it. You can also export it as a file from Settings."],
   ["What do “Confusing”, “NEW” and “Solution” mean?", [["Confusing:", " marks look-alike questions with different answers. Tap it to compare them."], ["NEW:", " marks questions added in a competence’s latest update."], ["Solution:", " shows the step-by-step working of calculation questions."]]],
   ["I think an answer is wrong. What should I do?", "Answers are kept exactly as in the question bank. Where a reference says something different, the explanation adds a “Note”. Send us the question on our Facebook page and we will look into it."],
@@ -2039,8 +2051,8 @@ function proofContext() { return !!(TRIAL.on || document.querySelector(".landing
 function proofShow() {
   const pool = PROOF.names.filter(n => n !== PROOF.last); if (!pool.length) return;
   const n = pool[Math.floor(Math.random() * pool.length)]; PROOF.last = n; PROOF.count++;
-  const t = PROOF_TXT(n), el = h("div", { class: "proof dlbtn", role: "status", "aria-live": "polite" }, h("span", { class: "gdot", "aria-hidden": "true" }), h("span", null, h("b", null, t[1]), t[2]),
-    h("button", { class: "px", type: "button", "aria-label": "Close", onclick: proofHide }, "×"));
+  const t = PROOF_TXT(n), el = h("div", { class: "proof", role: "status", "aria-live": "polite" }, h("div", { class: "dlbtn" }, h("span", { class: "gdot", "aria-hidden": "true" }), h("span", null, h("b", null, t[1]), t[2]),
+    h("button", { class: "px", type: "button", "aria-label": "Close", onclick: proofHide }, "×")));
   document.body.append(el); PROOF.el = el; void el.offsetWidth; el.classList.add("on");
   PROOF.hide = setTimeout(proofHide, 6500);
 }
@@ -4362,14 +4374,89 @@ function wantLanding() {                                    // only in a browser
   if (standalone() || !/^https?:$/.test(location.protocol)) return false;
   try { return !sessionStorage.getItem("deckland"); } catch (e) { return true; }
 }
-function installSteps() {
+/* Which iPhone guide to show. Safari's own number is "Version/NN" (Apple froze the "iPhone OS" number at 18 on purpose from iOS 26). The bar layout (Compact, Bottom, Top) cannot be read,
+   so every first step also says what to do when the picture does not match. Apps such as Messenger and Facebook open links in a window that does not call itself Safari. */
+function iosKind() {
+  const ua = navigator.userAgent, v = +((/Version\/(\d+)/.exec(ua) || [])[1] || 0);
+  if (/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|TikTok|musical_ly|Snapchat|GSA\//.test(ua)) return "app";
+  if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|YaBrowser|Brave/.test(ua)) return "other";
+  if (!v || !/Safari\//.test(ua)) return "app";
+  if (/iPad/.test(ua) || !/iPhone|iPod/.test(ua)) return "ipad";
+  return v >= 27 ? "ios27" : v >= 19 ? "ios26" : "ios18";
+}
+const IG = (() => {
+  const share = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${c || "#0a6cf0"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9.5H5.5V21.5h13V9.5H16M12 15V2.5M8.3 6 12 2.3 15.7 6"/></g>`;
+  const lines = (x, y) => `<path d="M${x} ${y}h16M${x} ${y + 6}h16M${x} ${y + 12}h10" stroke="#1c2730" stroke-width="2.4" stroke-linecap="round"/>`;
+  const T = (x, y, t, o) => `<text x="${x}" y="${y}" font-family="system-ui,-apple-system,sans-serif" font-size="${(o && o.s) || 14}" font-weight="${(o && o.w) || 500}" fill="${(o && o.f) || "#1c2730"}" text-anchor="${(o && o.a) || "start"}">${t}</text>`;
+  const hit = (x, y, w, hh, ax, ay, dir) => `<g class="hit" fill="none" stroke="#e8480c" stroke-width="4"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${w > 200 ? 14 : Math.min(w, hh) / 2}"/></g>` + (dir ? `<g fill="#e8480c">${dir === "down" ? `<path d="M${ax - 5} ${ay - 46}h10v24h11L${ax} ${ay} ${ax - 16} ${ay - 22}h11z"/>` : `<path d="M${ax - 5} ${ay + 46}h10V${ay + 22}h11L${ax} ${ay} ${ax - 16} ${ay + 22}h11z"/>`}</g>` : "");
+  const svg = (label, body) => `<svg class="igpic" viewBox="0 0 360 210" role="img" aria-label="${label}">${body}</svg>`;
+  const page = '<rect width="360" height="210" fill="#0c2436"/><g fill="#24455a"><rect x="60" y="22" width="240" height="14" rx="7"/><rect x="90" y="46" width="180" height="10" rx="5"/></g>';
+  const pill = (x, w) => `<rect x="${x}" y="146" width="${w}" height="46" rx="23" fill="#fff"/>`, addr = x => T(x, 174, "deck-reviewer", { a: "middle", s: 15 });
+  const chev = (x, y, c) => `<path d="M${x + 7} ${y - 8}l-8 8 8 8" fill="none" stroke="${c || "#1c2730"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const tabs = (x, y, c) => `<g fill="none" stroke="${c || "#1c2730"}" stroke-width="2.2"><rect x="${x}" y="${y + 5}" width="14" height="14" rx="3"/><path d="M${x + 5} ${y + 1}h11a3 3 0 0 1 3 3v11"/></g>`;
+  const reload = (x, y) => `<path d="M${x + 13} ${y + 3}a8 8 0 1 0 2 6M${x + 14} ${y - 2}v6h-6" fill="none" stroke="#1c2730" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const row = (y, t, icon, on) => `<rect x="30" y="${y}" width="300" height="40" rx="10" fill="${on ? "#fff" : "#f1f4f6"}"/>` + T(80, y + 26, t, { w: on ? 700 : 500, s: on ? 17 : 15, f: on ? "#101a22" : "#7b8892" }) + (icon || `<rect x="46" y="${y + 11}" width="18" height="18" rx="5" fill="#c9d2d9"/>`);
+  const plus = y => `<g fill="none" stroke="#0a6cf0" stroke-width="2.2" stroke-linecap="round"><rect x="45" y="${y + 10}" width="20" height="20" rx="5"/><path d="M55 ${y + 15}v10M50 ${y + 20}h10"/></g>`;
+  const list = (label, a, b, c, icon) => svg(label, '<rect width="360" height="210" fill="#dfe5ea"/>' + row(28, a) + row(84, b, icon, 1) + row(140, c) + hit(24, 79, 312, 50, 0, 0));
+  return {
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.5H5.5V21.5h13V9.5H16M12 15V2.5M8.3 6 12 2.3 15.7 6"/></svg>',
+    look: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="4"/><path d="M7 12h10"/></svg>',
+    bar27: svg("Bottom of Safari: the three lines, left of the web address, are circled", page + pill(16, 46) + chev(36, 169) + pill(72, 216) + lines(90, 163) + addr(184) + reload(254, 161) + pill(298, 46) + tabs(312, 158) + hit(78, 147, 42, 44, 99, 138, "down")),
+    bar26: svg("Bottom of Safari: the three dots, right of the web address, are circled", page + pill(16, 46) + chev(36, 169) + pill(72, 216) + addr(170) + reload(254, 161) + pill(298, 46) + '<g fill="#1c2730"><circle cx="312" cy="169" r="2.8"/><circle cx="321" cy="169" r="2.8"/><circle cx="330" cy="169" r="2.8"/></g>' + hit(296, 144, 50, 50, 321, 136, "down")),
+    bar18: svg("Bottom of Safari: the Share button in the middle is circled", page + '<rect y="116" width="360" height="94" fill="#f4f6f8"/><rect x="16" y="123" width="328" height="34" rx="10" fill="#fff"/>' + T(180, 145, "deck-reviewer", { a: "middle", s: 14 }) + chev(34, 183, "#0a6cf0") + `<path d="M103 175l8 8-8 8" fill="none" stroke="#b6c0c8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` + share(168, 171, 1) + '<path d="M250 176c-4-3-9-3-12-2v17c4-1 8-1 12 2 4-3 8-3 12-2v-17c-3-1-8-1-12 2zv17" fill="none" stroke="#0a6cf0" stroke-width="2.2" stroke-linejoin="round"/>' + tabs(316, 174, "#0a6cf0") + hit(158, 163, 44, 42, 180, 112, "down")),
+    ipad: svg("Top of Safari on an iPad: the Share button at the top right is circled", '<rect width="360" height="210" fill="#0c2436"/><rect width="360" height="56" fill="#f4f6f8"/><rect x="80" y="12" width="164" height="32" rx="10" fill="#fff"/>' + T(162, 33, "deck-reviewer", { a: "middle", s: 14 }) + chev(20, 28, "#0a6cf0") + share(260, 15, 1) + '<path d="M303 28h16M311 20v16" stroke="#0a6cf0" stroke-width="2.4" stroke-linecap="round"/>' + tabs(329, 18, "#0a6cf0") + hit(250, 6, 44, 44, 272, 60, "up") + '<g fill="#24455a"><rect x="40" y="130" width="280" height="14" rx="7"/><rect x="80" y="156" width="200" height="10" rx="5"/></g>'),
+    menu: list("The menu that opens: Share is circled", "Bookmarks", "Share", "Find on Page", share(43, 92, 1)),
+    a2hs: list("The Share list: Add to Home Screen is circled", "Add to Favorites", "Add to Home Screen", "Print", plus(84)),
+    menu27: list("The menu that opens: Share is circled, second from the top", "Ask Siri", "Share", "Add to Bookmarks", share(43, 92, 1)),
+    more: svg("The Share sheet: the round View More button, the last one in the row, is circled", '<rect width="360" height="210" fill="#dfe5ea"/><g fill="#c3ccd3"><circle cx="58" cy="34" r="20"/><circle cx="139" cy="34" r="20"/><circle cx="220" cy="34" r="20"/><circle cx="301" cy="34" r="20"/></g><path d="M20 72h320" stroke="#c3ccd3" stroke-width="1.5"/>'
+      + [["Copy", ""], ["Add to", "Bookmarks"], ["Add to", "Reading List"]].map((t, k) => `<circle cx="${58 + k * 81}" cy="136" r="24" fill="#f1f4f6"/><rect x="${50 + k * 81}" y="128" width="16" height="16" rx="4" fill="#c9d2d9"/>` + T(58 + k * 81, 178, t[0], { a: "middle", s: 11, f: "#7b8892" }) + T(58 + k * 81, 191, t[1], { a: "middle", s: 11, f: "#7b8892" })).join("")
+      + '<circle cx="301" cy="136" r="24" fill="#fff"/><path d="M292 132l9 9 9-9" fill="none" stroke="#101a22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' + T(301, 182, "View More", { a: "middle", w: 700, s: 14 }) + hit(272, 107, 58, 58, 301, 100, "down")),
+    a2hs27: list("The longer list: Add to Home Screen is circled", "Find on Page", "Add to Home Screen", "Markup", plus(84)),
+    add: svg("The last screen: the Add button at the top right is circled", '<rect width="360" height="210" fill="#dfe5ea"/>' + T(22, 40, "Cancel", { f: "#0a6cf0", s: 15 }) + T(180, 40, "Add to Home Screen", { a: "middle", w: 700, s: 15 }) + T(326, 40, "Add", { a: "middle", w: 700, s: 17, f: "#0a6cf0" }) + hit(300, 16, 52, 38, 326, 62, "up") + '<rect x="22" y="118" width="316" height="68" rx="12" fill="#fff"/><rect x="34" y="128" width="48" height="48" rx="11" fill="#092030"/><path d="M58 136v26M51 142h14M46 154c1 7 6 9 12 9s11-2 12-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="58" cy="135" r="2.6" fill="#f2b84b"/>' + T(96, 158, "Deck Review", { s: 17, w: 600 })),
+    addApp: svg("The last screen: Open as Web App is on and the Add button at the top right is circled", '<rect width="360" height="210" fill="#dfe5ea"/>' + T(22, 40, "Cancel", { f: "#0a6cf0", s: 15 }) + T(180, 40, "Add to Home Screen", { a: "middle", w: 700, s: 15 }) + T(326, 40, "Add", { a: "middle", w: 700, s: 17, f: "#0a6cf0" }) + hit(300, 16, 52, 38, 326, 62, "up") + '<rect x="22" y="86" width="190" height="62" rx="12" fill="#fff"/><g transform="translate(0 -35)"><rect x="34" y="128" width="48" height="48" rx="11" fill="#092030"/><path d="M58 136v26M51 142h14M46 154c1 7 6 9 12 9s11-2 12-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="58" cy="135" r="2.6" fill="#f2b84b"/></g>' + T(96, 123, "Deck Review", { s: 17, w: 600 }) + '<rect x="22" y="158" width="316" height="40" rx="12" fill="#fff"/><rect x="278" y="165" width="46" height="26" rx="13" fill="#34c759"/><circle cx="311" cy="178" r="11" fill="#fff"/>' + T(36, 183, "Open as Web App", { s: 15 })),
+  };
+})();
+function iosGuide() {
+  const kind = iosKind(), link = location.origin + "/";
+  const altShare = "See this square with an arrow up? Tap it instead, then go on from picture 3.", noIcons = "No icons? Tap the web address first.";
+  if (kind === "app" || kind === "other") {
+    const cp = h("button", { class: "btn", type: "button", onclick: async () => {
+      let ok = false; try { await navigator.clipboard.writeText(link); ok = true; } catch (e) { const t = h("textarea", { style: "position:fixed;opacity:0" }, link); document.body.append(t); t.select(); try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); }
+      cp.textContent = ok ? "Copied. Now paste it in Safari" : "Press and hold the link to copy it"; } }, "Copy link");
+    const s = sheet("Install Deck Review", h("div", { class: "ig" }, h("p", { class: "igt" }, "Open in Safari first"),
+      h("p", { class: "igs" }, kind === "app" ? "This page opened inside another app, such as Messenger or Facebook. Tap the \u2022\u2022\u2022 or the compass icon, then Open in Safari." : "On iPhone, the steps are made for Safari, the browser with the blue compass."),
+      h("p", { class: "igs" }, kind === "app" ? "Can\u2019t find it? Copy the link, open Safari, paste it in the address bar, then tap Download again." : "Copy the link, open Safari, paste it in the address bar, then tap Download again."),
+      h("div", { class: "iglink" }, link), cp, h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Close")));
+    return;
+  }
+  const a2 = [IG.a2hs, "Tap Add to Home Screen", "Scroll down the list to find it.", [["look", "Not there? Tap View More, or Edit Actions at the end of the list."]]], add = [IG.add, "Tap Add", "Deck Review is now on your home screen. Open it from there: it works without internet."];
+  const addApp = [IG.addApp, "Tap Add", "Keep Open as Web App on. Then open Deck Review from your home screen: it works without internet."];
+  const menu = [IG.menu, "Tap Share", "It is the square with the arrow up."];
+  const menu27 = [IG.menu27, "Tap Share", "The square with the arrow up, near the top of the menu."], more = [IG.more, "Tap View More", "The last round button in the row.", [["look", "It says View Less? The list is already open. Go on."]]];   // from the owner's own iPhone, 28 Dec 2026
+  const a27 = [IG.a2hs27, "Tap Add to Home Screen", "Scroll down the list to find it.", [["look", "Not there? Tap Edit Actions at the end of the list."]]];
+  const hidden = ["share", "Can\u2019t see it? Tap the three lines or the three dots beside the web address, then tap Share."];
+  const steps = kind === "ios27" ? [[IG.bar27, "Tap the three lines", "At the bottom, left of the web address.", [["share", altShare], ["look", noIcons]]], menu27, more, a27, addApp]
+    : kind === "ios26" ? [[IG.bar26, "Tap the three dots", "At the bottom, right of the web address.", [["share", altShare], ["look", noIcons]]], menu, a2, addApp]
+    : kind === "ipad" ? [[IG.ipad, "Tap Share", "The square with the arrow up, at the top right.", [hidden, ["look", noIcons]]], a2, add]
+    : [[IG.bar18, "Tap Share", "The square with the arrow up, at the bottom.", [hidden, ["look", noIcons]]], a2, add];
+  let i = 0; const box = h("div", { class: "ig" }), s = sheet("Install Deck Review", box);
+  const draw = focus => {
+    const [pic, t, sub, alts] = steps[i], last = i === steps.length - 1, ttl = h("p", { class: "igt", tabindex: "-1" }, t);
+    box.replaceChildren(...[h("div", { class: "igdots" }, steps.map((x, k) => h("i", { class: k <= i ? "on" : "" })), h("span", null, "Step " + (i + 1) + " of " + steps.length)),
+      h("div", { svg: pic }), ttl, h("p", { class: "igs" }, sub), i ? null : h("p", { class: "igs" }, h("b", null, "Look at all " + steps.length + " pictures first, then do it."), " Safari\u2019s menu will cover this page."), ...(alts || []).map(([ic, tx]) => h("div", { class: "igalt" }, h("span", { style: "display:inline-flex", svg: IG[ic] }), h("span", null, tx))),
+      h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: () => { if (!i) return s.close(); i--; draw(true); } }, i ? "Back" : "Close"),
+        h("button", { class: "btn", type: "button", onclick: () => { if (last) return s.close(); i++; draw(true); } }, last ? "Done" : "Next"))].filter(Boolean));
+    s.el.scrollTop = 0; if (focus) ttl.focus({ preventScroll: true });
+  };
+  draw(true);
+}
+function installSteps(ios = IOS) {
+  if (ios) return iosGuide();
   // step 1 (the owner, 1 Dec 2026): the link is often sent in Messenger, which opens it in its own built-in browser that cannot install the app: open it in the real browser first
-  const ua = navigator.userAgent, ios = IOS;
-  const first = ios ? "Open this link in Safari first. If it opened inside Messenger or Facebook, tap the \u2022\u2022\u2022 (or the compass icon) and choose Open in Safari, or copy the link and paste it in Safari. Apple only lets Safari install apps."
-    : /Android/.test(ua) ? "Open this link in Chrome first. If it opened inside Messenger or Facebook, tap the \u22EE or \u2022\u2022\u2022 at the top right and choose Open in Chrome (or Open in browser), or copy the link and paste it in Chrome."
+  const ua = navigator.userAgent;
+  const first = /Android/.test(ua) ? "Open this link in Chrome first. If it opened inside Messenger or Facebook, tap the \u22EE or \u2022\u2022\u2022 at the top right and choose Open in Chrome (or Open in browser), or copy the link and paste it in Chrome."
     : "Open this link in Chrome or Edge first (not inside Messenger or Facebook). If it opened in another program, copy the link and paste it in Chrome or Edge.";
-  const steps = ios ? [first, "Tap the Share button (the square with the arrow up) at the bottom of Safari.", "Scroll down and tap Add to Home Screen, then Add. Deck Review appears on your home screen."]
-    : /Android/.test(ua) ? [first, "In Chrome, tap the menu (\u22EE) at the top right.", "Tap Install app (or Add to Home screen), then Install. Deck Review appears with your other apps."]
+  const steps = /Android/.test(ua) ? [first, "In Chrome, tap the menu (\u22EE) at the top right.", "Tap Install app (or Add to Home screen), then Install. Deck Review appears with your other apps."]
     : [first, "Click the install icon at the right end of the address bar (a screen with a small arrow), or open the browser menu and choose Install Deck Management Review.", "Then open Deck Review like any other program."];
   const s = sheet("Install Deck Review", [h("ol", { class: "cmplist" }, steps.map(t => h("li", null, t))),
     h("p", { class: "small muted" }, "It opens full screen with its own icon and works without internet after the first time."),
