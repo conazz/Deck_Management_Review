@@ -372,10 +372,36 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
 /* loading page (night sea; the ship's lights gather into a vessel seen head-on). Same look in every theme. */
-.landing{position:fixed;inset:0;z-index:15;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 0%,#12304a 0%,#0b2236 45%,#092030 100%);color:#f2ead8;text-align:center}
-.landlogo{width:min(72vw,320px);height:auto;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.landing{position:fixed;inset:0;z-index:15;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 0%,#12304a 0%,#0b2236 45%,#092030 100%);color:#f2ead8;text-align:center}
+img.landlogo{aspect-ratio:1}
+.landlogo{flex:none;width:min(72vw,320px);width:min(72vw,320px,36vh);height:auto;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .landlogo.svg{width:min(34vw,140px);box-shadow:none}.landlogo.svg svg{width:100%;height:auto}
 .landsub{margin:0 0 6px;font-size:.95rem;letter-spacing:.06em;color:#b9c6d4}
+/* "110+ enrolled users" (the owner, 28 Dec 2026): a slim glass pill with an aqua neon glow, right under the logo. Only opacity and transform are animated: two blurred layers that cross-fade. */
+.enrslot{flex:none;position:relative;height:35px;margin-top:6px;z-index:0}
+.enr{position:relative;display:inline-flex;align-items:center;gap:6px;height:35px;padding:0 15px 0 13px;border-radius:999px;white-space:nowrap;opacity:0}
+.enr.on{opacity:1}
+.enr .glass{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;background:linear-gradient(#123e5c,#081e34);box-shadow:inset 0 0 0 1px rgba(120,226,255,.6),inset 0 0 9px rgba(64,214,255,.38)}
+.enr .sweep{position:absolute;top:0;bottom:0;left:0;width:46px;background:linear-gradient(100deg,transparent,rgba(200,245,255,.5),transparent);opacity:0}
+.enr .glow{position:absolute;inset:-5px;border-radius:inherit;z-index:-2;filter:blur(13px);opacity:.62}
+.enr .g1{background:linear-gradient(95deg,#40d6ff,#4884ff 55%,#38f0d6)}.enr .g2{background:linear-gradient(95deg,#38f0d6,#40d6ff 50%,#4884ff);opacity:.3}
+.enr .ring{position:absolute;inset:0;border-radius:inherit;z-index:-1;border:2px solid #8ceaff;opacity:0}
+.enr svg{width:19px;height:19px;flex:none;color:#78e2ff}
+.enr .num{display:inline-grid;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:26px;line-height:32px;margin-top:-1px;font-variant-numeric:tabular-nums;text-align:left;filter:drop-shadow(0 0 5px rgba(64,214,255,.55))}
+.enr .num>span{grid-area:1/1}.enr .num .ghost{visibility:hidden}
+.enr .num .live{background:linear-gradient(#fff 30%,#96eaff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.enr .lab{font-family:"Source Sans 3",system-ui,sans-serif;font-weight:600;font-size:15px;color:#eef6fa}
+.landfacts{margin:0;font-size:13px;line-height:1.35;color:#96a8b8}
+:root[data-theme="dusk"] .landfacts{color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  .enr{transition:opacity .45s ease}
+  .enr.live .g1{animation:enrA 5.2s ease-in-out infinite}.enr.live .g2{animation:enrB 5.2s ease-in-out infinite}
+  .enr.live .ring{animation:enrRing .8s ease-out 1 both}.enr.live .sweep{animation:enrSweep .9s ease-in-out 1s 1 both}
+}
+@keyframes enrA{0%{opacity:1}25%{opacity:.4}50%{opacity:.62}75%{opacity:.3}100%{opacity:1}}
+@keyframes enrB{0%{opacity:.7}25%{opacity:.2}50%{opacity:.85}75%{opacity:.3}100%{opacity:.7}}
+@keyframes enrRing{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.16,1.75)}}
+@keyframes enrSweep{0%{opacity:0;transform:translateX(-50px)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(260px)}}
 .landbtn{width:min(86vw,340px);min-height:54px;border-radius:10px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:.04em;cursor:pointer}
 .landbtn.dl{background:transparent;color:#f2b84b;border:2px solid #f2b84b}
 .landbtn.go{background:#f2b84b;color:#092030;border:2px solid #f2b84b}
@@ -443,13 +469,16 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   .dlbtn::after{background:var(--spin-glow);opacity:.8}   /* still: a steady glowing border instead of the moving light */
 }
 
-/* ===== "Message us on Facebook" button: gold, Facebook logo, soft pulsing glow (the owner, 12 Dec 2026, from his screen recording) ===== */
-.fbbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;background:#EBB84C!important;color:#14202B!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:12px!important;text-decoration:none;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px 1px rgba(235,184,76,.45);animation:fbglow 2.6s ease-in-out infinite;transition:transform .12s ease}
+/* ===== "Message us on Facebook" button: gold, Facebook logo (the owner, 12 Dec 2026). Animation copied from the owner's C11 Practice Exam app (the owner, 23 and 28 Dec 2026): a gentle 3 px bounce every 2.4 s and a light that sweeps across every 3 s; it replaced the pulsing glow.
+   Only transform is animated (C11 moves `left`; same path here: 190% of the button = 475% of the 40% wide light), so it stays light on cheap phones. ===== */
+.fbbtn{position:relative;overflow:hidden;display:flex!important;align-items:center;justify-content:center;gap:10px;background:#EBB84C!important;color:#14202B!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:12px!important;text-decoration:none;
+  box-shadow:0 0 0 2px rgba(242,184,75,.35),0 10px 24px rgba(242,184,75,.35);animation:fbBounce 2.4s ease-in-out infinite;transition:scale .12s ease}
 .fbbtn .fbic{width:24px;height:24px;display:inline-flex;flex:none}.fbbtn .fbic svg{width:100%;height:100%}
-.fbbtn:active{transform:scale(.97)}
-@keyframes fbglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 8px 0 rgba(235,184,76,.30)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 20px 3px rgba(235,184,76,.62)}}
-@media (prefers-reduced-motion:reduce){.fbbtn{animation:none}}
+.fbbtn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);pointer-events:none;animation:fbShine 3s ease-in-out infinite}
+.fbbtn:active{scale:.97}
+@keyframes fbBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes fbShine{0%,55%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(475%) skewX(-20deg)}}
+@media (prefers-reduced-motion:reduce){.fbbtn,.fbbtn::after{animation:none}}
 
 /* ===== DUSK THEME: the look (only when Dusk is chosen; Day and Night are unchanged) ===== */
 .duskonly{display:none!important}
@@ -575,7 +604,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "73YwfW8sm6Tos8paPS/qIA==", "i": "Acf
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "6a80f6506256";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "9dbaa0dd4d7c";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1968,21 +1997,42 @@ async function trialTick() {
    1st: 30 seconds into the trial; 2nd: when 30 minutes are left; 3rd: when 10 minutes are left; at least 25 minutes apart; shown at most 3 times per trial.
    The counts are kept on the phone only (nothing is sent to the admin). The button opens the page's Facebook link (FB_PAGE). */
 const PROMO_STAGES = [s => TRIAL_MS - s >= 30000, s => s <= 30 * 60000, s => s <= 10 * 60000];   // s = time left in ms
-/* "just got the full version" card (the owner, 9 Dec 2026): on the landing page, the login page and during the free trial. Names come from config/proof,
+/* "joined the reviewer" card (the owner, 9 Dec 2026; wording 28 Dec 2026, was "availed Full version", which was not true for 1 and 2 function plans): on the landing page, the login page and during the free trial. Names come from config/proof,
    written by the admin page: only the first 3 letters of an active account's name plus stars, never an email. Read without login (public record). */
-const PROOF = { names: null, loading: false, next: 0, last: "", count: 0, el: null, hide: 0 };
-const PROOF_TXT = n => [["", n, " availed Full version"], ["", n, " availed the Full version"], ["", n, " got the Full version"]][Math.floor(Math.random() * 3)];
+const PROOF = { names: null, enrolled: 0, loading: false, next: 0, last: "", count: 0, el: null, hide: 0 };
+const PROOF_TXT = n => ["", n, " joined the reviewer"];
 async function proofLoad() {
   if (PROOF.names || PROOF.loading) return; PROOF.loading = true;
   try {
-    if (window.__PROOF_MOCK) PROOF.names = window.__PROOF_MOCK.slice();
+    if (window.__PROOF_MOCK) { PROOF.names = window.__PROOF_MOCK.slice(); PROOF.enrolled = +window.__ENROLLED_MOCK || 0; }
     else if (FB && FB.projectId) {
       const r = await fetch("https://firestore.googleapis.com/v1/projects/" + FB.projectId + "/databases/(default)/documents/config/proof?key=" + encodeURIComponent(FB.apiKey), { cache: "no-store" });
       const d = r.ok ? await r.json() : null, v = d && d.fields && d.fields.names && d.fields.names.arrayValue && d.fields.names.arrayValue.values;
       PROOF.names = (v || []).map(x => x.stringValue).filter(s => typeof s === "string" && /^[a-z0-9]{1,3}\*{4}$/i.test(s));
+      const en = d && d.fields && d.fields.enrolled; PROOF.enrolled = en ? Math.floor(+en.integerValue) || 0 : 0;
     } else PROOF.names = [];
   } catch (e) { PROOF.names = []; }
   PROOF.loading = false;
+}
+/* "110+ enrolled users" on the first page (the owner, 28 Dec 2026). config/proof.enrolled = approved, not paused, not admin; written by the admin page, +1/-1 by the bot.
+   Shown rounded down to the ten; nothing shows below 100, offline or when the read fails (the space stays, so the buttons never jump). It counts up once to the real number: no fake ticking. */
+const ENR_MIN = 100, PEOPLE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.7"/><path d="M1.8 19.5c0-4 3.2-6.4 7.2-6.4s7.2 2.4 7.2 6.4z"/><path d="M15.3 4.6a3.5 3.5 0 0 1 0 6.8 5.4 5.4 0 0 0 0-6.8zM17.9 19.5h4.3c0-3.4-2.2-5.7-5.4-6.1 1 1.5 1.3 3.7 1.1 6.1z"/></svg>';
+async function enrolledShow(slot) {
+  await proofLoad();
+  for (let i = 0; PROOF.loading && i < 40; i++) await new Promise(r => setTimeout(r, 250));
+  for (let i = 0, l; i < 150 && (l = document.getElementById("loader")) && !l.classList.contains("done"); i++) await new Promise(r => setTimeout(r, 100));   // the opening animation covers the page: count only when it can be seen
+  if (!slot.isConnected || slot.firstChild || !(PROOF.enrolled >= ENR_MIN)) return;
+  const n = Math.floor(PROOF.enrolled / 10) * 10, end = n.toLocaleString("en-US") + "+", live = h("span", { class: "live" }, "0");
+  const el = h("div", { class: "enr", role: "img", "aria-label": "More than " + n.toLocaleString("en-US") + " enrolled users" },
+    h("span", { class: "glow g1" }), h("span", { class: "glow g2" }), h("span", { class: "ring" }), h("span", { class: "glass" }, h("span", { class: "sweep" })),
+    h("span", { style: "display:inline-flex", svg: PEOPLE_SVG }), h("span", { class: "num" }, h("span", { class: "ghost" }, end), live), h("span", { class: "lab" }, "enrolled users"));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { live.textContent = end; slot.append(el); el.classList.add("on"); return; }
+  slot.append(el); void el.offsetWidth; el.classList.add("on");
+  let t0 = 0;
+  const step = t => { if (!el.isConnected) return; t0 = t0 || t; const k = Math.min(1, (t - t0) / 1300);
+    if (k < 1) { live.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US"); return requestAnimationFrame(step); }
+    live.textContent = end; el.classList.add("live"); };
+  requestAnimationFrame(step);
 }
 function proofHide() { clearTimeout(PROOF.hide); if (PROOF.el) { const el = PROOF.el; PROOF.el = null; el.classList.remove("on"); setTimeout(() => el.remove(), 450); } }
 function proofContext() { return !!(TRIAL.on || document.querySelector(".landing") || document.getElementById("em")); }
@@ -4332,7 +4382,9 @@ function viewLanding(next) {
   const logo = h("img", { class: "landlogo", src: "logo-512.png", alt: "Deck Management Review" });
   logo.addEventListener("error", () => { const f = h("div", { class: "landlogo svg", svg: LOGO_SVG }); logo.replaceWith(f); });
   const go2 = () => { try { sessionStorage.setItem("deckland", "1"); } catch (e) {} next(); };
-  app.replaceChildren(h("div", { class: "landing" }, logo,
+  const slot = navigator.onLine === false ? null : h("div", { class: "enrslot" });
+  app.replaceChildren(h("div", { class: "landing" }, logo, slot,
+    h("p", { class: "landfacts" }, (+FULL_TOTAL).toLocaleString("en-US") + " questions · " + FULL_COMP + " competences · free " + TRIAL_MS / 3600000 + "-hour trial"),
     h("p", { class: "landsub" }, "Management-level deck exam reviewer"),
     onOld() ? h("div", { class: "movedland" }, h("b", null, "We moved to a new address."), h("p", null, "Open it, log in with the same account, and install the app again."),
       h("a", { class: "landbtn go", href: NEW_URL, target: "_blank", rel: "noopener noreferrer" }, "Open the new address")) : null,
@@ -4341,6 +4393,7 @@ function viewLanding(next) {
       installSteps(); } }, label),
     h("button", { class: "landbtn go", type: "button", onclick: go2 }, "Review now"),
     h("p", { class: "landnote" }, "Already installed? Open Deck Review from your home screen. It works without internet."), h("div", { class: "landdisc" }, disclaimerEl())));
+  if (slot) enrolledShow(slot).catch(() => {});             // after the page is drawn: it never delays the buttons
 }
 function registerSW() {                                    // installable app + opens offline (not when opened as a local file)
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
