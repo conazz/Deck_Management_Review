@@ -581,9 +581,20 @@ img.landlogo{aspect-ratio:1}
 .card.streakc{display:block}.card.streakc>.stflame{float:left;margin:0 12px 6px 0}
 .wdots{display:flex;gap:6px;margin:6px 0 2px}.wd{display:flex;flex-direction:column;align-items:center;gap:2px}.wd i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:block}
 .wd small{font-size:.68rem;color:var(--muted)}.wd.on i{background:#E8742A;border-color:#E8742A}.wd.today i{box-shadow:0 0 0 2px color-mix(in srgb,#E8742A 45%,transparent)}.wd.fut i{opacity:.45}
-.actg{clear:both}.agrid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-flow:row;gap:3px;max-width:200px}.agrid i,.alegend i{display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--line) 55%,transparent)}
-.agrid i.l1,.alegend i.l1{background:rgba(232,116,42,.3)}.agrid i.l2,.alegend i.l2{background:rgba(232,116,42,.65)}.agrid i.l3,.alegend i.l3{background:#E8742A}.agrid i.fut{opacity:.35}
-.alegend{display:flex;align-items:center;gap:4px;margin-top:6px}.alegend i{width:12px;height:12px;aspect-ratio:auto}
+.actg{clear:both}
+/* study streak bars (the owner, 28 Dec 2026), the same as on the admin page: one bar per day, 8 weeks, today at the right end */
+.sbars{position:relative;display:flex;height:112px;margin:14px 0 0;padding-left:30px;touch-action:pan-y;cursor:pointer;outline-offset:4px}
+.sbars .d{flex:1 1 0;min-width:0;position:relative;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.sbars .d i{display:block;width:calc(100% - 2px);max-width:24px;min-height:3px;border-radius:3px 3px 0 0;background:color-mix(in srgb,#E8742A 58%,var(--paper))}
+.sbars .d.ok i{background:#E8742A}.sbars .d.none i{display:none}
+.sbars .d.sel{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.sbars .ln{position:absolute;left:30px;right:0;border-top:1px dashed var(--muted);opacity:.55;pointer-events:none}.sbars .ln.top{border-top:1px solid var(--line);opacity:1}
+.sbars .y{position:absolute;left:0;width:25px;text-align:right;font-size:.7rem;line-height:1;color:var(--muted);transform:translateY(50%)}
+.swk{display:flex;margin:4px 0 0;padding-left:30px;font-size:.7rem;color:var(--muted)}.swk span{flex:7 1 0;min-width:0;white-space:nowrap}
+@media (max-width:480px){.swk span:nth-child(even){visibility:hidden}}
+.sread{margin:6px 0 0;min-height:1.45em}
+.slegend{display:flex;flex-wrap:wrap;gap:3px 14px;margin:6px 0 0}.slegend span{display:inline-flex;align-items:center;gap:6px}.slegend i{width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,#E8742A 58%,var(--paper))}.slegend i.ok{background:#E8742A}
+.slegend i.dash{height:0;width:14px;border-radius:0;background:none;border-top:1px dashed var(--muted)}
 .hwrap{display:block}.hchart{display:block;width:100%;height:auto}.hchart .hgrid{stroke:color-mix(in srgb,var(--line) 70%,transparent);stroke-width:1}
 .hchart .hlab{fill:var(--muted);font:600 10px "Source Sans 3",system-ui,sans-serif}.hchart .h70{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;opacity:.6}.hchart .h70t{fill:var(--ink)}
 .hchart .hline{fill:none;stroke:var(--sea);stroke-width:2.5;stroke-linejoin:round}.hchart .hdot{stroke:var(--paper);stroke-width:2}.hchart .hdot.ok{fill:var(--stbd)}.hchart .hdot.bad{fill:var(--port)}
@@ -616,7 +627,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "73YwfW8sm6Tos8paPS/qIA==", "i": "Acf
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "ae6527a92a92";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "4da21a2a8dad";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -2987,13 +2998,26 @@ function streakCard(page) {
     : "Answer 20 questions in a day (or finish a mock exam) to start a streak.";
   const inner = [h("span", { class: "stflame" + (si.n ? " on" : ""), svg: FLAME_SVG, "aria-hidden": "true" }),
     h("span", { class: "mtext" }, h("b", null, si.n ? si.n + "-day streak" : "Study streak"), h("span", { class: "rdline small muted" }, "Best: " + plural(si.best, "day")), weekDots(), h("span", { class: "rdline" }, line))];
-  return page ? h("div", { class: "card streakc" }, inner, page === "grid" ? actGrid() : null) : h("button", { class: "modecard mb streakc", type: "button", onclick: () => go("#/ready") }, inner);
+  return page ? h("div", { class: "card streakc" }, inner, page === "bars" ? streakBars() : null) : h("button", { class: "modecard mb streakc", type: "button", onclick: () => go("#/ready") }, inner);
 }
-function actGrid() {                                         // the last 8 weeks, one square per day (darker = more answers)
-  const today = dayKey(), wd = (examDateOf(today).getDay() + 6) % 7, start = addDays(today, -wd - 49), cells = [];
-  for (let i = 0; i < 56; i++) { const d = addDays(start, i), r = dayGet(d), lv = d > today ? "fut" : !r.n && !r.x ? "l0" : studied(d) ? (r.n >= 100 ? "l3" : "l2") : "l1"; cells.push(h("i", { class: lv, title: d + ": " + r.n + " answers" })); }
-  return h("div", { class: "actg" }, h("div", { class: "small muted", style: "margin:10px 0 4px" }, "Last 8 weeks (each square is a day)"), h("div", { class: "agrid" }, cells),
-    h("div", { class: "small muted alegend" }, "Less ", h("i", { class: "l0" }), h("i", { class: "l1" }), h("i", { class: "l2" }), h("i", { class: "l3" }), " More"));
+/* one bar per day, the last 56 days, today at the right end; the same chart as on the admin page (streakBars in admin.html): keep the two alike. Only the look: the streak is counted by studied(). */
+function streakBars() {
+  const N = 56, today = dayKey(), list = []; for (let i = 0; i < N; i++) { const d = addDays(today, i - N + 1), r = dayGet(d); list.push({ d, n: r.n || 0, x: r.x || 0, ok: studied(d) }); }
+  const most = Math.max(...list.map(o => o.n)), step = most > 400 ? 100 : most > 100 ? 50 : 20, top = Math.max(40, Math.ceil(most / step) * step), pc = n => n / top * 100;
+  const day = (k, wd) => { return examDateOf(k).toLocaleDateString("en-US", Object.assign({ month: "short", day: "numeric" }, wd ? { weekday: "short" } : {})); };
+  const say = o => (o.d === today ? "Today" : day(o.d, true)) + ": " + (o.n || o.x ? plural(o.n, "answer") + (o.x ? ", " + plural(o.x, "mock exam") : "") + (o.ok ? " · counts for the streak" : " · under 20, does not count") : "no study");
+  const read = h("p", { class: "small sread", "aria-live": "polite" });
+  const cols = list.map(o => h("div", { class: "d" + (o.ok ? " ok" : "") + (o.n || o.x ? "" : " none") }, h("i", { style: "height:" + pc(o.n) + "%" })));
+  let at = N - 1; const pick = i => { cols[at].classList.remove("sel"); at = Math.max(0, Math.min(N - 1, i)); cols[at].classList.add("sel"); read.textContent = say(list[at]); };
+  const point = e => { const a = cols[0].getBoundingClientRect().left, b = cols[N - 1].getBoundingClientRect().right; if (b > a) pick(Math.floor((e.clientX - a) / (b - a) * N)); };
+  const box = h("div", { class: "sbars", role: "group", tabindex: "0", "aria-label": "Answers per day, last 8 weeks. Use the left and right arrow keys to read each day." },
+    cols, h("span", { class: "ln top", style: "bottom:100%" }), h("span", { class: "ln", style: "bottom:" + pc(STREAK_MIN) + "%" }), h("span", { class: "y", style: "bottom:100%" }, String(top)), h("span", { class: "y", style: "bottom:0" }, "0"));
+  box.addEventListener("pointermove", point); box.addEventListener("click", point);
+  box.addEventListener("keydown", e => { const k = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: N - 1 }[e.key]; if (k !== undefined) { e.preventDefault(); pick(k); } });
+  pick(N - 1);
+  return h("div", { class: "actg" }, h("p", { class: "small muted", style: "margin:10px 0 0" }, "Answers per day, last 8 weeks (today at the right)"), box,
+    h("div", { class: "swk", "aria-hidden": "true" }, Array.from({ length: 8 }, (_, w) => h("span", null, day(list[w * 7].d)))), read,
+    h("div", { class: "slegend small muted" }, h("span", null, h("i", { class: "ok" }), "Counts for the streak"), h("span", null, h("i"), "Studied, under 20 answers"), h("span", null, h("i", { class: "dash" }), "20 answers")));
 }
 function readyCard() {
   const ex = scoredExams(); if (!ex.length) return null;
@@ -3046,7 +3070,7 @@ function viewReady() {
   else for (const g of ["F1", "F2", "F3"]) { const l = ex.filter(e => e.g === g); if (l.length) { out.push(h("h2", null, g + " · " + B.groups[g])); l.forEach(e => out.push(row(e))); } }
   const asr = B.exams.filter(e => !EXAM_ITEMS[e.id]);
   if (asr.length) { out.push(h("h2", null, "Assorted")); asr.forEach(e => out.push(row(e))); }
-  const body = [gauge, planCardEl(), streakCard("grid"), mock, h("h2", null, "Competences"), sortRow, out];
+  const body = [gauge, planCardEl(), streakCard("bars"), mock, h("h2", null, "Competences"), sortRow, out];
   mount(topbar("Readiness", TRIAL.on ? "Free trial: paid plans only." : "How much of each competence you know now, against the mark you set."), back, TRIAL.on ? paidLock(body, true) : body,
     h("p", { class: "small muted", style: "margin:16px 0 0" }, "Known = your last answer was right, or you marked it Mastered. Questions you have not answered yet count as not known, so this is a careful guess of your exam score. Tap a competence to practise it: Practice shows the questions you have not seen first, then your mistakes."));
 }
