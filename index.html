@@ -131,6 +131,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.alt{background:transparent;color:var(--sea);border:1.5px solid var(--sea)}
 .btn[disabled]{opacity:.45;cursor:default}
 .btns2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bmrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0}.bmrow p{margin:0;flex:1 1 9em}.bmrow p.lb{flex:none}.bmrow input[type=number]{width:6.5em;flex:1 1 6.5em}.bmrow .bmb{flex:1 1 100%;display:flex;gap:10px}.bmrow .err{flex:1 1 100%;margin:0;min-height:0}.bmrow .err:empty{display:none}   /* Sequential bookmark with its Change button (the owner, 29 Dec 2026) */
 .btns2 .btn{margin-top:14px}
 .btns2>:only-child{grid-column:1/-1}
 /* choices */
@@ -627,7 +628,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "73YwfW8sm6Tos8paPS/qIA==", "i": "Acf
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "4da21a2a8dad";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "3c2673d9702e";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -705,6 +706,7 @@ function loadU() {
   U = store.get("user") || {};
   for (const k of ["star", "mast", "notes", "wrong", "conf", "seen", "tally"]) U[k] = U[k] || {};
   U.seqMark = U.seqMark || {};                     // Sequential bookmark: the last question number answered in order, per competence (the owner, 30 Nov 2026)
+  U.seqAt = U.seqAt || {};                         // when each bookmark last moved (ms), so the newest one wins between devices (the owner, 29 Dec 2026); bookmarks from before that have no time
   U.mygroups = U.mygroups || [];                    // groups of confusing questions made by the user: [id, id, id...] (2 or more)
   if (U.mypairs && U.mypairs.length) U.mypairs.forEach(g => U.mygroups.push(g.slice()));   // older saves stored pairs
   delete U.mypairs;
@@ -1612,7 +1614,12 @@ function mergeUser(a, b) {                                  // a = this device, 
   a.tally = tally;
   const seen = {}; for (const src of [b.seen || {}, a.seen || {}]) for (const e in src) seen[e] = Object.assign(seen[e] || {}, src[e]);
   a.seen = seen;
-  const sm = Object.assign({}, b.seqMark); for (const e in a.seqMark || {}) sm[e] = Math.max(sm[e] || 0, a.seqMark[e]); a.seqMark = sm;
+  // Sequential bookmark: the one that moved last wins. One without a time (from before 29 Dec 2026) loses to one with a time; the same or no time on both: the higher number, as before.
+  const sm = {}, st = {}, now = Date.now(), am = a.seqMark || {}, bm = b.seqMark || {}; for (const e of new Set(Object.keys(am).concat(Object.keys(bm)))) {
+    const x = am[e] ? Math.min((a.seqAt || {})[e] || 0, now) : -1, y = bm[e] ? Math.min((b.seqAt || {})[e] || 0, now) : -1;      // a time in the future (a phone with a wrong clock) counts as now
+    const n = x === y ? Math.max(am[e] || 0, bm[e] || 0) : x > y ? am[e] : bm[e]; if (n) sm[e] = n; if (Math.max(x, y) > 0) st[e] = Math.max(x, y);
+  }
+  a.seqMark = sm; a.seqAt = st;
   if (b.plan && (!a.plan || (b.plan.t || 0) > (a.plan.t || 0))) a.plan = b.plan;      // exam date: the one set last wins
   if (b.ready && (!a.ready || (b.ready.t || 0) > (a.ready.t || 0))) a.ready = b.ready;  // ready mark: the one set last wins
   if (b.goal && (!a.goal || b.goal.d > a.goal.d)) a.goal = b.goal;                     // today's task: the later day wins
@@ -1630,7 +1637,7 @@ function applyImport(d, merge, quiet) {
   for (const k of store.keys("sess:")) store.del(k);                       // load the file as if it were this device's data ...
   const set = U.set;
   U = JSON.parse(JSON.stringify(d.user)); U.set = set;
-  for (const k of ["star", "mast", "notes", "wrong", "conf", "seen", "tally"]) U[k] = U[k] || {};
+  for (const k of ["star", "mast", "notes", "wrong", "conf", "seen", "tally", "seqMark", "seqAt"]) U[k] = U[k] || {};
   U.mygroups = U.mygroups || []; U.ver = d.ver || 1;
   for (const k in d.sess || {}) if (k.startsWith("sess:") && d.sess[k]) store.set(k, d.sess[k]);
   if (d.exam) store.set("exam", d.exam); else store.del("exam");
@@ -3158,6 +3165,23 @@ async function startFresh(mode, ex) {
 /* ------------------------------------------------------------- Sequential mode (the owner, 30 Nov 2026)
    A competence in the question bank's own order, for a range of question numbers the user sets (default: the next 10 after the bookmark, the last question answered in order).
    Optional: shuffle the range, and the same filters as Practice, counted inside the range. Plays like Practice (one try, feedback, explanations, hooks). */
+function seqMove(ex, n) { U.seqMark[ex] = n; U.seqAt[ex] = Date.now(); }   // the caller saves
+function bookmarkRow(ex, onset) {                           // "Bookmark: … [Change]" (the owner, 29 Dec 2026): the user can set the place by hand; only the bookmark changes, never an answer
+  const row = h("div", { class: "bmrow" }), top = Math.max(...bank[ex].map(seqNo));
+  const show = (msg, focus) => {
+    const m = U.seqMark[ex] || 0, b = h("button", { class: "sm", type: "button", "aria-label": m ? "Change bookmark" : "Set bookmark", onclick: edit }, m ? "Change" : "Set");
+    row.replaceChildren(h("p", { class: "small muted", role: "status" }, msg || (m ? "Bookmark: you last stopped at #" + m + "." : "Bookmark: none yet.")), b); if (focus) b.focus();
+  };
+  const edit = () => {
+    const inp = h("input", { type: "number", min: "1", max: String(top), inputmode: "numeric", "aria-label": "Bookmark question number", value: U.seqMark[ex] || "" }), err = h("div", { class: "err small", role: "alert" });
+    const save = () => { const n = +inp.value; if (!Number.isInteger(n) || n < 1 || n > top) { err.textContent = "Type a number from 1 to " + top + "."; inp.focus(); return; }
+      seqMove(ex, n); saveU(); show("Bookmark set to #" + n + ".", true); if (onset) onset(n); };
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); save(); } });
+    row.replaceChildren(h("p", { class: "small lb" }, "Bookmark at #"), inp, err, h("div", { class: "bmb" }, h("button", { class: "sm", type: "button", onclick: save }, "Save bookmark"), h("button", { class: "sm", type: "button", onclick: () => show("", true) }, "Keep as it is")),
+      h("p", { class: "small muted", style: "flex:1 1 100%" }, "This only moves the bookmark. Your answers, stars and notes stay.")); inp.focus(); inp.select();
+  };
+  show(); return row;
+}
 const seqNo = q => q.no + 1;                                 // the number shown in the app
 function poolSeq(ex, from, to, tags) {
   const f = TAGS.filter(t => tags && tags.includes(t[0]));
@@ -3165,11 +3189,11 @@ function poolSeq(ex, from, to, tags) {
 }
 function askRange(ex) {
   return new Promise(res => {
-    const nums = bank[ex].map(seqNo), top = Math.max(...nums), mark = U.seqMark[ex] || 0, trial = TRIAL.on && B.full && B.full[ex];
-    let from = mark && mark < top ? mark + 1 : 1, to = Math.min(top, from + 9), shuffle = !!U.set.seqShuffle, tags = [], done = false;
+    const nums = bank[ex].map(seqNo), top = Math.max(...nums), trial = TRIAL.on && B.full && B.full[ex];
+    let mark = U.seqMark[ex] || 0, from = mark && mark < top ? mark + 1 : 1, to = Math.min(top, from + 9), shuffle = !!U.set.seqShuffle, tags = [], done = false, moved = false;
     const fin = v => { if (!done) { done = true; res(v); } };
     const inF = h("input", { type: "number", min: "1", max: String(top), inputmode: "numeric", "aria-label": "From question number" }), inT = h("input", { type: "number", min: "1", max: String(top), inputmode: "numeric", "aria-label": "To question number" });
-    const quick = h("div", { class: "chips" }), ord = h("div", { class: "chips", role: "radiogroup", "aria-label": "Order" }), tagRow = h("div", { class: "chips" }), sum = h("p", { style: "margin:6px 0 4px" }), warn = h("p", { class: "small", style: "margin:0 0 6px;color:var(--port)" });
+    const quick = h("div", { class: "chips" }), ord = h("div", { class: "chips", role: "radiogroup", "aria-label": "Order" }), tagRow = h("div", { class: "chips" }), sum = h("p", { style: "margin:6px 0 4px" }), shNote = h("p", { class: "small", role: "status", style: "margin:4px 0 0" }), warn = h("p", { class: "small", style: "margin:0 0 6px;color:var(--port)" });
     const go1 = h("button", { class: "btn", type: "button", onclick: () => { U.set.seqShuffle = shuffle; saveU(); fin({ from, to, shuffle, tags: tags.slice() }); sh.close(); } }, "Start");
     function draw(typing) {                                // typing = the box the user is typing in (left alone)
       const ok = from <= to, pool = ok ? poolSeq(ex, from, to, tags) : [], inRange = ok ? poolSeq(ex, from, to, []).length : 0;
@@ -3178,6 +3202,7 @@ function askRange(ex) {
       quick.replaceChildren(...(mark && mark < top ? [h("button", { class: "chip", type: "button", onclick: () => { from = mark + 1; to = Math.min(top, from + 9); draw(); } }, "Continue from #" + (mark + 1))] : []),
         ...[10, 25, 50, 100].filter(n => from + n - 1 < top).map(n => h("button", { class: "chip" + (to === from + n - 1 ? " on" : ""), type: "button", onclick: () => { to = Math.min(top, from + n - 1); draw(); } }, "Next " + n)),
         h("button", { class: "chip" + (from === 1 && to === top ? " on" : ""), type: "button", onclick: () => { from = 1; to = top; draw(); } }, "Whole competence (#1 to #" + top + ")"));
+      shNote.textContent = shuffle ? "The bookmark doesn\u2019t move in a shuffled range. To move it, choose In order." : "";
       ord.replaceChildren(...[[false, "In order"], [true, "Shuffle this range"]].map(([v, l]) => h("button", { class: "chip" + (shuffle === v ? " on" : ""), type: "button", role: "radio", "aria-checked": String(shuffle === v), onclick: () => { shuffle = v; draw(); } }, l)));
       tagRow.replaceChildren(h("button", { class: "chip" + (!tags.length ? " on" : ""), type: "button", "aria-pressed": String(!tags.length), onclick: () => { tags = []; draw(); } }, "All questions"),
         ...TAGS.map(([k, l]) => { const c = ok ? poolSeq(ex, from, to, [k]).length : 0, on = tags.includes(k);
@@ -3192,11 +3217,11 @@ function askRange(ex) {
     inT.addEventListener("input", () => { const b = Math.floor(+inT.value); if (b) { to = Math.max(1, Math.min(top, b)); draw(inT); } });
     const sh = sheet("Sequential · " + exLabel(ex), [
       h("div", { class: "label" }, "Which question numbers?"), h("div", { style: "display:flex;gap:8px;align-items:center" }, h("span", { class: "small" }, "From #"), h("div", { class: "field", style: "flex:1" }, inF), h("span", { class: "small" }, "to #"), h("div", { class: "field", style: "flex:1" }, inT)),
-      mark ? h("p", { class: "small muted", style: "margin:4px 0 0" }, "Bookmark: you last stopped at #" + mark + ".") : null, quick,
-      h("div", { class: "label", style: "margin-top:8px" }, "Order"), ord,
+      bookmarkRow(ex, n => { moved = true; mark = n; from = mark < top ? mark + 1 : 1; to = Math.min(top, from + 9); draw(); }), quick,
+      h("div", { class: "label", style: "margin-top:8px" }, "Order"), ord, shNote,
       h("div", { class: "label", style: "margin-top:8px" }, "Only these, inside the range (optional)"), tagRow, warn, sum,
       h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: () => { fin(null); sh.close(); } }, "Cancel"), go1)],
-      { onclose: () => fin(null) });
+      { onclose: () => { fin(null); if (moved) render(true); } });   // the list behind shows the new bookmark
     draw();
   });
 }
@@ -3213,11 +3238,12 @@ function runStartSeq(ex, r) {
 async function pickStart(mode, ex) {
   if (mode === "scan") return go("#/scan/" + ex);
   if (store.get("sess:" + mode + ":" + ex)) {
+    let moved = false; const cont = h("button", { class: "btn", onclick: () => { s.close(); go("#/run/" + mode + "/" + ex); } }, "Continue");
     const s = sheet(MODES[mode] + " · " + exLabel(ex), [h("p", null, "You have saved progress here."),
-      h("div", { class: "btns2" },
-        h("button", { class: "btn", onclick: () => { s.close(); go("#/run/" + mode + "/" + ex); } }, "Continue"),
-        h("button", { class: "btn alt", onclick: async () => { s.close(); if (await confirmSheet((mode === "sequential" ? "Start a new range? Saved progress for this competence is replaced." : "Start over with a new shuffle? Saved progress for this competence is replaced."), "Start over")) startFresh(mode, ex); } }, "Start new"))]);
-    return;
+      mode === "sequential" ? [bookmarkRow(ex, () => { moved = true; }), h("p", { class: "small muted", style: "margin:0 0 8px" }, "Continue opens your saved range. Start new can begin after the bookmark.")] : null,
+      h("div", { class: "btns2" }, cont,
+        h("button", { class: "btn alt", onclick: async () => { s.close(); if (await confirmSheet((mode === "sequential" ? "Start a new range? Saved progress for this competence is replaced." : "Start over with a new shuffle? Saved progress for this competence is replaced."), "Start over")) startFresh(mode, ex); } }, "Start new"))], { onclose: () => { if (moved) render(true); } });   // the list behind shows the new bookmark
+    cont.focus(); return;
   }
   startFresh(mode, ex);
 }
@@ -3370,11 +3396,11 @@ function viewRun(mode, ex) {
       const orig = q.a;
       card.append(flipped
         ? h("div", { class: "choices" }, h("div", { class: "choice correct" }, h("span", { class: "ltr" }, "✓"), h("span", { class: "txt-wrap" }, h("span", { class: "txt" }, q.c[orig]), h("span", { class: "tagtxt" }, "Answer"))))
-        : h("button", { class: "btn alt", type: "button", onclick: () => { const prev = qState(q.id); s.rev[q.id] = 1; (U.seen[q.ex] = U.seen[q.ex] || {})[q.id] = 1; if (!s.demo) countAnswer(prev); saveU(); store.set(key, s); draw(); } }, "Reveal answer"));
+        : h("button", { class: "btn alt", type: "button", onclick: () => { const prev = qState(q.id); s.rev[q.id] = 1; (U.seen[q.ex] = U.seen[q.ex] || {})[q.id] = 1; if (!s.demo) { if (s.mode === "sequential" && !s.shuffle) seqMove(s.ex, seqNo(q)); countAnswer(prev); } saveU(); store.set(key, s); draw(); } }, "Reveal answer"));
     } else {
       const order = s.ch[q.id];
       card.append(choiceList(q, order, { picked, reveal: answered, locked: answered }, (k, orig) => {
-        s.ans[q.id] = orig; (s.final = s.final || {})[q.id] = { p: orig, ch: s.ch[q.id].slice() }; const ok = orig === q.a; if (!s.demo) { if (s.mode === "sequential" && !s.shuffle) U.seqMark[s.ex] = seqNo(q); markResult(q, ok); store.set(key, s); } sound(ok); draw();   // the tour's sample questions save nothing
+        s.ans[q.id] = orig; (s.final = s.final || {})[q.id] = { p: orig, ch: s.ch[q.id].slice() }; const ok = orig === q.a; if (!s.demo) { if (s.mode === "sequential" && !s.shuffle) seqMove(s.ex, seqNo(q)); markResult(q, ok); store.set(key, s); } sound(ok); draw();   // the tour's sample questions save nothing
         if (U.set.autoswipe && !s.demo) {                  // auto-advance: 0.5s when right, 1.5s when wrong (the owner, 19 Nov 2026)
           const atPos = s.pos;
           clearTimeout(autoSwipeT);
@@ -4360,6 +4386,11 @@ function migrateUser() {                                   // keep stars, notes,
   U.notes = mapKeys(U.notes);
   for (const id in U.notes) if (xs.has(id)) U.notes[id].forEach(n => { if (n.hl) { n.text = "[highlight removed, the text changed] " + (n.text || ""); n.hl = null; } });
   const seen = {}; for (const e in U.seen) { const ne = fe(e); seen[ne] = Object.assign(seen[ne] || {}, mapKeys(U.seen[e])); } U.seen = seen;
+  const sm = {}, st = {}; for (const e in U.seqMark || {}) {  // the Sequential bookmark stays on its question; if that question was removed, it goes to the nearest one before it that is still there (the owner, 29 Dec 2026)
+    const ne = fe(e); let n = U.seqMark[e], c = null; for (; n >= 1; n--) { c = f(e + ":" + (n - 1)); if (c != null && c.split(":")[0] === ne) break; }
+    if (n >= 1) { sm[ne] = +c.split(":")[1] + 1; if ((U.seqAt || {})[e]) st[ne] = U.seqAt[e]; }
+  }
+  U.seqMark = sm; U.seqAt = st;
   U.mygroups = (U.mygroups || []).map(g => g.map(f).filter(x => x != null)).filter(g => g.length >= 2);
   for (const key of store.keys("sess:")) {
     const s = store.get(key); if (!s) continue;
