@@ -361,6 +361,7 @@ a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
 .dfoot{margin-top:auto;padding:10px 8px 0;color:var(--muted);font-size:.78rem;line-height:1.45}
 .dfoot a{color:var(--sea)}
 .faq h4{margin:12px 0 3px;font-size:.95rem}.faq p,.faq li{margin:0 0 6px;font-size:.9rem}.faq ul{margin:0 0 6px;padding-left:20px}
+.pfphoto{display:flex;gap:12px;align-items:center}.pfphoto img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}   /* passers form (the owner, 1 Jan 2027) */
 .linkbtn{background:none;border:0;color:var(--sea);text-decoration:underline;font:inherit;font-weight:600;padding:12px 0 0;cursor:pointer;display:block}
 .err{color:var(--port);font-weight:600;min-height:1.5em}
 .hr{border:0;border-top:1px solid var(--line);margin:16px 0}
@@ -628,7 +629,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "73YwfW8sm6Tos8paPS/qIA==", "i": "Acf
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "3c2673d9702e";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "a614f551660d";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -1459,17 +1460,18 @@ const PRIVACY = () => [
     ["Devices:", " a random ID per device, a device description (for example “Chrome on Android”), and when each device was last active."],
     ["Free trial:", " when your trial started and ended, and a device mark used to allow one trial per device."],
     ["Protection notes:", " warnings about possible account sharing, and taps on locked content."],
+    ["Passer form (only if you agree):", " your photo, name, school, exam date, number of takes, what you passed, your message and, if you add it, a photo of your exam result. The exam result is only for checking and is never posted."],
     ["Messages and payments:", " what you send us on Facebook Messenger or by email, such as your email address and proof of payment. These stay in Messenger or email, not in the app, and Meta’s and your email provider’s own policies apply."]]],
   ["Why we keep it", "Only to run the Reviewer: to log you in, approve and manage your access and plan, save and sync your progress between devices, enforce the device and trial limits, prevent account sharing, and answer your requests."],
-  ["What we do not do", ["No advertising.", "No selling or renting of your data.", "No sharing for marketing."]],
-  ["Who can see it", [["You:", " your own data."], ["The owner (admin):", " your account details, devices, trial details and study progress, to manage access and help you."], ["Google Firebase:", " the service that stores the data and hosts the app. Its servers may be outside the Philippines."]]],
+  ["What we do not do", ["No advertising.", "No selling or renting of your data.", "No sharing for marketing, except the passer form that you agreed to post on our Facebook page."]],
+  ["Who can see it", [["You:", " your own data."], ["The owner (admin):", " your account details, devices, trial details, study progress and passer form, to manage access and help you."], ["Google Firebase:", " the service that stores the data and hosts the app. Its servers may be outside the Philippines."]]],
   ["Invisible marks", "To discourage copying, the Reviewer’s pages carry an invisible mark linked to your account. It is used only to trace unauthorized sharing of the content."],
   ["On your device", "The app keeps a copy of your progress and settings on your phone or computer, so it works offline. Logging out removes your progress from that device. Your account copy stays."],
-  ["How long we keep it", "For as long as your account exists. When you ask us to delete your account, we delete your account data within 30 days."],
+  ["How long we keep it", "For as long as your account exists. When you ask us to delete your account, we delete your account data within 30 days. A passer form is kept until you take back your consent (Settings, then My passer form) or we delete it."],
   ["Your rights", "You may ask to see, correct or delete your data, or object to its use, by emailing " + CONTACT_EMAIL + ". You may also complain to the National Privacy Commission (privacy.gov.ph)."],
   ["Age", "The Reviewer is for adult seafarers. It is not intended for anyone under 18."],
   ["Changes", "If this policy changes, the new version appears here with a new date."]];
-const PRIVACY_DATE = "November 25, 2026";
+const PRIVACY_DATE = "January 1, 2027";
 function faqSheet() { return docSheet("FAQs", docBody(FAQS())); }
 function privacySheet() { return docSheet("Privacy Policy", [h("p", { class: "small muted", style: "margin:0 0 8px" }, "Last updated: " + PRIVACY_DATE), docBody(PRIVACY())]); }
 function disclaimerSheet() {
@@ -1551,6 +1553,7 @@ function settings() {
       TRIAL.on ? h("p", { class: "small", style: "margin:2px 0 0" }, "Free trial: " + trialLeft(TRIAL.end - srvNow()) + " left. Waiting for the admin to approve your account.") :
       (store.get("acct") || {}).admin ? null : h("p", { class: "small muted", style: "margin:2px 0 0" }, "Devices used: " + ((store.get("acct") || {}).devs || 1) + " of " + DEVICE_SLOTS + ". This account can be used on " + (DEVICE_SLOTS === 1 ? "1 device only." : "up to " + slotsTxt() + ".")),
       (store.get("acct") || {}).admin ? h("button", { class: "btn alt", type: "button", onclick: () => window.open("admin.html", "_blank", "noopener") }, "Open the admin page") : null,
+      passerUser() && (U.passer || store.get("passer") || (planOn() && daysToExam() < 0)) ? h("button", { class: "btn alt", type: "button", onclick: () => { s.close(); passerSheet(); } }, "My passer form") : null,
       h("button", { class: "btn alt", type: "button", onclick: () => { s.close(); logOutAsk(); } }, "Log out")] :
     h("button", { class: "btn alt", type: "button", onclick: async () => { if (await confirmSheet("Lock this device? You will need the password again to open the reviewer. Your notes and progress stay saved.", "Lock")) { store.del("devkey"); reloadSoon(); } } }, "Lock this device"),
     h("button", { class: "btn", type: "button", onclick: () => s.close() }, "Close")], { onclose: () => render(true) });
@@ -1620,6 +1623,7 @@ function mergeUser(a, b) {                                  // a = this device, 
     const n = x === y ? Math.max(am[e] || 0, bm[e] || 0) : x > y ? am[e] : bm[e]; if (n) sm[e] = n; if (Math.max(x, y) > 0) st[e] = Math.max(x, y);
   }
   a.seqMark = sm; a.seqAt = st;
+  if (b.passer && (!a.passer || (b.passer.t || 0) > (a.passer.t || 0))) a.passer = b.passer;      // the question after the exam: the latest answer wins
   if (b.plan && (!a.plan || (b.plan.t || 0) > (a.plan.t || 0))) a.plan = b.plan;      // exam date: the one set last wins
   if (b.ready && (!a.ready || (b.ready.t || 0) > (a.ready.t || 0))) a.ready = b.ready;  // ready mark: the one set last wins
   if (b.goal && (!a.goal || b.goal.d > a.goal.d)) a.goal = b.goal;                     // today's task: the later day wins
@@ -2812,7 +2816,7 @@ function planSheet(intro) {                                  // intro = the firs
         if (!/^\d{4}-\d\d-\d\d$/.test(st.d) || st.d < tmr) { err.textContent = "Pick an exam date after today."; return; }
         U.plan = { d: st.d, k: st.k || "steady", t: Date.now() }; if (st.k === "custom") Object.assign(U.plan, { f: st.f, m: st.m, hard: st.hard });
         U.goal = null; orders(); saveU(); s.close(); store.set("ordersDay", dayKey()); render(true); } }, cur ? "Save plan" : "Start plan")),
-    cur ? h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: async () => { s.close(); if (await confirmSheet("Stop your study plan? Your progress stays; only the daily tasks stop.", "Stop plan")) { U.plan = { d: "", k: "", t: Date.now() }; U.goal = null; saveU(); render(true); } } }, "Stop the plan") : null]);
+    cur && !intro ? h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: async () => { s.close(); if (await confirmSheet("Stop your study plan? Your progress stays; only the daily tasks stop.", "Stop plan")) { U.plan = { d: "", k: "", t: Date.now() }; U.goal = null; saveU(); render(true); } } }, "Stop the plan") : null]);
 }
 function icsText(time) {                                    // a daily calendar reminder until the day before the exam (the phone's own calendar rings, no server needed)
   const [hh, mm] = time.split(":").map(Number), now = new Date(), first = new Date(); first.setHours(hh, mm, 0, 0); if (first <= now) first.setDate(first.getDate() + 1);
@@ -2861,6 +2865,118 @@ function ordersPopup() {                                     // once a day, the 
       h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Later"),
       h("button", { class: "btn", type: "button", onclick: () => { s.close(); go(first ? first.go : "#/ready"); } }, first ? "Start" : "See my plan"))]);
 }
+/* ------------------------------------------------------------- the passers form (the owner, 1 Jan 2027)
+   From the day after the exam date the app asks once a day, at most 3 times: "I passed!", "My exam was moved" (the same exam-date screen as the first time) or "Ask me tomorrow".
+   "I passed!" -> consent -> form. Kept in passers/<uid> (text), passphotos/<uid> (their photo), passresults/<uid> (exam result, for checking only), passernotice/<uid> (the small notice the Messenger bot reads).
+   U.passer = { d: the exam date it is about, n: times asked, day: last day asked, done: "sent" | "no", t: when it changed }. Without internet the form waits on the phone (store "passer") and is sent later. */
+const PASS_CONSENT = "2027-01-01", TAKES = ["", "1st", "2nd", "3rd", "4th or more"];
+const passerUser = () => { const a = store.get("acct"); return !!(ACC() && a && !a.admin && !TRIAL.on && !PAUSED); };
+const passState = () => U.passer && planOn() && U.passer.d === U.plan.d ? U.passer : { d: planOn() ? U.plan.d : "", n: 0 };
+function setPass(o) { U.passer = Object.assign({}, passState(), o, { t: Date.now() }); saveU(); }
+function passerDue() { if (!passerUser() || !planOn()) return false; const d = daysToExam(), s = passState(); return d <= -1 && d >= -60 && !s.done && (s.n || 0) < 3 && s.day !== dayKey() && !store.get("passer"); }
+function passerAsk() {
+  const n = (passState().n || 0) + 1, d = U.plan.d; setPass({ n, day: dayKey() });
+  const s = sheet("How did your exam go?", [h("p", { style: "margin:0 0 12px" }, "Your exam date was ", h("b", null, longDate(d)), "."),
+    h("button", { class: "btn", type: "button", style: "width:100%;margin:0 0 8px", onclick: () => { s.close(); passerConsent(); } }, "I passed!"),
+    h("button", { class: "btn alt", type: "button", style: "width:100%;margin:0 0 8px", onclick: () => { s.close(); planSheet(true); } }, "My exam was moved"),
+    h("button", { class: "linkbtn", type: "button", style: "margin:4px auto 0", onclick: () => s.close() }, n < 3 ? "Ask me tomorrow" : "Close")]);
+}
+function passerConsent() {
+  const box = t => { const i = h("input", { type: "checkbox", onchange: () => { next.disabled = !(a.i.checked && b.i.checked); } }); return { i, el: h("label", { class: "termscheck" }, i, h("span", null, t)) }; };
+  const next = h("button", { class: "btn", type: "button", disabled: true, onclick: () => { s.close(); passerForm(null); } }, "Continue"), a = box("I agree that my photo and details may be posted."), b = box("The photo is of me, and my details are true.");
+  const s = sheet("Congratulations!", [h("p", { style: "margin:0 0 10px" }, "May we share your success on our Facebook page? It can encourage others who are still studying."),
+    h("p", { style: "margin:0 0 4px;font-weight:700" }, "If you agree:"),
+    h("ul", { style: "margin:0 0 12px;padding-left:20px" }, h("li", null, "Your photo, name, school, exam date, number of takes, what you passed and your message may be posted on our Facebook page."),
+      h("li", null, "Only our admin can open your form before it is posted."),
+      h("li", null, "You can take back your consent any time in Settings. We then delete your form and photos and remove our post. Copies that other people already saved or shared cannot be removed.")),
+    a.el, b.el,
+    h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: () => { setPass({ done: "no" }); s.close(); infoSheet("No problem, and congratulations again! If you change your mind, open Settings, then My passer form."); } }, "No, thank you"), next)]);
+}
+async function shrinkPhoto(file, max, limit) {              // a picture as a small JPEG text (data URL); drawing it again also removes the place and time hidden in phone photos
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("type")); i.src = url; });
+    for (let side = max, q = .86; ; q -= .1) {
+      if (q < .5) { q = .8; side = Math.round(side * .8); }
+      const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const d = c.toDataURL("image/jpeg", q); if (d.length <= limit || side < 300) return d;
+    }
+  } finally { URL.revokeObjectURL(url); }
+}
+function passerForm(prev) {                                 // prev = the form already sent, when it is being changed
+  const keep = store.get("passdraft"), f = Object.assign({ name: "", show: "full", school: "", examDate: planOn() && daysToExam() <= 0 ? U.plan.d : "", takes: 0, fn: [], msg: "", photo: "", res: "" }, prev || (keep && keep.uid === (cloud.user || {}).uid ? keep : {}));
+  const err = h("p", { class: "small", style: "color:var(--port);margin:0 0 8px", role: "alert" });
+  const save = () => { err.textContent = ""; if (!prev) store.set("passdraft", Object.assign({}, f, { uid: (cloud.user || {}).uid, photo: "", res: "" })); };      // what was typed survives if the phone closes the app while a photo is taken
+  const fld = (label, opt, ...el) => h("div", { style: "margin:0 0 14px" }, h("div", { style: "font-weight:700;margin:0 0 4px" }, label, opt ? h("span", { class: "muted", style: "font-weight:400" }, " (optional)") : null), el);
+  const text = (k, label, max, ac) => h("div", { class: "field", style: "margin:0" }, h("input", { type: "text", maxlength: String(max), value: f[k], autocomplete: ac || "off", "aria-label": label, oninput: e => { f[k] = e.target.value; save(); } }));
+  const chips = (label, items, on, tap) => { const r = h("div", { class: "chips", role: "group", "aria-label": label }), draw = () => r.replaceChildren(...items.map(([v, l]) => h("button", { class: "chip" + (on(v) ? " on" : ""), type: "button", "aria-pressed": String(on(v)), onclick: () => { tap(v); save(); draw(); } }, l))); draw(); return r; };
+  const photo = (k, max, limit, note, label) => { const r = h("div", { class: "pfphoto" }), file = h("input", { type: "file", accept: "image/*", "aria-label": label, style: "display:none", onchange: async () => { const x = file.files[0]; file.value = ""; if (!x) return; say.textContent = "Preparing the photo…"; try { f[k] = await shrinkPhoto(x, max, limit); draw(); } catch (e) { say.textContent = "This picture could not be opened. Please choose another one (JPG or PNG)."; } } }), say = h("p", { class: "small muted", style: "margin:6px 0 0", role: "status" });
+    const draw = () => { err.textContent = ""; say.textContent = note; r.replaceChildren(...[f[k] ? h("img", { src: f[k], alt: label }) : null, h("div", null, h("button", { class: "sm", type: "button", onclick: () => file.click() }, f[k] ? "Change photo" : "Add photo"), f[k] && k === "res" ? h("button", { class: "sm", type: "button", style: "margin-left:8px", onclick: () => { f[k] = ""; draw(); } }, "Remove") : null, say), file].filter(Boolean)); }; draw(); return r; };
+  const ALL = ["F1", "F2", "F3"], send = h("button", { class: "btn", type: "button", onclick: async () => {
+    const t = k => f[k].replace(/\s+/g, " ").trim(), miss = !f.photo ? "Please add your photo." : t("name").length < 2 ? "Please type your full name." : t("school").length < 2 ? "Please type the school you graduated from." : !/^20\d\d-\d\d-\d\d$/.test(f.examDate) || f.examDate > dayKey() ? "Please pick your exam date (today or earlier)." : !f.takes ? "Please choose how many takes." : !f.fn.length ? "Please choose what you passed." : "";
+    if (miss) { err.textContent = miss; err.scrollIntoView({ block: "center" }); return; }
+    if (!cloud.user && !(store.get("acct") || {}).uid) { err.textContent = "Please open the app with internet once, then try again."; return; }
+    send.disabled = true; send.textContent = "Sending…";
+    store.set("passer", { uid: (cloud.user || store.get("acct")).uid, t: Date.now(), photo: f.photo, res: f.res, d: { name: t("name"), show: f.show, school: t("school"), examDate: f.examDate, takes: f.takes, fn: ALL.filter(g => f.fn.includes(g)), msg: t("msg"), result: !!f.res, consent: PASS_CONSENT } });
+    setPass({ done: "sent" }); const ok = await passerFlush(); store.del("passdraft"); s.close(); const how = h("p", { class: "small muted", style: "margin:0 0 12px" }, ok ? "To change it or take back your consent: Settings, then My passer form." : "Please do not delete the app before then.");
+    const s2 = sheet(ok ? "Thank you, and congratulations!" : "Saved on this phone", [h("p", { style: "margin:0 0 10px" }, ok ? "We received your form. We will check it before we post." : "Your form could not be sent now. It will be sent when you open the app with internet."), how, h("button", { class: "btn", type: "button", style: "width:100%", onclick: () => s2.close() }, ok ? "Done" : "OK")]);
+  } }, prev ? "Save changes" : "Send");
+  const s = sheet("Your passer form", [
+    fld("Your photo", 0, photo("photo", 1350, 450000, "A clear photo of you, alone, in neat clothes.", "Your photo")), fld("Full name", 0, text("name", "Full name", 80, "name")),
+    fld("How should your name appear?", 0, chips("How should your name appear", [["full", "Full name"], ["first", "First name only"]], v => f.show === v, v => { f.show = v; })),
+    fld("School you graduated from", 0, text("school", "School you graduated from", 120)),
+    fld("Exam date", 0, h("div", { class: "field", style: "margin:0" }, h("input", { type: "date", max: dayKey(), value: f.examDate, "aria-label": "Exam date", oninput: e => { f.examDate = e.target.value; save(); } }))),
+    fld("How many takes?", 0, chips("How many takes", [1, 2, 3, 4].map(n => [n, TAKES[n]]), v => f.takes === v, v => { f.takes = v; })),
+    fld("What did you pass?", 0, chips("What did you pass", [["F1", "Function 1"], ["F2", "Function 2"], ["F3", "Function 3"], ["all", "All functions"]], v => v === "all" ? f.fn.length === 3 : f.fn.length < 3 && f.fn.includes(v), v => { f.fn = v === "all" ? (f.fn.length === 3 ? [] : ALL.slice()) : f.fn.length === 3 ? [v] : f.fn.includes(v) ? f.fn.filter(g => g !== v) : f.fn.concat(v); })),
+    fld("Message or tip for others", 1, h("div", { class: "field", style: "margin:0" }, h("textarea", { rows: "3", maxlength: "300", "aria-label": "Message or tip for others", oninput: e => { f.msg = e.target.value; save(); } }, f.msg))),
+    fld("Photo of your exam result", 1, photo("res", 1350, 450000, "Only for checking. We never post it.", "Photo of your exam result")),
+    err, h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Close"), send)]);
+}
+const inTime = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 25000))]);   // Firebase waits for ever without internet
+let passBusy = null;
+function passerFlush() {                                    // send the waiting form; true = nothing is waiting any more. Safe to repeat: every step writes the same records again.
+  return passBusy = passBusy || (async () => {
+    const r = store.get("passer"), u = cloud.user; if (!r) return true;
+    if (!u || !cloud.api || r.uid !== u.uid || navigator.onLine === false) return false;
+    try {
+      const old = await inTime(cloud.api.get("passers/" + u.uid)), at = () => cloud.api.stamp();
+      await inTime(cloud.api.set("passphotos/" + u.uid, { p: r.photo, at: at() }));
+      if (r.res) await inTime(cloud.api.set("passresults/" + u.uid, { p: r.res, at: at() })); else if (old && old.result) await inTime(cloud.api.del("passresults/" + u.uid));
+      await inTime(cloud.api.set("passers/" + u.uid, Object.assign({}, r.d, { at: at() }), true));
+      await inTime(cloud.api.set("passernotice/" + u.uid, { kind: old ? "changed" : "new", name: r.d.name, posted: !!(old && old.postedAt), at: at() }));
+      if ((store.get("passer") || {}).t === r.t) store.del("passer"); return true;
+    } catch (e) { return false; }
+  })().finally(() => { passBusy = null; });
+}
+async function passerSheet() {                              // Settings -> My passer form
+  const s = sheet("My passer form", h("p", { class: "muted" }, "Loading…")), put = (...k) => s.el.replaceChildren(s.el.firstChild, ...k.flat().filter(Boolean)), shut = h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => s.close() }, "Close");
+  const wait = store.get("passer"); let d = null, pic = null, res = null;
+  try { const id = cloud.user.uid; d = await inTime(cloud.api.get("passers/" + id)); if (d) [pic, res] = await Promise.all([inTime(cloud.api.get("passphotos/" + id)), d.result ? inTime(cloud.api.get("passresults/" + id)) : null]); }
+  catch (e) { if (!wait) return put(h("p", null, "Your form could not be opened. Check your internet connection and try again."), shut); }
+  if (wait && wait.uid === ((cloud.user || store.get("acct")) || {}).uid) { d = wait.d; pic = { p: wait.photo }; res = wait.res ? { p: wait.res } : null; }
+  if (!d) return put(h("p", { style: "margin:0 0 12px" }, "You have not sent a passer form. If you passed your exam, we would be glad to share your success on our Facebook page."), h("div", { class: "btns2" }, h("button", { class: "btn alt", type: "button", onclick: () => s.close() }, "Close"), h("button", { class: "btn", type: "button", onclick: () => { s.close(); passerConsent(); } }, "I passed!")));
+  const line = (k, v) => v ? h("p", { style: "margin:0 0 4px" }, h("span", { class: "muted" }, k + ": "), v) : null;
+  put(wait ? h("p", { class: "small rdtip" }, "Waiting for internet. It will be sent when you open the app with internet.") : null, pic && pic.p ? h("div", { class: "pfphoto", style: "margin:0 0 10px" }, h("img", { src: pic.p, alt: "Your photo" })) : null, line("Name", d.name), line("School", d.school), line("Exam date", longDate(d.examDate)), line("Takes", TAKES[d.takes]), line("Message", d.msg),
+    h("button", { class: "btn", type: "button", style: "width:100%;margin:10px 0 8px", onclick: () => { s.close(); passerForm(Object.assign({}, d, { photo: (pic || {}).p || "", res: (res || {}).p || "" })); } }, "Change my form"),
+    h("button", { class: "btn alt", type: "button", style: "width:100%;margin:0 0 8px;color:var(--port);border-color:var(--port)", onclick: async () => {
+      if (!(await confirmSheet("Take back your consent? Your form and photos are deleted now, and the admin is told to remove the Facebook post.", "Take it back"))) return;
+      put(h("p", { class: "muted" }, "Deleting…"));
+      try { const id = cloud.user.uid, old = await inTime(cloud.api.get("passers/" + id));
+        if (old) await inTime(cloud.api.set("passernotice/" + id, { kind: "withdrawn", name: old.name, posted: !!old.postedAt, at: cloud.api.stamp() }));      // first the notice, so a post is never forgotten
+        for (const c of ["passphotos", "passresults", "passers"]) await inTime(cloud.api.del(c + "/" + id));
+        store.del("passer"); setPass({ done: "no" }); put(h("p", null, "Done. Your form and photos are deleted." + (old ? " The admin will remove the post if it was already published." : "")), shut);
+      } catch (e) { put(h("p", null, "This needs internet, and it is not finished. Please try again when you are connected."), shut); } } }, "Take back my consent"), shut);
+}
+window.addEventListener("online", () => setTimeout(passerFlush, 1500));
+setInterval(() => { try { if (store.get("passer") && !document.hidden) passerFlush(); } catch (e) {} }, 20000);
+setInterval(() => {                                          // the question after the exam date waits for a calm moment on the home page
+  try {
+    if (typeof B === "undefined" || !B || !U || !passerDue()) return;
+    if (TOUR.on || document.querySelector(".overlay,.tourlayer") || document.hidden || (location.hash || "#/") !== "#/" || !document.querySelector(".modecard.ready") || Date.now() - LOAD_T0 < 4000) return;
+    passerAsk();
+  } catch (e) {}
+}, 2000);
 const PLAN_ASK_GAP = 4 * 86400000;                           // users without a study plan are asked again every 4 days (first time: when they first enter the app)
 function planAskDue() { if (TRIAL.on || planOn()) return false; const a = store.get("planAsk"); return !a || Date.now() - a > PLAN_ASK_GAP; }
 setInterval(() => {                                          // ask for the exam date and a study plan, at a calm moment on the home page
@@ -2872,7 +2988,7 @@ setInterval(() => {                                          // ask for the exam
 }, 3000);
 setInterval(() => {                                          // the daily tasks pop-up waits for a calm moment on the home page
   try {
-    if (typeof B === "undefined" || !B || !U || !planOn() || store.get("ordersDay") === dayKey()) return;
+    if (typeof B === "undefined" || !B || !U || !planOn() || store.get("ordersDay") === dayKey() || passerDue() || (daysToExam() < 0 && passState().day)) return;
     if (TOUR.on || document.querySelector(".overlay") || document.hidden || (location.hash || "#/") !== "#/" || !document.querySelector(".modecard.ready") || Date.now() - LOAD_T0 < 9000) return;
     ordersPopup();
   } catch (e) {}

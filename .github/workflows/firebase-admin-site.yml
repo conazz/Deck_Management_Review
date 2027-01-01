@@ -1,0 +1,29 @@
+# Publishes the admin page to its own address, https://deck-reviewer-admin.web.app (folder admin-site).
+# Separate from the reviewer's own publishing: if this one fails, the reviewer is not affected.
+name: Deploy the admin page to its own address
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - admin-site/**
+      - .github/workflows/firebase-admin-site.yml
+jobs:
+  deploy_admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the second site (only the first time)
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DECK_REVIEWER_C6083 }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
+          npx -y firebase-tools@13 hosting:sites:create deck-reviewer-admin --project deck-reviewer-c6083 --non-interactive || echo "Not created now (it may exist already)."
+          rm -f "$RUNNER_TEMP/key.json"
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DECK_REVIEWER_C6083 }}
+          channelId: live
+          projectId: deck-reviewer-c6083
+          entryPoint: ./admin-site

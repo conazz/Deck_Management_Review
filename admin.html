@@ -4,70 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0A1B24">
+<meta name="theme-color" content="#F2F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1A22" media="(prefers-color-scheme: dark)">
 <title>Deck Review Admin</title>
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="admin-icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
-/* Deck Review admin page (the owner, 30 Oct 2026): approve and manage accounts. Colours: edit here. */
-:root{
-  --bg:#0A1B24;--paper:#10262F;--ink:#E3EEF2;--muted:#8FA9B5;--line:#24414E;--sea:#5FB2D1;
-  --green:#3DDC84;--green-bg:#123526;--amber:#FFC44D;--amber-bg:#3A2F12;--red:#EF6B71;--red-bg:#3A1A1D;--grey:#8FA9B5;--grey-bg:#1A313B;--blue:#5FB2D1;--blue-bg:#12303D;--violet:#C9A2FF;--violet-bg:#2E2147;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
+/* Deck Review admin page (the owner, 30 Oct 2026; new dashboard 1 Jan 2027): approve and manage accounts. Colours: edit here. Light or dark follows the device. */
+:root{--bg:#F2F5F7;--paper:#FFF;--ink:#12303F;--muted:#566F7B;--line:#D8E1E6;--sea:#1F5F7A;--on:#FFF;--soft:#E3EEF3;
+  --green:#1F7A4D;--green-bg:#E2F3EA;--amber:#8A5A00;--amber-bg:#FDF0D3;--red:#B3342C;--red-bg:#FBE5E3;--grey:#4F6875;--grey-bg:#E9EFF2;--blue:#1F5F7A;--blue-bg:#E3EEF3;--violet:#6A4BB0;--violet-bg:#ECE6F9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1A22;--paper:#12262F;--ink:#E8F1F4;--muted:#9DB3BD;--line:#27404C;--sea:#63B5D6;--on:#062030;--soft:#19394A;
+  --green:#63CF98;--green-bg:#143627;--amber:#F0BD5C;--amber-bg:#3A2D12;--red:#FF8F85;--red-bg:#3F1D1B;--grey:#9DB3BD;--grey-bg:#1E3540;--blue:#63B5D6;--blue-bg:#19394A;--violet:#BDA6F5;--violet-bg:#2C2350;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
-h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.02em;margin:0}
-h1{font-size:1.9rem}h2{font-size:1.25rem;margin:18px 0 8px}
+main{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 24px}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:1.85rem}h2{font-size:1.3rem;margin:22px 0 8px}h3{font-size:1.1rem!important}
 .sub{color:var(--muted);margin:2px 0 14px;font-size:.92rem}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px}
-input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 10px}
-input:focus{outline:2px solid var(--sea);outline-offset:1px}
-button{font:inherit;cursor:pointer}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--sea);background:var(--sea);color:#062030;font-weight:700}
-.btn.alt{background:transparent;color:var(--sea)}
-.btn.warn{background:transparent;color:var(--red);border-color:var(--red)}
-.btn:disabled{opacity:.5;cursor:default}
-.full{width:100%}
-.link{background:none;border:0;color:var(--sea);text-decoration:underline;padding:8px 0}
-.err{color:var(--red);font-weight:600;min-height:1.2em;margin:0 0 8px}
-.muted{color:var(--muted)}.small{font-size:.86rem}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-.top .btns{display:flex;gap:8px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 12px}
-.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:1.6rem;line-height:1.1}
-.stat span{font-size:.8rem;color:var(--muted)}
-.search{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 2px}
-.search input{margin:0 0 8px;padding-left:38px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238FA9B5' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 11px 50%/18px no-repeat}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font-size:.85rem}
-.chip.on{border-color:var(--sea);color:var(--ink);background:var(--blue-bg)}
-.count{font-size:.85rem;color:var(--muted);margin:0 0 8px}
-.disclaimer{max-width:760px;margin:0 auto 24px;padding:0 16px;text-align:center;font-size:.72rem;line-height:1.45;color:var(--muted)}
-.acc{border-left:5px solid var(--grey)}
-.acc.waiting{border-left-color:var(--grey)}.acc.approved{border-left-color:var(--green)}.acc.paused{border-left-color:var(--amber)}.acc.admin{border-left-color:var(--blue)}
-.acc .email{font-weight:700;font-size:1.05rem;word-break:break-all}
-.pills{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
-.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700;border:1px solid}
-.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.pill.green{color:var(--green);background:var(--green-bg);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
-.pill.amber{color:var(--amber);background:var(--amber-bg);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
-.pill.red{color:var(--red);background:var(--red-bg);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
-.pill.grey{color:var(--grey);background:var(--grey-bg);border-color:var(--line)}
-.pill.violet{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 55%,transparent)}
-.acc.botok{border-left-color:var(--violet)}
-.pill.blue{color:var(--blue);background:var(--blue-bg);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0 0 10px;font-size:.9rem}
-dt{color:var(--muted)}dd{margin:0;word-break:break-word}
-.warnline{color:var(--red);font-weight:600;font-size:.9rem;margin:0 0 8px}
-.noteline{color:var(--muted);font-size:.88rem;margin:0 0 8px}
-.codebox{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--grey-bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0 10px;white-space:pre-wrap;overflow-x:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 10px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+button{font:inherit;cursor:pointer;color:inherit}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--sea);background:var(--sea);color:var(--on);font-weight:700}
+.btn.alt{background:transparent;color:var(--sea)}.btn.warn{background:transparent;color:var(--red);border-color:var(--red)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:.92rem}
+.ib{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 13px;font-weight:600;flex:none}
+.full{width:100%}.link{background:none;border:0;color:var(--sea);text-decoration:underline;padding:8px 0}
+.err{color:var(--red);font-weight:600;min-height:1.2em;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:.88rem}
+/* the four pages and their buttons: at the bottom on a phone, at the left on a laptop */
+.nav{position:fixed;inset:auto 0 0 0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line);padding:5px 4px calc(7px + env(safe-area-inset-bottom))}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;justify-content:center;border:0;background:none;border-radius:10px;color:var(--muted);font-size:.83rem;font-weight:600}
+.nav button.on{color:var(--sea)}.nav .br{display:none}
+.nav b{position:absolute;top:2px;left:calc(50% + 7px);min-width:19px;padding:0 5px;border-radius:99px;background:var(--red);color:var(--paper);font-size:.76rem;line-height:19px;text-align:center}
+body.dash main{max-width:none;padding-bottom:calc(84px + env(safe-area-inset-bottom))}body.dash .disclaimer{padding-bottom:calc(84px + env(safe-area-inset-bottom));margin-top:-60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}.top .sub{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.stat{padding:11px 4px;text-align:center;border:0;border-left:1px solid var(--line);background:none}.stat:first-child{border:0}
+.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:1.75rem;line-height:1.1}.stat span{font-size:.82rem;color:var(--muted)}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}.list>p{margin:0;padding:14px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;text-align:left;border:0;border-top:1px solid var(--line);background:none}.row:first-child{border-top:0}
+.row>.t{flex:1}.row .t b{display:block;overflow-wrap:anywhere;line-height:1.3}.row .t span{color:var(--muted);font-size:.89rem}.row>svg:last-child{width:18px;color:var(--muted)}.row.sel{background:var(--soft)}
+@media (hover:hover){.row:hover,.nav button:hover{background:var(--soft)}}
+.ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--sea)}.ic.amber{background:var(--amber-bg);color:var(--amber)}.ic.red{background:var(--red-bg);color:var(--red)}.ic.green{background:var(--green-bg);color:var(--green)}
+.srow{display:flex;gap:8px;margin:0 0 10px}.srow input{flex:1;margin:0;padding-left:40px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237F98A3' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 12px 50%/19px no-repeat}
+.tabs{display:flex;gap:3px;background:var(--soft);border-radius:10px;padding:4px;margin:0 0 10px}.tabs button{flex:1 1 auto;min-height:38px;padding:4px 6px;border:0;border-radius:8px;background:none;color:var(--muted);font-weight:600;font-size:.94rem;white-space:nowrap}.tabs .on{background:var(--paper);color:var(--ink)}
+.count{font-size:.88rem;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}.chip{min-height:40px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 12px;font-size:.94rem;font-weight:600}.chip.on{background:var(--sea);color:var(--on);border-color:var(--sea)}
+.disclaimer{max-width:760px;margin:0 auto 24px;padding:0 16px;text-align:center;font-size:.75rem;line-height:1.45;color:var(--muted)}
+.acc .email{font:700 1.45rem/1.15 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.pill{display:inline-block;flex:none;border-radius:6px;padding:2px 8px;font-size:.84rem;font-weight:700;white-space:nowrap}
+.pill.green{color:var(--green);background:var(--green-bg)}.pill.amber{color:var(--amber);background:var(--amber-bg)}.pill.red{color:var(--red);background:var(--red-bg)}.pill.grey{color:var(--grey);background:var(--grey-bg)}.pill.violet{color:var(--violet);background:var(--violet-bg)}.pill.blue{color:var(--blue);background:var(--blue-bg)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;margin:0 0 10px;font-size:.93rem}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.warnbox{background:var(--red-bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}.warnbox .warnline{margin:0 0 8px}.warnbox .warnline:last-child{margin:0}
+.warnline{color:var(--red);font-weight:600;font-size:.92rem;margin:0 0 8px}.noteline{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+.codebox{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--grey-bg);border-radius:6px;padding:8px 10px;margin:6px 0 10px;white-space:pre-wrap;overflow-x:auto}
 .bar{height:7px;border-radius:4px;background:var(--grey-bg);margin:2px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
 .okc{color:var(--green)}.badc{color:var(--red)}   /* readiness, plan, streak (the owner, 6 Dec 2026) */
-.rdlist{display:flex;flex-direction:column;gap:3px}.rdl{display:grid;grid-template-columns:3.2em 1fr 3em 4.6em;gap:8px;align-items:center;font-size:.85rem}.rdl .bar{display:block;margin:0}
+.rdlist{display:flex;flex-direction:column;gap:3px}.rdl{display:grid;grid-template-columns:3.2em 1fr 3em 4.6em;gap:8px;align-items:center;font-size:.88rem}.rdl .bar{display:block;margin:0}
 .rdl .bar i.ok{background:var(--green)}.rdl .bar i.bad{background:var(--red)}
 /* study streak bars (the owner, 28 Dec 2026): one bar per day, 8 weeks, today at the right end */
 .sbars{position:relative;display:flex;height:112px;margin:14px 0 0;padding-left:30px;touch-action:pan-y;cursor:pointer;outline-offset:4px}
@@ -82,21 +78,29 @@ dt{color:var(--muted)}dd{margin:0;word-break:break-word}
 .sread{margin:6px 0 0;min-height:1.45em}
 .slegend{display:flex;flex-wrap:wrap;gap:3px 14px;margin:6px 0 0}.slegend span{display:inline-flex;align-items:center;gap:6px}.slegend i{width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,#E8742A 58%,var(--paper))}.slegend i.ok{background:#E8742A}
 .slegend i.dash{height:0;width:14px;border-radius:0;background:none;border-top:1px dashed var(--muted)}
-.progline{margin:8px 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.07)}.progline .pills{margin:0 0 6px}.progline .pills:empty{display:none}
-.fgroup{display:flex;gap:8px;align-items:flex-start;margin:0 0 2px}.flabel{flex:none;width:5.4em;font-size:.8rem;color:var(--muted);padding-top:7px}.fgroup .chips{flex:1;margin:0 0 6px}
-.ovgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.acts .btn{min-height:38px;padding:6px 12px;font-size:.92rem}
-.legend{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.progline{margin:0 0 4px}.progline .pills{margin:0 0 8px}.progline .pills:empty{display:none}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}.kv>span{background:var(--paper);padding:9px 12px;font-size:.87rem;color:var(--muted)}.kv b{display:block;font:700 1.3rem/1.2 "Barlow Condensed",sans-serif;color:var(--ink)}.kv b.okc{color:var(--green)}.kv b.badc{color:var(--red)}.kv span span{color:inherit}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .btn{padding:6px 8px;line-height:1.2}
+.ph{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft);display:grid;place-items:center;color:var(--sea)}.bigph{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--grey-bg);border-radius:10px;margin:0 0 12px}
+.fsec{margin:16px 0 6px;font-weight:700}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.sheet{background:var(--paper);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px}
 .sheet{max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}   /* a tall sheet (Progress) scrolls inside itself (the owner, 22 Nov 2026) */
-.sheet .acts{margin-top:12px;position:sticky;bottom:0;background:var(--paper);padding:8px 0 2px}              /* the buttons stay in view while the content scrolls */
+.sheet .acts{margin-top:12px;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--paper);padding:8px 0 calc(18px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom))}              /* the buttons stay in view while the content scrolls */
 code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
 ol{padding-left:20px;margin:6px 0}
 .slotsrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.slotsrow>div:first-child{flex:1;min-width:140px}
 .stepper{display:flex;align-items:center;gap:8px}.stepper .btn{width:42px;padding:0;font-size:1.3rem}
 .slotsval{min-width:28px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:1.7rem}
+#back{margin:0 0 12px}.page[hidden],#back[hidden]{display:none}
+@media (max-width:899px){body.open #listcol,body.open .top{display:none}body:not(.open) #detcol{display:none}}
+@media (min-width:900px){
+  .nav{inset:0 auto 0 0;width:216px;display:flex;flex-direction:column;gap:4px;padding:18px 12px;border:0;border-right:1px solid var(--line)}.nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:1rem;padding:0 12px;min-height:46px}.nav button.on{background:var(--soft)}
+  .nav .br{display:flex;align-items:center;gap:10px;font:700 1.3rem/1.05 "Barlow Condensed",sans-serif;margin:0 0 18px 6px}.nav .br img{width:38px;border-radius:9px}.nav b{position:static;margin-left:auto}
+  body.dash main{margin:0 0 0 216px;padding:26px 28px 40px;max-width:1240px}body.dash .disclaimer{margin:0 auto;padding:0 28px 24px 244px;max-width:none}
+  .stat{text-align:left;padding:14px 18px}.stat b{font-size:2.1rem}.hm,.two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  #back{display:none}.overlay{align-items:center}.sheet{border-radius:16px}#detcol{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
+}
 </style>
 </head>
 <body>
@@ -105,7 +109,7 @@ ol{padding-left:20px;margin:6px 0}
 <script>
 "use strict";
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                                  // the same Firebase config as the app (stamped by build.py)
-const BUILD_ID = "3c2673d9702e";
+const BUILD_ID = "a614f551660d";
 const EXAM_TABLE = [[25, "C1", "Plan a voyage and conduct navigation", "F1", 327], [48, "C2", "Determine position and the accuracy of resultant position fix by any means", "F1", 450], [27, "C3", "Determine and allow for compass errors", "F1", 231], [28, "C4", "Coordinate search and rescue operations", "F1", 233], [29, "C5", "Establish watchkeeping arrangements and procedures", "F1", 287], [50, "C6", "Maintain safety of navigation through the use of information from navigation equipment and systems to assist command decision making", "F1", 374], [49, "C8", "Forecast weather and oceanographic conditions", "F1", 443], [20, "C9", "Respond to navigational emergencies", "F1", 235], [31, "C10", "Manoeuvre and handle a ship in all conditions", "F1", 444], [22, "C11", "Operate remote controls of propulsion plant and engineering systems and services", "F1", 509], [41, "C12", "Plan and ensure safe loading, stowage, securing, care during the voyage and the unloading of cargoes", "F2", 704], [40, "C13", "Assess reported defects and damage to cargo spaces, hatch covers and ballast tanks and take appropriate action", "F2", 379], [42, "C14", "Carriage of dangerous goods", "F2", 406], [43, "C15", "Control trim, stability and stress", "F3", 352], [44, "C16", "Monitor and control compliance with legislative requirements and measures to ensure safety of life at sea, security and protection of the marine environment", "F3", 534], [45, "C17", "Maintain safety and security of the ship's crew and passengers and the operational condition of life-saving, firefighting and other safety systems", "F3", 288], [46, "C18", "Develop emergency and damaged control plans and handle emergency situations", "F3", 204], [47, "C20", "Organize and manage the provision of medical care on board", "F3", 278], [23, "Assorted", "Surprise Questions Assorted", "A", 62]];                            // [id, code, name, group, questions] for every competence (put in by build.py): the progress view
 
 const FBV = "10.12.2";
@@ -119,7 +123,13 @@ function h(tag, attrs, ...kids) {
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : String(k));
   return e;
 }
-const show = (...n) => app.replaceChildren(...n.flat(Infinity).filter(Boolean));
+const show = (...n) => { document.body.classList.remove("dash", "open"); app.replaceChildren(...n.flat(Infinity).filter(Boolean)); };
+const ADMIN_URL = "https://deck-reviewer-admin.web.app";     // the Deck Admin app's own address (the owner, 1 Jan 2027): the same page, with its own home-screen icon
+const ICO = { home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.500c2 .8 3.200 2.600 3.500 5.500"/>', cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V17c3.500 2.500 8.500 2.500 12 0v-5.500"/>', set: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',
+  ref: '<path d="M20 11a8 8 0 1 0-2 6.300M20 5v6h-6"/>', go: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', warn: '<path d="M12 3l10 18H2zM12 10v5M12 18v.1"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', chart: '<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>', man: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500"/>' };
+const ico = k => { const t = document.createElement("template"); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[k] + "</svg>"; return t.content.firstChild; };   // fixed drawings only, never user text
+const fmtS = ms => ms ? new Date(ms).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "unknown";
+const fmtD = k => { const [y, m, d] = String(k).split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();   // this device's time zone, e.g. Asia/Manila
 const fmtDT = ms => ms ? new Date(ms).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "unknown";   // every time shows its time zone (the owner, 22 Nov 2026)
 const tzNow = () => { try { const p = new Intl.DateTimeFormat([], { timeZoneName: "long" }).formatToParts(new Date()).find(x => x.type === "timeZoneName"); return (TZ ? TZ + " · " : "") + (p ? p.value : ""); } catch (e) { return TZ; } };
@@ -232,7 +242,7 @@ async function logOut() {
 }
 
 /* ---- the accounts */
-const ST = { q: "", f: "all", sort: "default", n: 50, data: null, off: 0, noVault: false, slots: 1, draw: null, listAt: 0, fromCache: false };
+const ST = { q: "", f: "all", sort: "default", n: 50, tab: "home", open: null, ptab: "new", data: null, off: 0, noVault: false, slots: 1, draw: null, listAt: 0, fromCache: false };
 /* the account list is kept on this device for 5 minutes (the owner, 27 Nov 2026): opening the page again within that time shows it at once with no database reads; Refresh (or 5 minutes) reads everything again; Log out wipes it */
 const LIST_TTL = 5 * 60 * 1000, cacheKey = () => "deckadmin-list-" + ((cloud.user && cloud.user.uid) || "");
 function cacheSave() { try { localStorage.setItem(cacheKey(), JSON.stringify({ at: ST.listAt, data: ST.data })); } catch (e) {} }
@@ -263,15 +273,17 @@ function proofPublish(users, step) {   // step: undefined = the whole list was j
   } catch (e) {}
 }
 async function load() {
-  const [users, devs, sess, off] = await Promise.all([cloud.api.list("users"), cloud.api.list("devices").catch(() => []), cloud.api.list("sessions").catch(() => []), serverNow().catch(() => Date.now() - performance.now())]);   // the free-trial marks are read only when "Allow a new trial" is used (the owner, 27 Nov 2026: fewer database reads)
+  let passErr = null; const [users, devs, sess, off, passers, pnotes] = await Promise.all([cloud.api.list("users"), cloud.api.list("devices").catch(() => []), cloud.api.list("sessions").catch(() => []), serverNow().catch(() => Date.now() - performance.now()),
+    cloud.api.list("passers").catch(e => { passErr = errText(e); return []; }), cloud.api.list("passernotice").catch(() => [])]);   // passers forms (the owner, 1 Jan 2027): the text only, photos are read when a form is opened. The free-trial marks are read only when "Allow a new trial" is used (the owner, 27 Nov 2026: fewer database reads)
   const by = l => Object.fromEntries(l.map(d => [d.id, d]));
-  ST.data = { users, devs: by(devs), sess: by(sess) }; ST.off = off; ST.listAt = Date.now(); ST.fromCache = false;
+  ST.data = { users, devs: by(devs), sess: by(sess), passers, pnotes, passErr }; ST.off = off; ST.listAt = Date.now(); ST.fromCache = false;
   proofPublish(users);                                      // the "joined the reviewer" card and the "enrolled users" number (the owner, 9 and 28 Dec 2026)
   ST.slots = 1;                                             // every account: 1 device, unless it has its own limit (Device limit on its card)
   try { const c = await cloud.api.get("config/app"); if (c && +c.devices !== 1) await cloud.api.set("config/app", { devices: 1, t: Date.now() }, true); } catch (e) {}   // keep the rules' general value at 1
 }
 async function refreshOne(id) {                            // after an action on one account: read just that account (3 reads), keep the rest of the list, scroll position and filters (the owner, 27 Nov 2026; before: the whole list was read again after every click)
   if (!ST.data || !ST.draw) return viewDash();
+  PH.map = {};
   const was = isEnrolled(ST.data.users.find(x => x.id === id));
   try {
     const [u, d, s] = await Promise.all([cloud.api.get("users/" + id), cloud.api.get("devices/" + id).catch(() => null), cloud.api.get("sessions/" + id).catch(() => null)]);
@@ -292,10 +304,9 @@ async function viewDash(fresh) {                           // fresh === true (Re
   if (fresh === true) { PROG.map = {}; PROG.at = 0; try { localStorage.removeItem(progKey()); } catch (e) {} }
   else if (!PROG.at || Date.now() - PROG.at >= LIST_TTL) progLoad();
   ST.n = PAGE;
-  const search = h("input", { type: "search", id: "q", placeholder: "Search accounts by email", "aria-label": "Search accounts", value: ST.q });
-  const filters = h("div", { class: "filters" });
-  const count = h("p", { class: "count", role: "status" }), list = h("div", { id: "list" }), more = h("div", { id: "more" }), stats = h("div", { class: "stats" });
-  const stat = (n, label) => h("div", { class: "stat" }, h("b", null, String(n)), h("span", null, label));
+  const search = h("input", { type: "search", id: "q", placeholder: "Search by email", "aria-label": "Search accounts", value: ST.q });
+  const tabs = h("div", { class: "tabs", role: "group", "aria-label": "Accounts to show" }), count = h("p", { class: "count", role: "status" }), list = h("div", { id: "list", class: "list" }), more = h("div", { id: "more", style: "margin:12px 0" }), det = h("div", { id: "det" });
+  const pages = { home: h("div", { class: "page" }), accounts: h("div", { class: "page" }), passers: h("div", { class: "page" }), settings: h("div", { class: "page" }) }, title = h("h1"), sub = h("p", { class: "sub" }), nav = h("nav", { class: "nav", "aria-label": "Pages" });
   const lastAt = x => (ST.data.sess[x.id] || {}).at || 0;       // "Last active": the time its device last checked in (about every 5 minutes while studying)
   const SORTS = { default: (a, b) => (!!a.approved - !!b.approved) || (b.t || 0) - (a.t || 0),
     latest: (a, b) => (!!lastAt(b) - !!lastAt(a)) || lastAt(b) - lastAt(a) || (b.t || 0) - (a.t || 0),     // never active: at the end, in both directions
@@ -304,21 +315,34 @@ async function viewDash(fresh) {                           // fresh === true (Re
     streak: (a, b) => { const k = x => { const o = progInfo(x); return o && o.sum ? o.sum.st || 0 : -1; }; return k(b) - k(a) || (b.t || 0) - (a.t || 0); },
     exam: (a, b) => { const today = dkey(Date.now()), k = x => { const o = progInfo(x), d = o && o.p && o.p.d; return d && d >= today ? d : "9999"; }; return k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : (b.t || 0) - (a.t || 0); } };
   const draw = () => {
-    const now = ST.off + performance.now(), all = ST.data.users.slice(), q = ST.q.trim().toLowerCase(), u = ST.data.users;
-    stats.replaceChildren(stat(u.length, "accounts"), stat(u.filter(x => !x.approved).length, "waiting"), stat(u.filter(x => x.approved).length, "approved"),
-      stat(u.filter(x => !x.approved && trialOf(x, now).key === "running").length, "trials running"), stat(u.filter(x => fastAlerts(x).length).length, "fast reading (copying?)"), stat(u.filter(x => lockDirect(x).length).length, "opened a locked function"), stat(u.filter(x => x.approved && !x.admin && x.paused).length, "paused"));
+    const now = ST.off + performance.now(), all = ST.data.users.slice(), q = ST.q.trim().toLowerCase(), u = ST.data.users, P = passLists();
+    const NAV = [["home", "Home", "home", 0], ["accounts", "Accounts", "users", u.filter(x => !x.approved && x.revokedBy !== "bot").length], ["passers", "Passers", "cap", P.fresh.length + P.back.length], ["settings", "Settings", "set", 0]];
+    nav.replaceChildren(h("div", { class: "br" }, h("img", { src: "admin-icon-192.png", alt: "" }), h("span", null, "Deck Review", h("br"), "Admin")),
+      ...NAV.map(([k, l, i, n]) => h("button", { type: "button", class: ST.tab === k ? "on" : "", "aria-current": ST.tab === k ? "page" : null, onclick: () => goTo(k) }, ico(i), l, n ? h("b", { "aria-label": n + " new" }, String(n)) : null)));
+    for (const k in pages) pages[k].hidden = k !== ST.tab;
+    title.textContent = NAV.find(x => x[0] === ST.tab)[1]; sub.textContent = "Updated " + new Date(ST.listAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     const approvedAll = all.filter(x => x.approved && !x.admin), missing = approvedAll.filter(x => !PROG.map[x.id]).length;
     const pf = x => progInfo(x);
-    const filt = { all: () => true, waiting: x => !x.approved, approved: x => x.approved, bot: x => x.approved && !x.admin && x.approvedBy === "bot", botrev: x => !x.approved && !x.admin && x.revokedBy === "bot", botreset: x => x.approved && !x.admin && !!x.botResetAt, running: x => !x.approved && trialOf(x, now).key === "running", used: x => !x.approved && ["used", "blocked"].includes(trialOf(x, now).key), fast: x => fastAlerts(x).length, locked: x => lockDirect(x).length, paused: x => x.approved && !x.admin && x.paused,
+    const filt = ST.filt = { all: () => true, waiting: x => !x.approved && x.revokedBy !== "bot", approved: x => x.approved, bot: x => x.approved && !x.admin && x.approvedBy === "bot", botrev: x => !x.approved && !x.admin && x.revokedBy === "bot", botreset: x => x.approved && !x.admin && !!x.botResetAt, running: x => !x.approved && trialOf(x, now).key === "running", used: x => !x.approved && ["used", "blocked"].includes(trialOf(x, now).key), fast: x => fastAlerts(x).length, locked: x => lockDirect(x).length, taps: x => !x.admin && lockTaps(x).length > 0, paused: x => x.approved && !x.admin && x.paused,
       behind: x => { const o = pf(x); return o && o.S && o.S.behind; }, idle: x => { const o = pf(x); return o && o.idle >= 3; }, noplan: x => { const o = pf(x); return o && o.S && !o.sum.plan; }, old: x => { const o = pf(x); return o && !o.r.err && !o.S; } };
     const GROUPS = [["Show", [["all", "All"], ["waiting", "Waiting"], ["approved", "Approved"], ["bot", "Approved by bot"], ["botreset", "Devices reset by bot"], ["botrev", "Revoked by bot"], ["paused", "Paused"]]], ["Free trial", [["running", "Trial running"], ["used", "Trial used"]]],
-      ["Warnings", [["fast", "Fast reading"], ["locked", "Opened locked function"]]], ["Progress", [["behind", "Behind plan"], ["idle", "Inactive 3+ days"], ["noplan", "No study plan"], ["old", "Not on the new version yet"]]]];
+      ["Warnings", [["fast", "Fast reading"], ["locked", "Opened locked function"], ["taps", "Tapped a padlock"]]], ["Progress", [["behind", "Behind plan"], ["idle", "Inactive 3+ days"], ["noplan", "No study plan"], ["old", "Not on the new version yet"]]]];
     const SORTL = [["default", "Waiting first, newest"], ["latest", "Latest active first"], ["oldest", "Least recently active first"], ["ready", "Lowest passing percentage first"], ["streak", "Longest streak first"], ["exam", "Exam date, soonest first"]];
-    const chip = (on, label, fn) => h("button", { class: "chip" + (on ? " on" : ""), type: "button", "aria-pressed": String(on), onclick: fn }, label);
-    filters.replaceChildren(...GROUPS.map(([g, items]) => h("div", { class: "fgroup" }, h("span", { class: "flabel" }, g), h("div", { class: "chips", role: "group", "aria-label": g },
-        items.map(([k, l]) => chip(ST.f === k, l + (g !== "Progress" || !missing ? " (" + all.filter(filt[k]).length + ")" : ""), () => { ST.f = k; ST.n = PAGE; draw(); }))))),
-      h("div", { class: "fgroup" }, h("span", { class: "flabel" }, "Sort"), h("div", { class: "chips", role: "group", "aria-label": "Sort" }, SORTL.map(([k, l]) => chip(ST.sort === k, l, () => { ST.sort = k; ST.n = PAGE; draw(); })))));
+    const chip = (on, label, fn) => h("button", { class: "chip" + (on ? " on" : ""), type: "button", "aria-pressed": String(on), onclick: fn }, label), n = k => all.filter(filt[k]).length;
+    const pick = k => { ST.f = k; ST.n = PAGE; draw(); }, TABS = [["all", "All " + all.length], ["waiting", "Waiting " + n("waiting")], ["running", "Trial " + n("running")], ["approved", "Approved"]], labelOf = k => GROUPS.flatMap(g => g[1]).find(x => x[0] === k)[1];
+    tabs.replaceChildren(...TABS.map(([k, l]) => h("button", { type: "button", class: ST.f === k ? "on" : "", "aria-pressed": String(ST.f === k), onclick: () => pick(k) }, l)));
+    ST.filterSheet = () => { const body = h("div"), b = h("button", { class: "btn", type: "button" }), fill = () => {
+        const known = !approvedAll.some(x => !PROG.map[x.id]), prog = ["behind", "idle", "noplan", "old"].includes(ST.f);
+        body.replaceChildren(...GROUPS.map(([g, items]) => [h("p", { class: "fsec" }, g), h("div", { class: "chips", role: "group", "aria-label": g }, items.map(([k, l]) => chip(ST.f === k, l + (g !== "Progress" || known ? " (" + n(k) + ")" : ""), () => { pick(k); fill(); })))]).flat(),
+          h("p", { class: "fsec" }, "Sort by"), h("div", { class: "chips", role: "group", "aria-label": "Sort" }, SORTL.map(([k, l]) => chip(ST.sort === k, l, () => { ST.sort = k; ST.n = PAGE; draw(); fill(); }))));
+        b.textContent = prog && !known ? "Show accounts" : "Show " + plural(n(ST.f), "account"); };
+      fill(); sheet("Filter and sort", body, close => { b.onclick = close; return [h("button", { class: "btn alt", type: "button", onclick: () => { ST.sort = "default"; pick("all"); fill(); } }, "Clear"), b]; }); };
+    drawHome(pages.home, u, now, P, filt); drawPassers(pages.passers, P); drawSettings(pages.settings);
+    const ox = ST.tab === "accounts" && ST.open ? u.find(x => x.id === ST.open) : null; if (ST.tab === "accounts" && ST.open && !ox) ST.open = null;
+    document.body.classList.toggle("open", !!ST.open); det.replaceChildren(ox ? card(ox, now) : h("div", { class: "card muted" }, "Tap an account to see its details and buttons."));
     const needAll = ["behind", "idle", "noplan", "old"].includes(ST.f) || ["ready", "streak", "exam"].includes(ST.sort);   // these need every approved account's progress
+    if (ox && ox.approved && !ox.admin && !PROG.map[ox.id]) ensureProg([ox]).then(ch => { if (ch && ST.draw === draw) draw(); });
+    if (ST.tab !== "accounts") return;
     if (needAll && missing) {
       count.textContent = ""; more.replaceChildren();
       list.replaceChildren(h("p", { class: "muted" }, "Reading the progress of " + plural(missing, "account") + "… (one database read each, kept for 5 minutes)"));
@@ -326,8 +350,8 @@ async function viewDash(fresh) {                           // fresh === true (Re
     }
     const shown = all.filter(filt[ST.f]).filter(x => !q || (x.email || x.id).toLowerCase().includes(q))
       .sort(SORTS[ST.sort] || SORTS.default), page = shown.slice(0, ST.n);
-    count.textContent = shown.length + " of " + all.length + " accounts" + (q ? " matching “" + ST.q.trim() + "”" : "");
-    list.replaceChildren(...(shown.length ? page.map(x => card(x, now)) : [h("p", { class: "muted" }, "No accounts match.")]));
+    count.textContent = shown.length + " of " + all.length + " accounts" + (TABS.some(t => t[0] === ST.f) ? "" : " · " + labelOf(ST.f)) + (ST.sort === "default" ? "" : " · " + SORTL.find(x => x[0] === ST.sort)[1]) + (q ? " matching “" + ST.q.trim() + "”" : "");
+    list.replaceChildren(...(shown.length ? page.map(x => accRow(x, now)) : [h("p", { class: "muted" }, "No accounts match.")]));
     more.replaceChildren(...(shown.length > page.length ? [h("p", { class: "small muted", style: "text-align:center;margin:0 0 8px" }, "Showing " + page.length + " of " + shown.length + " accounts"),
         h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => { ST.n += PAGE; draw(); } }, "Show " + Math.min(PAGE, shown.length - page.length) + " more")]
       : shown.length > PAGE ? [h("p", { class: "small muted", style: "text-align:center" }, "Showing all " + shown.length + " accounts")] : []));
@@ -335,16 +359,95 @@ async function viewDash(fresh) {                           // fresh === true (Re
   };
   search.addEventListener("input", () => { ST.q = search.value; ST.n = PAGE; draw(); });
   ST.draw = draw;
-  show(h("div", { class: "top" }, h("div", null, h("h1", null, "Deck Review · Admin"), h("p", { class: "sub" }, "Accounts, approvals, free trials and devices")),
-      h("div", { class: "btns" }, h("button", { class: "btn", type: "button", onclick: () => viewDash(true) }, "Refresh"), h("button", { class: "btn alt", type: "button", onclick: logOut }, cloud.viaApp ? "Back to the reviewer" : "Log out"))),
-    cloud.viaApp ? h("p", { class: "small muted", style: "margin:-6px 0 12px" }, "Opened with your reviewer account " + (cloud.user.email || "") + " (admin).") : null,
-    h("p", { class: "small muted", style: "margin:8px 0 12px", id: "tznote" }, "All times on this page are shown in this device's time zone: " + tzNow() + "."),
-    ST.fromCache ? h("p", { class: "small muted", style: "margin:-6px 0 12px", id: "cachenote" }, "Showing the accounts as they were at " + new Date(ST.listAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " (the list is kept for 5 minutes to save database reads). Press Refresh for the latest.") : null,
-    ST.noVault ? h("p", { class: "warnline" }, "The access code is not saved yet: open the reviewer once with your own admin account and type it (one-time setup). Until then nobody can open the reviewer or the free trial.") : null,
-    stats,
-    h("div", { class: "legend", "aria-label": "Colours" }, h("span", { class: "pill green" }, "Trial not used"), h("span", { class: "pill amber" }, "Trial running"), h("span", { class: "pill red" }, "Trial used")),
-    h("div", { class: "search" }, search), filters, count, list, more);
-  draw();
+  pages.accounts.append(h("div", { class: "two" }, h("div", { id: "listcol" }, h("div", { class: "srow" }, search, h("button", { class: "ib", type: "button", onclick: () => ST.filterSheet() }, ico("filter"), "Filter")), tabs, count, list, more),
+    h("div", { id: "detcol" }, h("button", { class: "ib", id: "back", type: "button", onclick: () => goTo("accounts") }, ico("back"), "Accounts"), det)));
+  show(h("div", { class: "top" }, h("div", null, title, sub), h("button", { class: "ib", type: "button", onclick: () => viewDash(true) }, ico("ref"), "Refresh")), Object.values(pages), nav);
+  document.body.classList.add("dash"); readHash(); draw();
+}
+/* the four pages (the owner, 1 Jan 2027). The address keeps the place (#accounts, #u-<account>), so the phone's Back button works. */
+function readHash() {
+  const k = location.hash.slice(1), m = /^([up])-(.+)$/.exec(k);
+  if (m) { ST.tab = m[1] === "u" ? "accounts" : "passers"; ST.open = decodeURIComponent(m[2]); } else { ST.tab = ["home", "accounts", "passers", "settings"].includes(k) ? k : "home"; ST.open = null; }
+}
+function goTo(k) { if (location.hash === "#" + k) { readHash(); if (ST.draw) ST.draw(); window.scrollTo(0, 0); } else location.hash = k; }
+const openAcc = id => { if (!ST.open) ST.sy = window.scrollY; goTo("u-" + encodeURIComponent(id)); };
+window.addEventListener("hashchange", () => { if (!document.body.classList.contains("dash") || !ST.draw) return; const was = ST.open, tab = ST.tab; document.querySelectorAll(".overlay").forEach(o => o.remove()); readHash(); ST.draw(); if (innerWidth < 900 || tab !== ST.tab) window.scrollTo(0, was && !ST.open && tab === ST.tab ? ST.sy || 0 : 0); });
+const row = (icon, cls, t, s, fn) => h("button", { class: "row", type: "button", onclick: fn }, icon ? h("span", { class: "ic " + cls }, ico(icon)) : null, h("span", { class: "t" }, h("b", null, t), s ? h("span", null, s) : null), ico("go"));
+const examK = x => /^\d{4}-\d\d-\d\d$/.test(x.examDate || "") ? x.examDate : "";
+function drawHome(el, u, now, P, filt) {
+  const stat = (n, label) => h("div", { class: "stat" }, h("b", null, String(n)), h("span", null, label)), n = k => u.filter(filt[k]).length, to = k => () => { ST.f = k; ST.n = PAGE; goTo("accounts"); };
+  const wait = u.filter(x => !x.approved && x.revokedBy !== "bot").sort((a, b) => (b.t || 0) - (a.t || 0)), taps = u.filter(x => !x.admin && lockTaps(x).length), need = [];
+  if (ST.noVault) need.push(h("p", { class: "warnline" }, "The access code is not saved yet: open the reviewer once with your own admin account and type it (one-time setup). Until then nobody can open the reviewer or the free trial."));
+  if (wait.length) need.push(row("users", "", wait.length + " waiting for approval", "Newest: " + (wait[0].email || wait[0].id), to("waiting")));
+  if (P.fresh.length) need.push(row("cap", "green", plural(P.fresh.length, "new passers form"), "Ready for the Facebook post", () => { ST.ptab = "new"; goTo("passers"); }));
+  if (P.back.length) need.push(row("warn", "red", plural(P.back.length, "passer") + " took back the consent", "Remove the Facebook post", () => { ST.ptab = "back"; goTo("passers"); }));
+  if (n("fast")) need.push(row("warn", "red", plural(n("fast"), "fast reading warning"), "Maybe copying the question bank", to("fast")));
+  if (n("locked")) need.push(row("lock", "red", n("locked") + " opened a locked function", "By a link or an old screen", to("locked")));
+  if (taps.length) need.push(row("lock", "amber", taps.length + " tapped a padlock", "Maybe they want to upgrade", to("taps")));
+  const today = dkey(Date.now()), end = dAdd(today, 7), ex = u.filter(x => x.approved && !x.admin && examK(x) && examK(x) >= today && examK(x) <= end).sort((a, b) => examK(a) < examK(b) ? -1 : 1);
+  const ap = u.filter(x => x.approved && !x.admin), known = ap.every(x => PROG.map[x.id]), when = d => { const k = dGap(today, d); return k === 0 ? "Today" : k === 1 ? "Tomorrow" : fmtD(d); };
+  el.replaceChildren(h("div", { class: "stats" }, stat(u.length, "accounts"), stat(u.filter(x => x.approved).length, "approved"), stat(wait.length, "waiting"), stat(n("running"), "on trial now")),
+    h("div", { class: "hm" }, h("div", null, h("h2", null, "Needs you"), h("div", { class: "list" }, need.length ? need : h("p", { class: "muted" }, "Nothing is waiting for you."))),
+      h("div", null, h("h2", null, "Exams in the next 7 days"), h("div", { class: "list" }, ex.length ? ex.map(x => { const o = progInfo(x); return row("cal", "", x.email || x.id, when(examK(x)) + (o && o.S ? " · passing percentage " + o.S.known + "%" : ""), () => openAcc(x.id)); }) : h("p", { class: "muted" }, "No exam dates in the next 7 days.")),
+        h("h2", null, "Study check"), h("div", { class: "list" }, row("chart", "amber", (known ? n("behind") + " behind" : "Behind") + " their plan", known ? "" : "Tap to check all approved accounts", to("behind")), row("warn", "", (known ? n("idle") + " inactive" : "Inactive") + " for 3 days or more", known ? "" : "Tap to check all approved accounts", to("idle"))))));
+  if (ST.tab === "home" && ex.some(x => !PROG.map[x.id])) ensureProg(ex).then(ch => { if (ch && ST.draw) ST.draw(); });
+}
+function accRow(x, now) {                                   // one line per account; everything else is on its own page
+  const tr = trialOf(x, now), o = progInfo(x), f = planList(x), d = examK(x), left = d ? dGap(dkey(Date.now()), d) : -1;
+  const sub = x.admin ? "Admin account" : !x.approved ? (tr.key === "running" || tr.key === "used" || tr.key === "blocked" ? tr.label : "Signed up " + fmtS(x.t))
+    : [f ? (f.length > 1 ? "Functions " : "Function ") + f.map(g => g[1]).join(" + ") : "Full plan", x.paused ? "paused" + (x.pausedAt ? " since " + fmtS(x.pausedAt) : "") : null, o && o.S ? o.S.known + "%" : null, left === 0 ? "exam today" : left === 1 ? "exam tomorrow" : left > 1 && left <= 30 ? "exam in " + left + " days" : null, o && o.S && o.S.behind ? "behind plan" : o && o.idle >= 3 && o.idle < 9999 ? "inactive " + o.idle + " days" : null].filter(Boolean).join(" · ");
+  const p = x.admin ? ["blue", "Admin"] : x.approved && x.paused ? ["amber", "Paused"] : x.approved ? (x.approvedBy === "bot" ? ["violet", "By bot"] : ["green", "Approved"]) : x.revokedBy === "bot" ? ["red", "Revoked"] : tr.key === "running" ? ["amber", "On trial"] : ["grey", "Waiting"];
+  return h("button", { class: "row arow" + (ST.open === x.id ? " sel" : ""), type: "button", "data-email": x.email || x.id, onclick: () => openAcc(x.id) }, h("span", { class: "t" }, h("b", null, x.email || x.id), h("span", null, sub)),
+    fastAlerts(x).length || lockDirect(x).length ? h("span", { class: "badc", title: "Warning", role: "img", "aria-label": "Warning" }, ico("warn")) : null, h("span", { class: "pill " + p[0] }, p[1]), ico("go"));
+}
+/* passers forms (the owner, 1 Jan 2027): passers/<uid> = the text, passphotos/<uid> = their photo, passresults/<uid> = the exam result (for checking, never posted), passernotice/<uid> = the small notice the bot reads */
+const PH = { map: {} };
+function passLists() {
+  const l = (ST.data.passers || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0)), posted = x => x.postedAt && !(x.at > x.postedAt);
+  return { all: l, fresh: l.filter(x => !posted(x)), posted: l.filter(posted), back: (ST.data.pnotes || []).filter(x => x.kind === "withdrawn") };
+}
+const nth = n => ["", "1st", "2nd", "3rd", "4th or more"][n] || "", fnTxt = f => !f || !f.length ? "" : f.length >= 3 ? "All functions" : f.map(g => FN[g]).join(" and ");
+const shownName = x => x.show === "first" ? String(x.name || "").trim().split(/\s+/)[0] : String(x.name || "").trim();
+const postText = x => ["Congratulations, " + shownName(x) + "!", "", "Passed: " + fnTxt(x.fn) + " (" + nth(x.takes) + " take)", "Exam date: " + fmtD(x.examDate), "School: " + x.school].concat(x.msg ? ["", "\u201c" + x.msg + "\u201d"] : []).join("\n");
+async function photoOf(coll, id) { const k = coll + id; if (!(k in PH.map)) { const d = await cloud.api.get(coll + "/" + id); PH.map[k] = d && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.p || "") ? d.p : null; } return PH.map[k]; }
+async function savePhoto(src, name) {
+  const b = await (await fetch(src)).blob(), file = new File([b], name + ".jpg", { type: "image/jpeg" });
+  try { if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = h("a", { href: URL.createObjectURL(b), download: file.name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function drawPassers(el, P) {
+  if (ST.tab !== "passers") return el.replaceChildren();
+  if (ST.data.passErr) return el.replaceChildren(h("div", { class: "card" }, h("p", { class: "warnline" }, "The passers forms could not be read."), h("p", { style: "margin:0" }, /Not allowed/.test(ST.data.passErr) ? "The database rules do not have the passers part yet. Paste the new rules in Firebase, then tap Refresh." : ST.data.passErr)));
+  const x = ST.open ? P.all.find(y => y.id === ST.open) : null, L = { new: P.fresh, posted: P.posted, back: P.back };
+  const cols = h("div", { class: "two" }, h("div", { id: "listcol" }, h("div", { class: "tabs", role: "group", "aria-label": "Forms to show" }, [["new", "New"], ["posted", "Posted"], ["back", "Taken back"]].map(([k, l]) => h("button", { type: "button", class: ST.ptab === k ? "on" : "", "aria-pressed": String(ST.ptab === k), onclick: () => { ST.ptab = k; ST.draw(); } }, l + " " + L[k].length))),
+      h("div", { class: "list" }, L[ST.ptab].length ? L[ST.ptab].map(y => ST.ptab === "back"
+        ? h("div", { class: "row" }, h("span", { class: "t" }, h("b", null, y.name || "A passer"), h("span", null, "Took back the consent " + fmtS(y.at) + ". " + (y.posted ? "You marked this as posted: remove the Facebook post." : "Not marked as posted."))), h("button", { class: "btn sm alt", type: "button", onclick: () => passAct(async () => { await cloud.api.del("passernotice/" + y.id); ST.data.pnotes = ST.data.pnotes.filter(z => z.id !== y.id); }) }, "Done"))
+        : h("button", { class: "row prow" + (ST.open === y.id ? " sel" : ""), type: "button", onclick: () => { if (!ST.open) ST.sy = window.scrollY; goTo("p-" + encodeURIComponent(y.id)); } }, h("span", { class: "ic green" }, ico("man")), h("span", { class: "t" }, h("b", null, y.name), h("span", null, y.school + " · " + nth(y.takes) + " take" + (y.postedAt && y.at > y.postedAt ? " · changed after you posted" : ""))), ico("go"))) : h("p", { class: "muted" }, ST.ptab === "new" ? "No new forms." : ST.ptab === "posted" ? "No posted forms yet." : "Nobody has taken back the consent."))),
+    h("div", { id: "detcol" }, h("button", { class: "ib", id: "back", type: "button", onclick: () => goTo("passers") }, ico("back"), "Passers"), x ? passCard(x) : h("div", { class: "card muted" }, "Tap a form to open it.")));
+  if (ST.open && !x) { ST.open = null; } document.body.classList.toggle("open", !!ST.open); el.replaceChildren(cols);
+}
+async function passAct(fn) { try { await fn(); cacheSave(); } catch (e) { sheet("Could not do that", h("p", null, errText(e)), c => [h("button", { class: "btn", type: "button", onclick: c }, "OK")]); } if (ST.draw) ST.draw(); }
+function passCard(x) {
+  const acc = ST.data.users.find(u => u.id === x.id), pic = h("div", null, h("p", { class: "muted" }, "Loading the photo…")), line = (k, v) => v ? [h("dt", null, k), h("dd", null, v)] : null, res = h("div");
+  photoOf("passphotos", x.id).then(p => { pic.replaceChildren(p ? h("img", { class: "bigph", src: p, alt: "Photo of " + x.name }) : h("p", { class: "muted" }, "The photo was deleted."), ...(p ? [h("button", { class: "btn full", type: "button", style: "margin:0 0 12px", onclick: () => savePhoto(p, "passer-" + String(x.name).replace(/[^A-Za-z0-9]+/g, "-").toLowerCase()) }, "Save photo")] : [])); }).catch(e => pic.replaceChildren(h("p", { class: "err" }, "Could not load the photo. " + errText(e))));
+  return h("div", { class: "card pcard" }, h("h2", { style: "margin:0 0 10px;font-size:1.45rem" }, x.name), pic,
+    h("dl", null, line("Name on the post", shownName(x) + (x.show === "first" ? " (first name only)" : " (full name)")), line("School", x.school), line("Exam date", fmtD(x.examDate)), line("Takes", nth(x.takes)), line("Passed", fnTxt(x.fn)), line("Message", x.msg), line("Account", (acc && acc.email) || "no longer in the list"), line("Sent, with consent", fmtDT(x.at)), line("Posted", x.postedAt ? fmtDT(x.postedAt) : "")),
+    h("div", { class: "acts" },
+      h("button", { class: "btn alt", type: "button", onclick: async ev => { const b = ev.currentTarget, t = postText(x); try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy post text", 2000); } catch (e) { sheet("Post text", h("p", { style: "white-space:pre-wrap;user-select:all" }, t), c => [h("button", { class: "btn", type: "button", onclick: c }, "Close")]); } } }, "Copy post text"),
+      x.postedAt && !(x.at > x.postedAt) ? h("button", { class: "btn alt", type: "button", onclick: () => passAct(async () => { await cloud.api.set("passers/" + x.id, { postedAt: cloud.api.gone() }, true); delete x.postedAt; }) }, "Not posted yet")
+        : h("button", { class: "btn alt", type: "button", onclick: () => passAct(async () => { const t = Math.max(Date.now(), (x.at || 0) + 1); await cloud.api.set("passers/" + x.id, { postedAt: t }, true); x.postedAt = t; }) }, "Mark as posted"),
+      x.result ? h("button", { class: "btn alt", type: "button", onclick: async () => { let p = null, er = ""; try { p = await photoOf("passresults", x.id); } catch (e) { er = errText(e); } sheet("Exam result of " + x.name, [h("p", { class: "warnline" }, "For checking only. Never post this picture."), p ? h("img", { class: "bigph", src: p, alt: "Exam result" }) : h("p", null, er || "The picture was deleted.")], c => [h("button", { class: "btn", type: "button", onclick: c }, "Close")]); } }, "See exam result") : null,
+      h("button", { class: "btn alt", type: "button", onclick: async () => { if (!(await confirmBox("Delete photos", "Delete the photos of " + x.name + " from the database? The form stays. Save the photo first if you still need it.", "Delete photos"))) return; passAct(async () => { await cloud.api.del("passphotos/" + x.id); await cloud.api.del("passresults/" + x.id); PH.map["passphotos" + x.id] = PH.map["passresults" + x.id] = null; }); } }, "Delete photos"),
+      h("button", { class: "btn warn", type: "button", onclick: async () => { if (!(await confirmBox("Delete form", "Delete the whole form of " + x.name + ", with the photos? This cannot be undone.", "Delete form"))) return; passAct(async () => { for (const c of ["passphotos", "passresults", "passers", "passernotice"]) await cloud.api.del(c + "/" + x.id); ST.data.passers = ST.data.passers.filter(y => y.id !== x.id); ST.data.pnotes = (ST.data.pnotes || []).filter(y => y.id !== x.id); goTo("passers"); }); } }, "Delete form")));
+}
+function drawSettings(el) {
+  const own = location.origin === ADMIN_URL;
+  el.replaceChildren(h("div", { class: "card" }, h("h2", { style: "margin:0 0 6px" }, "Login"), h("p", { style: "margin:0 0 12px" }, cloud.viaApp ? "Opened with your reviewer account " + (cloud.user.email || "") + " (admin)." : "You stay logged in on this device until you log out."), h("button", { class: "btn alt", type: "button", onclick: logOut }, cloud.viaApp ? "Back to the reviewer" : "Log out")),
+    h("div", { class: "card" }, h("h2", { style: "margin:0 0 6px" }, "Deck Admin icon"), own ? h("p", { style: "margin:0" }, "Put this page on your home screen. Android: in Chrome, tap the three dots, then Add to Home screen or Install. iPhone: in Safari, tap Share, then Add to Home Screen.")
+      : [h("p", { style: "margin:0 0 12px" }, "The admin page has its own address, so it can have its own icon. Open it once, log in with the admin password, then add it to your home screen."), h("a", { class: "btn alt", href: ADMIN_URL, style: "text-decoration:none" }, "Open Deck Admin")]),
+    h("div", { class: "card" }, h("h2", { style: "margin:0 0 6px" }, "About this page"), h("p", { class: "small muted", style: "margin:0 0 8px", id: "tznote" }, "All times on this page are shown in this device's time zone: " + tzNow() + "."),
+      ST.fromCache ? h("p", { class: "small muted", style: "margin:0 0 8px", id: "cachenote" }, "Showing the accounts as they were at " + new Date(ST.listAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " (the list is kept for 5 minutes to save database reads). Press Refresh for the latest.") : null,
+      h("p", { class: "small muted", style: "margin:0" }, "App build " + BUILD_ID)));
 }
 /* plans by function (the owner, 21 Nov 2026): users/{id}.plan = ["F1","F3"]; no plan = full (every account made before this). Prices are the owner's: edit PRICE. */
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
@@ -517,14 +620,14 @@ function progBlock(x) {                                     // the progress line
   if (!S) return h("div", { class: "progline small muted" }, r.at ? "Progress last saved " + fmtDT(r.at) + " · not on the new version yet" : "No progress saved yet");
   return h("div", { class: "progline" },
     h("div", { class: "pills" }, S.behind ? h("span", { class: "pill amber" }, "Behind plan") : null, o.idle >= 3 && o.idle < 9999 ? h("span", { class: "pill red" }, "Inactive " + o.idle + " days") : null),
-    h("div", { class: "ovgrid small" },
+    h("div", { class: "kv" },
       h("span", null, h("b", { class: S.known >= S.mark ? "okc" : "badc" }, S.known + "%"), " passing percentage"),
       h("span", null, h("b", null, S.ready + "/" + S.total), " ready (" + S.mark + "%)"),
-      h("span", null, h("b", null, String(sum.st || 0)), "-day streak"),
-      h("span", null, S.last == null ? "No mock exam" : ["Last mock ", h("b", { class: S.lastPass ? "okc" : "badc" }, S.last + "%")]),
-      h("span", null, p ? (p.name || PLAN_NAMES[p.k]) + " plan" : "No study plan"),
-      h("span", null, p ? ["Exam date ", h("b", null, p.d), " · " + examLeft(p.d)] : "No exam date set"),
-      h("span", null, S.lastDay ? "Studied " + (S.idle === 0 ? "today" : S.idle === 1 ? "yesterday" : S.idle + " days ago") : "No study days yet")));
+      h("span", null, h("b", null, String(sum.st || 0)), "day streak"),
+      h("span", null, S.last == null ? [h("b", null, "None"), "No mock exam"] : [h("b", { class: S.lastPass ? "okc" : "badc" }, S.last + "%"), "Last mock exam"]),
+      h("span", null, p ? [h("b", null, fmtD(p.d)), "Exam date · " + examLeft(p.d)] : [h("b", null, "None"), "No exam date set"]),
+      h("span", null, h("b", null, p ? (p.name || PLAN_NAMES[p.k]) : "None"), p ? "Study plan" : "No study plan")),
+    h("p", { class: "small muted", style: "margin:6px 0 0" }, S.lastDay ? "Studied " + (S.idle === 0 ? "today" : S.idle === 1 ? "yesterday" : S.idle + " days ago") : "No study days yet"));
 }
 function limitSheet(x) {                                   // this account's own device limit (or the general one)
   let n = +x.devices >= 1 ? +x.devices : ST.slots;
@@ -543,22 +646,21 @@ function card(x, now) {
   const status = x.admin ? h("span", { class: "pill blue" }, "Admin") : x.approved && x.paused ? h("span", { class: "pill amber" }, "Paused") : x.approved ? h("span", { class: "pill green" }, "Approved") : h("span", { class: "pill grey" }, "Waiting for approval");
   const act = (label, cls, fn, ask) => h("button", { class: "btn " + cls, type: "button", onclick: async () => { if (ask && !(await confirmBox(label, ask, label))) return; try { await fn(); } catch (e) { sheet("Could not do that", h("p", null, errText(e)), c => [h("button", { class: "btn", type: "button", onclick: c }, "OK")]); } refreshOne(x.id); } }, label);
   const who = x.email || x.id;
+  const dis1 = x.id !== me && x.approved && (x.alerts || []).length ? act("Dismiss warning", "alt sm", () => cloud.api.set("users/" + x.id, { alerts: [] }, true)) : null, dis2 = x.id !== me && x.approved && (x.lockLog || []).length ? act("Dismiss lock notes", "alt sm", () => cloud.api.set("users/" + x.id, { lockLog: [] }, true)) : null;
   const acts = x.id === me ? [] : !x.approved
     ? [h("button", { class: "btn", type: "button", onclick: () => planSheet(x, true) }, "Approve"),
        x.trialStart ? h("button", { class: "btn alt", type: "button", onclick: () => trialSheet(x) }, "Trial activity") : null,          // what the free trial tried (the owner, 29 Nov 2026)
        act("Delete request", "alt", () => cloud.api.del("users/" + x.id), "Delete the request from " + who + "? They can sign up again later.")]
-    : [act("Reset devices", "alt", () => cloud.api.set("devices/" + x.id, { ids: [], names: {}, reset: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now() }), "Reset the devices of " + who + "? Every device using this account is logged out now and must log in again; each new login takes a slot (up to " + ST.slots + ")."),
-       (x.alerts || []).length ? act("Dismiss warning", "alt", () => cloud.api.set("users/" + x.id, { alerts: [] }, true)) : null,
-       x.admin ? null : h("button", { class: "btn alt", type: "button", onclick: () => progressSheet(x) }, !x.approved ? "Trial activity" : "Progress"),
+    : [x.admin ? null : h("button", { class: "btn", type: "button", onclick: () => progressSheet(x) }, !x.approved ? "Trial activity" : "Progress"),
        x.admin ? null : h("button", { class: "btn alt", type: "button", onclick: () => planSheet(x, false) }, "Change plan"),
-       (x.lockLog || []).length ? act("Dismiss lock notes", "alt", () => cloud.api.set("users/" + x.id, { lockLog: [] }, true)) : null,
        x.admin ? null : h("button", { class: "btn alt", type: "button", onclick: () => limitSheet(x) }, "Device limit"),
-       x.admin ? (x.email === ADMIN_EMAIL ? null : act("Remove admin", "warn", () => cloud.api.set("users/" + x.id, { admin: false }, true), "Remove admin rights from " + who + "? The account stays approved and keeps studying."))
+       act("Reset devices", "alt", () => cloud.api.set("devices/" + x.id, { ids: [], names: {}, reset: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now() }), "Reset the devices of " + who + "? Every device using this account is logged out now and must log in again; each new login takes a slot (up to " + ST.slots + ")."),];
+  const access = x.id === me || !x.approved ? [] : [x.admin ? (x.email === ADMIN_EMAIL ? null : act("Remove admin", "warn", () => cloud.api.set("users/" + x.id, { admin: false }, true), "Remove admin rights from " + who + "? The account stays approved and keeps studying."))
          : act("Make admin", "alt", () => cloud.api.set("users/" + x.id, { admin: true }, true), "Make " + who + " an admin? It can open this page from the reviewer's Settings without a password, gets a notice whenever someone signs up, and is not limited to a number of devices."),
        x.admin ? null : x.paused
          ? act("Resume access", "", () => cloud.api.set("users/" + x.id, { paused: cloud.api.gone(), pausedAt: cloud.api.gone() }, true))
          : act("Pause access", "alt", () => cloud.api.set("users/" + x.id, { paused: true, pausedAt: Date.now() }, true), "Pause " + who + "? They are blocked within seconds and see a message that their access is paused. Their account, plan, devices and saved progress are all kept. You can resume any time."),
-       x.admin ? null : act("Remove access", "warn", () => cloud.api.set("users/" + x.id, { approved: false }, true), "Remove access for " + who + "? They are logged out the next time their device is online.")];
+       x.admin ? null : act("Remove access", "warn", () => cloud.api.set("users/" + x.id, { approved: false }, true), "Remove access for " + who + "? They are logged out the next time their device is online.")].sort((a, b) => (/admin/i.test((a || {}).textContent) ? 1 : 0) - (/admin/i.test((b || {}).textContent) ? 1 : 0));   // Pause and Remove first, the admin right last
   if (!x.admin && !x.approved && (tr.key === "used" || tr.key === "blocked")) acts.push(act("Allow a new trial", "alt", async () => {
     const marks = await cloud.api.list("trials");                                      // the device marks are read only now, not on every load of the page
     for (const t of marks.filter(t => t.uid === x.id || (x.trialBlocked && x.trialBlocked.by && t.email === x.trialBlocked.by))) await cloud.api.del("trials/" + t.id);
@@ -567,7 +669,12 @@ function card(x, now) {
   return h("div", { class: "card acc " + (x.admin ? "admin" : x.approved && x.paused ? "paused" : x.approved ? "approved" : "waiting") + (x.approved && !x.admin && x.approvedBy === "bot" ? " botok" : ""), "data-email": who },
     h("div", { class: "email" }, who, x.id === me ? h("span", { class: "muted small" }, " (this admin page)") : null),
     h("div", { class: "pills" }, status, x.approved && !x.admin && x.approvedBy === "bot" ? h("span", { class: "pill violet", title: "Activated by the Messenger bot after you tapped Activate" }, "\u2699 Bot") : null, !x.approved && !x.admin && x.revokedBy === "bot" ? h("span", { class: "pill red", title: "The Messenger bot cancelled its own approval of this account" }, "\u2699 Revoked by Bot") : null, x.approved && !x.admin && x.botResetAt ? h("span", { class: "pill violet", title: "The Messenger bot reset this account\u2019s devices" }, "\u2699 Devices reset by Bot" + (+x.botResets > 1 ? " \u00d7" + x.botResets : "")) : null, x.admin || x.approved ? null : h("span", { class: "pill " + tr.cls }, tr.label)),   // approved: the trial no longer matters
+    fastAlerts(x).length ? h("div", { class: "warnbox" }, fastAlerts(x).length ? h("p", { class: "warnline" }, "⚠ Fast reading (maybe copying the question bank): " + fastAlerts(x).slice(-3).reverse().map(a => plural(a.n, "question") + " shown in Scan within " + a.m + " minutes on " + (a.dev || "a device") + " (" + fmtDT(a.t) + ")").join("; ") + (fastAlerts(x).length > 3 ? " and " + (fastAlerts(x).length - 3) + " earlier" : "") + ". A person reads about 1 to 2 questions a minute; this is far faster.") : null, dis1) : null,
+    lockDirect(x).length ? h("div", { class: "warnbox" }, lockDirect(x).length ? h("p", { class: "warnline" }, "⚠ Opened a locked function: " + lockDirect(x).slice(-3).reverse().map(l => l.g + " " + l.c + " (" + fmtDT(l.t) + (l.dev ? " · " + l.dev : "") + ")").join("; ") + (lockDirect(x).length > 3 ? " and " + (lockDirect(x).length - 3) + " earlier" : "") + ". Reached by a link or an old screen, not by tapping a padlock.") : null, dis2) : null,
+    lockTaps(x).length ? h("div", null, lockTaps(x).length ? h("p", { class: "noteline" }, "Tapped a padlock (maybe wants to upgrade): " + [...new Set(lockTaps(x).map(l => l.g))].sort().join(", ") + " · " + plural(lockTaps(x).length, "time") + ", last " + fmtDT(lockTaps(x).slice(-1)[0].t) + ".") : null, lockDirect(x).length ? null : dis2) : null,
     !x.admin && x.approved ? progBlock(x) : null,
+    acts.filter(Boolean).length ? [h("h2", null, "Actions"), h("div", { class: "acts" }, acts)] : null,
+    h("h2", null, "Details"),
     h("dl", null,
       h("dt", null, "Account created"), h("dd", null, fmtDT(x.t)),
       x.admin || x.approved ? null : [h("dt", null, "Free trial"), h("dd", null, tr.detail || "Not started")],
@@ -581,10 +688,7 @@ function card(x, now) {
       h("dt", null, "Last active"), h("dd", null, s && s.at ? fmtDT(s.at) + (s.name ? " · " + s.name : "") : "Not yet"),
       h("dt", null, "Terms agreed"), h("dd", null, x.terms && x.terms.at ? fmtDT(x.terms.at) + " (version " + x.terms.v + ")" : "Not yet (asked at the next login)")),
     !x.admin && ids.length >= 2 ? h("p", { class: "noteline" }, "Devices: each browser, the installed home-screen app and Facebook\u2019s built-in browser count as separate devices, even on one phone. Two similar names (for example Chrome and Chrome (installed app)) are usually the same phone. Reset devices clears the list.") : null,
-    fastAlerts(x).length ? h("p", { class: "warnline" }, "⚠ Fast reading (maybe copying the question bank): " + fastAlerts(x).slice(-3).reverse().map(a => plural(a.n, "question") + " shown in Scan within " + a.m + " minutes on " + (a.dev || "a device") + " (" + fmtDT(a.t) + ")").join("; ") + (fastAlerts(x).length > 3 ? " and " + (fastAlerts(x).length - 3) + " earlier" : "") + ". A person reads about 1 to 2 questions a minute; this is far faster.") : null,
-    lockDirect(x).length ? h("p", { class: "warnline" }, "⚠ Opened a locked function: " + lockDirect(x).slice(-3).reverse().map(l => l.g + " " + l.c + " (" + fmtDT(l.t) + (l.dev ? " · " + l.dev : "") + ")").join("; ") + (lockDirect(x).length > 3 ? " and " + (lockDirect(x).length - 3) + " earlier" : "") + ". Reached by a link or an old screen, not by tapping a padlock.") : null,
-    lockTaps(x).length ? h("p", { class: "noteline" }, "Tapped a padlock (maybe wants to upgrade): " + [...new Set(lockTaps(x).map(l => l.g))].sort().join(", ") + " · " + plural(lockTaps(x).length, "time") + ", last " + fmtDT(lockTaps(x).slice(-1)[0].t) + ".") : null,
-    h("div", { class: "acts" }, acts));
+    access.filter(Boolean).length ? [h("h2", null, "Access"), h("div", { class: "acts" }, access)] : null);
 }
 
 (async function boot() {
