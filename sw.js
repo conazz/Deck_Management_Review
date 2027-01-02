@@ -7,6 +7,15 @@
 const CACHE = "deck-reviewer-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png"];   // only what the app needs to open; the other icons (about 240 KB) are kept the first time they are really asked for, so a visitor who only looks at the login page does not pay for them
 const VKEY = "./version.json";
+// The last version that OPENED FULLY on this device (Con, 2 Jan 2027). The page itself puts its own copy here once its questions are on the device and unlocked; this worker only reads it.
+// So when the signal drops in the middle of an update, the phone still has a complete version to open without internet. Used only when the site cannot be reached.
+const OPENED = "./opened.html", OKEY = "./opened.json";
+const buildOf = async (c, k) => { try { const v = await c.match(k); return v ? String((await v.json()).build || "") : ""; } catch (e) { return ""; } };
+async function offlineCopy(c, saved) {
+  const ok = await c.match(OPENED); if (!ok) return saved;
+  const a = await buildOf(c, OKEY), b = await buildOf(c, VKEY);
+  return a && a !== b ? ok : (await c.match("./index.html", { ignoreSearch: true })) || saved || ok;                                      // the saved page never opened fully: the one before it
+}
 
 async function markBuild(c, res) {                                             // note which build the saved page really is (read from the page itself, so a briefly stale server can never mislead us)
   try {
@@ -26,18 +35,20 @@ self.addEventListener("activate", ev => {
 const timed = (req, ms) => Promise.race([fetch(req, { cache: "no-store" }), new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), ms))]);
 async function appPage(ev, req) {
   const c = await caches.open(CACHE), saved = await c.match("./index.html", { ignoreSearch: true });
+  if (/[?&]saved=1(&|$)/.test(new URL(req.url).search)) { const ok = await c.match(OPENED); if (ok) return ok; }   // "Open the saved version"
   let latest = null;                                                           // the build the server says is current
   try { const r = await timed(VKEY, 4000); if (r && r.ok) { const j = await r.json(); if (j && j.build) latest = String(j.build); } } catch (e) {}
-  if (saved && !latest) return saved;                                          // offline, slow, or the site answers with an error: the saved copy
-  if (saved && latest) { try { const v = await c.match(VKEY); if (v && (await v.json()).build === latest) return saved; } catch (e) {} }   // same build: nothing to download
+  if (saved && !latest) return offlineCopy(c, saved);                                          // offline, slow, or the site answers with an error: the saved copy
+  if (saved && latest) { try { const v = await c.match(VKEY); if (v && (await v.json()).build === latest) return (await c.match("./index.html", { ignoreSearch: true })) || saved; } catch (e) {} }   // same build: nothing to download (the page is picked up again: a newer one may have been saved during the version check)
   try {                                                                        // a new build, or nothing saved yet: get the page
     const res = await timed(req, 8000);
     if (res && res.ok) {
-      ev.waitUntil(Promise.all([c.put("./index.html", res.clone()), markBuild(c, res.clone())]).catch(() => {}));
+      const page = res.clone(), copy = res.clone();                            // one after the other (2 Jan 2027): the build is noted only when the page is really saved, never before
+      ev.waitUntil(c.delete(VKEY).then(() => c.put("./index.html", page)).then(() => markBuild(c, copy)).catch(() => {}));
       return res;
     }
-    return saved || res;                                                       // an error answer never replaces a working saved copy
-  } catch (e) { if (saved) return saved; throw e; }
+    return saved ? offlineCopy(c, saved) : res;                                                       // an error answer never replaces a working saved copy
+  } catch (e) { if (saved) return offlineCopy(c, saved); throw e; }
 }
 async function cacheFirst(req) {
   const c = await caches.open(CACHE), hit = await c.match(req);

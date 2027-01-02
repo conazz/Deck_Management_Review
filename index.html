@@ -629,7 +629,7 @@ const TVAULT = {"v": 2, "it": 600000, "s": "J8kVnTDlvr/LN0840tU3hg==", "i": "ub0
 const FULL_TOTAL = 6740, TRIAL_PER = 50, FULL_COMP = 18;   // numbers put in by build.py: every question in the full reviewer, and the trial's questions per competence
 const FB = {"apiKey": "AIzaSyBhLM8KRG4dXRWp7MMa4T49BU3-X-G1vw8", "authDomain": "deck-reviewer-c6083.firebaseapp.com", "projectId": "deck-reviewer-c6083", "storageBucket": "deck-reviewer-c6083.firebasestorage.app", "messagingSenderId": "385286445064", "appId": "1:385286445064:web:be38e62aef158ab27499bd"};                          // Firebase web config stamped by build.py (null = the old shared-password lock)
 const PFX = "deckreviewer:";
-const BUILD_ID = "26bf2ca87940";                       // stamped by build.py; compared with version.json to detect a newer version
+const BUILD_ID = "ec9bf87db366";                       // stamped by build.py; compared with version.json to detect a newer version
 const LAST_UPDATED = "November 29, 2026";                 // stamped by build.py (--update-date)
 const NUM_RE = /^\s*(\d+)\s*[.)](?!\d)\s*/;          // same rule as build.py (display only)
 const ITEMS_BY_CODE = { C1: 10, C2: 10, C3: 10, C4: 10, C5: 10, C6: 10, C8: 10, C9: 10, C10: 20, C11: 10, C12: 15, C13: 10, C14: 10, C15: 15, C16: 10, C17: 10, C18: 10, C20: 10 };
@@ -818,16 +818,44 @@ async function deriveKey(pw, v = VAULT) {                 // v: VAULT (full bank
 const BANK_CACHE = "deck-bank-v1";                          // the encrypted bank files kept on the device (Cache Storage; the service worker leaves this cache alone)
 async function bankBytes(v) {                              // the encrypted bank is its own file, named after its fingerprint, so it never changes under the same name: fetched once, then kept on the device
   try { const c = await caches.open(BANK_CACHE), hit = await c.match(v.f); if (hit) return new Uint8Array(await hit.arrayBuffer()); } catch (e) {}
-  let res = null;
-  for (let i = 0; i < 2 && !res; i++) { try { const r = await fetch(v.f); if (r.ok) res = r; } catch (e) {} }
-  if (!res) { const e = new Error("bank file not loaded"); e.bankFile = true; throw e; }   // offline or the site is down: NOT a wrong password (callers must not forget the device key)
-  const buf = await res.arrayBuffer();
+  let buf = null;
+  for (let i = 0; i < 2 && !buf; i++) { try { const r = await fetch(v.f); if (r.ok) buf = await r.arrayBuffer(); } catch (e) {} }   // a file cut off halfway (signal lost) is also "not loaded" (2 Jan 2027)
+  if (!buf) { const e = new Error("bank file not loaded"); e.bankFile = true; throw e; }   // offline or the site is down: NOT a wrong password (callers must not forget the device key)
   try {
     const c = await caches.open(BANK_CACHE); await c.put(v.f, new Response(buf.slice(0), { headers: { "Content-Type": "application/octet-stream" } }));
     const pre = v.f.split("-")[0] + "-", ks = (await c.keys()).filter(k => new URL(k.url).pathname.split("/").pop().startsWith(pre));
     for (const k of ks.slice(0, Math.max(0, ks.length - 3))) await c.delete(k);   // keep the newest 3 of each kind
   } catch (e) {}
   return new Uint8Array(buf);
+}
+/* The last version that opened fully stays on the phone (the owner, 2 Jan 2027: a signal drop in the middle of an update left the app unable to open offline).
+   keepVersion() runs after the questions are unlocked and the key is saved, and BEFORE start() moves the notes to new question numbers, so the older version can never open on newer notes.
+   If the copy cannot be made, the older copy is removed: the phone then behaves as before this change. */
+const APP_CACHE = "deck-reviewer-v1";                       // the service worker's cache (pwa/sw.js)
+const cacheBuild = async (c, k) => { try { const r = await c.match(k); return r ? String((await r.json()).build || "") : ""; } catch (e) { return ""; } };
+async function keepVersion(again) {
+  if (!window.caches || !/^https?:$/.test(location.protocol)) return;
+  let c; try { c = await caches.open(APP_CACHE); if (await cacheBuild(c, "./opened.json") === BUILD_ID) return; } catch (e) { return; }
+  try {
+    const p = await c.match("./index.html"), t = p ? await p.text() : "";
+    if (!t.includes('const BUILD_ID = "' + BUILD_ID + '"')) throw new Error("not saved yet");
+    await c.delete("./opened.json");
+    await c.put("./opened.html", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+    await c.put("./opened.json", new Response(JSON.stringify({ build: BUILD_ID }), { headers: { "Content-Type": "application/json" } }));
+  } catch (e) {
+    try { await c.delete("./opened.json"); await c.delete("./opened.html"); } catch (e2) {}
+    if (!again) setTimeout(() => keepVersion(true), 8000);  // the page may still be on its way into the cache
+  }
+}
+const keyHere = () => [store.get("devkey"), store.get("devkeyPrev")].find(k => k && k.s === VAULT.s) || null;      // each version's questions have their own key: this one's, or the one before
+function saveKey(k) { const o = store.get("devkey"); if (o && o.s !== k.s) store.set("devkeyPrev", o); store.set("devkey", k); }
+function dropKeys() { store.del("devkey"); store.del("devkeyPrev"); }
+async function isOlderCopy() { try { const c = await caches.open(APP_CACHE), o = await cacheBuild(c, "./opened.json"), s = await cacheBuild(c, "./version.json"); return o === BUILD_ID && !!s && s !== BUILD_ID; } catch (e) { return false; } }   // this page is the kept older version
+function savedVersionBtn() {                                // on the screens of an update that could not finish: open the complete version that is still on the phone
+  const box = h("div");
+  (async () => { try { const a = store.get("acct"), k = store.get("devkey"); if (keyHere() || !a || a.trial || a.paused || !k) return; const c = await caches.open(APP_CACHE), o = await cacheBuild(c, "./opened.json");
+    if (o && o !== BUILD_ID && await c.match("./opened.html")) box.append(h("p", { class: "small", style: "margin:14px 0 0" }, "The update did not finish. The version you had is still on this phone."), h("button", { class: "btn alt", type: "button", style: "width:100%", onclick: () => location.replace(location.pathname + "?saved=1" + location.hash) }, "Open the saved version")); } catch (e) {} })();
+  return box;
 }
 async function openVault(keyBytes, v = VAULT) {
   const ct = await bankBytes(v);
@@ -1555,7 +1583,7 @@ function settings() {
       (store.get("acct") || {}).admin ? h("button", { class: "btn alt", type: "button", onclick: () => window.open("admin.html", "_blank", "noopener") }, "Open the admin page") : null,
       passerUser() && (U.passer || store.get("passer") || (planOn() && daysToExam() < 0)) ? h("button", { class: "btn alt", type: "button", onclick: () => { s.close(); passerSheet(); } }, "My passer form") : null,
       h("button", { class: "btn alt", type: "button", onclick: () => { s.close(); logOutAsk(); } }, "Log out")] :
-    h("button", { class: "btn alt", type: "button", onclick: async () => { if (await confirmSheet("Lock this device? You will need the password again to open the reviewer. Your notes and progress stay saved.", "Lock")) { store.del("devkey"); reloadSoon(); } } }, "Lock this device"),
+    h("button", { class: "btn alt", type: "button", onclick: async () => { if (await confirmSheet("Lock this device? You will need the password again to open the reviewer. Your notes and progress stay saved.", "Lock")) { dropKeys(); reloadSoon(); } } }, "Lock this device"),
     h("button", { class: "btn", type: "button", onclick: () => s.close() }, "Close")], { onclose: () => render(true) });
 }
 
@@ -1718,17 +1746,17 @@ function viewBankError() {                                 // the question bank 
   mount(h("div", { class: "topbar" }, h("div", null, h("h1", null, "Deck Reviewer"), h("p", { class: "sub" }, "Management level · exam reviewer"))),
     h("div", { class: "card" }, h("h2", { style: "margin:0 0 6px" }, "Could not load the questions"),
       h("p", null, "Check your internet connection and try again. Your account, notes and progress are safe."),
-      h("button", { class: "btn", type: "button", onclick: () => location.reload() }, "Try again")));
+      h("button", { class: "btn", type: "button", onclick: () => location.reload() }, "Try again"), savedVersionBtn()));
 }
 function accTop() { return h("div", { class: "topbar" }, h("div", null, h("h1", null, "Deck Reviewer"), h("p", { class: "sub" }, "Management level · exam reviewer"))); }
 
 async function bootAccounts() {
   ensureWm();
-  const dk = store.get("devkey"), a = store.get("acct");
+  const dk = keyHere(), a = store.get("acct");
   DEVICE_SLOTS = store.get("slots") || DEVICE_SLOTS;
   if (a && a.paused) return viewPaused();                  // paused: nothing opens, not even offline, until the admin resumes
-  if (dk && dk.s === VAULT.s && a) {                      // opened here with an approved account before: open at once (works offline), check in the background
-    try { await start(await openVault(b64(dk.k))); accountCheck(); return; } catch (e) { if (e && e.bankFile) return viewBankError(); store.del("devkey"); }
+  if (dk && a) {                      // opened here with an approved account before: open at once (works offline), check in the background
+    try { const data = await openVault(b64(dk.k)); await keepVersion(); await start(data); accountCheck(); return; } catch (e) { if (e && e.bankFile) return viewBankError(); store.del("devkey"); }
   }
   accountGate(takeFlash());
 }
@@ -1748,7 +1776,7 @@ async function afterLogin(u, fromForm) {
   cloud.prof = p;
   hideLoader(); if (!(await ensureTerms(u, p))) return;
   if (!p.approved) {
-    store.del("devkey");
+    dropKeys();
     if (p.trialStart) { let now = 0; try { now = await serverNow(); } catch (e) {} if (now && now < p.trialStart + TRIAL_MS) return openTrial(u, p); }
     store.del("acct"); return viewWaiting(u);
   }
@@ -1762,7 +1790,8 @@ async function afterLogin(u, fromForm) {
   try {
     const key = await deriveKey(code), data = await openVault(key);
     if (p.admin) ensureTrialKey(code);
-    store.set("devkey", { k: unb64(key), s: VAULT.s }); store.set("acct", { uid: u.uid, email: u.email, admin: !!p.admin, devs: cloud.devs || 0, welcomed: !!p.welcomed, ann: p.ann || [], plan: p.admin ? null : planOf(p) }); ensureWm();
+    saveKey({ k: unb64(key), s: VAULT.s }); store.set("acct", { uid: u.uid, email: u.email, admin: !!p.admin, devs: cloud.devs || 0, welcomed: !!p.welcomed, ann: p.ann || [], plan: p.admin ? null : planOf(p) }); ensureWm();
+    await store.flush(); await keepVersion();
     await start(data); syncStart(); maybeWelcome(p); maybeAnnounce(); watchSignups();
   } catch (e) { if (e && e.bankFile) return viewBankError(); return p.admin ? viewAdminSetup(u, "The saved access code does not open this version of the reviewer. Enter the current access code.") : viewWaiting(u, true); }
 }
@@ -1867,11 +1896,11 @@ async function kicked(msg) {                               // another device too
   } catch (e) {}
   await logOutHere(true, msg || "You were logged out because your account was opened on another device.");
 }
-async function lockOut(msg) { syncStop(); try { if (cloud.api) await cloud.api.signOut(); } catch (e) {} store.del("devkey"); store.del("acct"); flash(msg); location.hash = ""; await store.flush(); location.reload(); }
+async function lockOut(msg) { syncStop(); try { if (cloud.api) await cloud.api.signOut(); } catch (e) {} dropKeys(); store.del("acct"); flash(msg); location.hash = ""; await store.flush(); location.reload(); }
 async function logOutHere(clear, msg) {                    // clear = remove this account's progress from this device (it is in the account)
   syncStop();
   try { if (cloud.api) await cloud.api.signOut(); } catch (e) {}
-  store.del("devkey"); store.del("acct");
+  dropKeys(); store.del("acct");
   if (clear) { store.del("user"); store.del("exam"); store.del("sync"); for (const k of store.keys("sess:")) store.del(k); }
   if (msg) flash(msg);
   location.hash = ""; await store.flush(); location.reload();
@@ -1904,7 +1933,7 @@ function viewLogin(msg, mode, offline) {
     } catch (x) { busy(null); err.textContent = authErr(x); }
   } },
     h("h2", { style: "margin:0 0 6px" }, mode === "up" ? "Create an account" : "Log in"),
-    h("div", { class: "field" }, email), h("div", { class: "field" }, pw), pw2 ? h("div", { class: "field" }, pw2) : null, agreeRow, err, btn,
+    h("div", { class: "field" }, email), h("div", { class: "field" }, pw), pw2 ? h("div", { class: "field" }, pw2) : null, agreeRow, err, btn, mode === "in" ? savedVersionBtn() : null,
     mode === "in" ? h("button", { class: "linkbtn", type: "button", onclick: async () => {
       err.textContent = "";
       const e = email.value.trim(); if (!e) { err.textContent = "Type your email address first, then tap Forgot password."; return; }
@@ -1956,7 +1985,7 @@ function viewWaiting(u, notReady, tmsg) {
     contactBox,
     trialBox,
     t && !notReady ? h("div", { class: "contactbox" }, h("b", null, "Prices will soon rise"), h("p", { class: "small", style: "margin:4px 0 0" }, "Get the full reviewer at today\u2019s prices. Your account will be activated after the payment."), promoPrices()) : null,
-    h("button", { class: "btn" + (trialBox && !t ? " alt" : ""), type: "button", onclick: () => afterLogin(u, true) }, "Check again"),
+    h("button", { class: "btn" + (trialBox && !t ? " alt" : ""), type: "button", onclick: () => afterLogin(u, true) }, "Check again"), notReady === "net" ? savedVersionBtn() : null,
     h("button", { class: "btn alt", type: "button", onclick: () => logOutHere(false) }, "Log out")));
 }
 /* ------------------------------------------------------------- free trial (the owner, 30 Oct 2026): 3 hours, 40% of the questions, once per account and once per device.
@@ -4451,7 +4480,7 @@ async function checkForUpdate() {
     const r = await fetch(location.pathname.replace(/[^/]*$/, "") + "version.json?t=" + now, { cache: "no-store" });
     if (!r.ok) return;
     const v = await r.json();
-    if (v && v.build && v.build !== BUILD_ID) showUpdateNotice(v);
+    if (v && v.build && v.build !== BUILD_ID) showUpdateNotice(v, await isOlderCopy());
   } catch (e) { /* offline or blocked: stay quiet */ }
 }
 const BOOT_AT = Date.now();
@@ -4461,10 +4490,11 @@ async function freshReload(build) {                         // load the new vers
   try { await fetch(location.pathname, { cache: "reload" }); } catch (e) {}       // refreshes the saved copy of the normal address, so the next normal open is new too
   location.replace(location.pathname + "?b=" + encodeURIComponent(build) + location.hash);
 }
-function showUpdateNotice(v) {
+function showUpdateNotice(v, older) {
   if (verOpen || Date.now() - verPromptAt < 120000) return;   // after "Later", ask again no sooner than 2 minutes
   let tried = null; try { tried = JSON.parse(localStorage.getItem(PFX + "verTried") || "null"); } catch (e) {}
-  if (tried && tried.b === v.build) {                       // this update was already accepted, but the phone opened an old saved copy:
+  if (tried && tried.b === v.build && !older) {             // (the kept older version always shows the notice: the person chooses when the internet is good)
+                          // this update was already accepted, but the phone opened an old saved copy:
     if (Date.now() - BOOT_AT < 15000 && Date.now() - tried.t > 60000) freshReload(v.build);   // just opened: update quietly (at most once a minute), no notice
     return;
   }
